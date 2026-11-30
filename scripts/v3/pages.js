@@ -172,16 +172,19 @@ export function renderStickerV3(ctx) {
         line: `Country, ${plural(ctx.countryStickers.length, 'sticker')}`, followKey: `country:${club.country.toUpperCase()}`
     }));
 
-    // Similar (12): up to 4 from the club, 4 from the city, the rest from other clubs of the country (one per club),
-    // then topped up from anything left. Caps keep every sticker of a big club from linking to the same 12.
+    // "More from <club>" (Victor 30.11): the club's newest other stickers, 8 (or 4, so rows stay full), "See all" -> club.
+    // Then Similar (12): up to 4 from the city, the rest from other clubs of the country (one per club), topped up from
+    // anything left. Caps keep every sticker of a big club from linking to the same 12.
     const seen = new Set([sticker.id]), similar = [];
+    const clubNewest = ctx.clubStickers.slice().reverse(), countryNewest = ctx.countryStickers.slice().reverse();
+    const clubOthers = clubNewest.filter(s => s.id !== sticker.id && s.image_url);
+    const more = clubOthers.slice(0, clubOthers.length >= 8 ? 8 : clubOthers.length >= 4 ? 4 : clubOthers.length);
+    more.forEach(s => seen.add(s.id));
     const take = (list, cap, ok = () => true) => { let n = 0; for (const s of list) {
         if (similar.length >= 12 || n >= cap) return;
         if (seen.has(s.id) || !s.image_url || !ok(s)) continue;
         seen.add(s.id); similar.push(s); n++; } };
-    const clubNewest = ctx.clubStickers.slice().reverse(), countryNewest = ctx.countryStickers.slice().reverse();
     const clubsUsed = new Set([club.id]);
-    take(clubNewest, 4);
     take(ctx.cityStickers.slice().reverse(), 4, s => s.club_id !== club.id);
     take(countryNewest, 12, s => !clubsUsed.has(s.club_id) && clubsUsed.add(s.club_id));
     take([...clubNewest, ...countryNewest], 12);
@@ -202,6 +205,7 @@ export function renderStickerV3(ctx) {
         STICKER_ID: sticker.id, CLUB_HEADING: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
         FOUND_LINE: foundAndHunter(foundLine, ctx.author),
         COLLECTION_ROWS: rows.join(''),
+        CLUB_MORE: more.length ? `<section aria-labelledby="s-club"><div class="head"><h2 id="s-club">More from ${escapeHtml(nfc(clubNameClean))}</h2><a href="${clubUrl}">See all</a></div><ul class="grid"${more.length < 4 ? ' data-short="1"' : ''}>${more.map(s => stickerTile(s, club)).join('')}</ul></section>` : '',
         SIMILAR_TILES: similar.map(s => stickerTile(s, ctx.clubsById.get(s.club_id) || (s.club_id === club.id ? club : null))).join(''),
     }));
 }
