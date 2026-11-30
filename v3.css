@@ -325,3 +325,15 @@ main > .my { margin-top: var(--space-lg); }
 .tag--do { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
 .pin-act .tag + .sm { align-self: center; }
 .pin-foot--do { flex-direction: column; align-items: flex-start; }
+/* profile / collection drawn in the browser (js/v3-people.js) */
+.tabs { display: flex; gap: var(--space-lg); margin-top: var(--space-xl); overflow-x: auto; }
+.tabs button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--color-ink); font: inherit; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.tabs button[aria-selected="true"] { border-bottom-color: var(--color-ink); }
+.tabs button:hover { border-bottom-color: var(--color-rule); }
+main > .tabs + section { margin-top: var(--space-lg); }
+.badge { position: absolute; top: var(--space-xs); left: var(--space-xs); z-index: 2; }
+.cover--author { display: flex; align-items: center; justify-content: center; border: 0; background: var(--color-paper-3); font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700; }
+.cover--author img { border-radius: 50%; }
+@media (max-width: 40rem) { .tabs { gap: var(--space-md); } }
+.cover--author > span { font-size: clamp(2.5rem, 6vw, 5rem); }
+.part + .list-label { margin-top: var(--space-lg); }

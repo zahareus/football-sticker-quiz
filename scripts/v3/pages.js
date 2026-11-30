@@ -767,6 +767,7 @@ export { cityToSlug };
  * Pages drawn in the browser (SPEC §2: noindex, no data in HTML). The shell is the same top bar, footer and CSS;
  * the page's own script does the rest. Written by build.js buildAppPages(), not by any per-row workflow.
  */
+const PEOPLE_BODY = `<div class="task"><p class="muted" id="pp-wait">Loading…</p><noscript><p>This page needs JavaScript.</p></noscript></div>`;
 const APP_PAGES = {
     'add.html': {
         title: 'Add a sticker | StickerHunt',
@@ -774,6 +775,10 @@ const APP_PAGES = {
 <div class="task"><p class="muted" id="add-wait">Loading…</p><noscript><p>Adding a sticker needs JavaScript.</p></noscript></div>`,
         scripts: '<script defer src="/js/v3-add.js"></script>',
     },
+    // Profiles and collections of people (SPEC §2: noindex, drawn in the browser). One script, three pages.
+    'me.html': { title: 'My StickerHunt | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
+    'u.html': { title: 'Member | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
+    'c.html': { title: 'Collection | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
     // One own sticker that is not on the site (yet): In review / Not accepted. Only its author (and the owner) can read it.
     's.html': {
         title: 'Your sticker | StickerHunt',

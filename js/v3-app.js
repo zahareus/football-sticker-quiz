@@ -3,7 +3,7 @@
 (function () {
   var SB = 'https://rbmeslzlbsolkxnvesqb.supabase.co';
   var KEY = 'sb_publishable_sGDiQzwEi3G1F3n0z_d67A_SlWdO1f-'; // public key, same as shared.js CONFIG
-  var SH = window.SH = { handlers: {} };
+  var SH = window.SH = { handlers: {}, SB: SB, KEY: KEY };
 
   // Public reads with the public key: no library, no session.
   SH.get = function (path) {
@@ -190,12 +190,20 @@
     var k = split(a.dataset.key || ':');
     if (k[0] === 'collection' && k[1] === 'NaN') a.remove(); // /identify/ is not a followable collection (follow_key → NULL)
   });
-  document.addEventListener('sh:me', function () {
-    var bs = document.querySelectorAll('[data-action="follow"]'); if (!bs.length) return;
-    SH.rpc('my_follows', {}, true).then(function (rows) {
+  var follows = null; // my_follows once per page; buttons drawn later (profiles) call SH.markFollows(root)
+  SH.loadFollows = function () {
+    if (!follows) follows = SH.rpc('my_follows', {}, true).then(function (rows) {
       rows.forEach(function (r) { followed[r.target_type + ':' + r.target_key] = 1; });
-      bs.forEach(markFollow);
-    }).catch(function () {});
+      return rows;
+    }, function (e) { follows = null; throw e; });
+    return follows;
+  };
+  SH.markFollows = function (root) {
+    if (!SH.me) return;
+    SH.loadFollows().then(function () { (root || document).querySelectorAll('[data-action="follow"]').forEach(markFollow); }).catch(function () {});
+  };
+  document.addEventListener('sh:me', function () {
+    if (document.querySelector('[data-action="follow"]')) SH.markFollows();
   });
   SH.handlers.follow = function (a, pd) {
     SH.needMe(a, function () {
@@ -294,43 +302,55 @@
     d.body.appendChild(nb);
   }
 
-  function create(a) {
-    var d = SH.dialog('Create a collection');
+  // One form for a collection: create (sticker page, profile) and edit (collection page). done(values) → promise.
+  SH.collectionForm = function (o) {
+    var d = SH.dialog(o.title);
     var form = SH.el('form', 'stack'); form.noValidate = true;
-    var icon = ICONS[Math.floor(Math.random() * ICONS.length)];
+    var v = o.initial || {};
+    var icon = v.icon || ICONS[Math.floor(Math.random() * ICONS.length)];
     var row = SH.el('div', 'icon-row'), big = SH.el('span', 'icon-big', icon);
     var pick = SH.el('button', 'btn btn--sm', 'Pick another'); pick.type = 'button';
     pick.addEventListener('click', function () { icon = ICONS[(ICONS.indexOf(icon) + 1) % ICONS.length]; big.textContent = icon; });
     big.setAttribute('aria-hidden', 'true'); row.appendChild(big); row.appendChild(pick);
     var field = function (id, label, el) { var f = SH.el('div', 'field'), l = SH.el('label', null, label); l.htmlFor = el.id = id; f.appendChild(l); f.appendChild(el); return f; };
-    var name = SH.el('input'); name.maxLength = 60; name.placeholder = 'For example Away days';
-    var desc = SH.el('textarea'); desc.maxLength = 300; desc.placeholder = 'What is this collection about';
+    var name = SH.el('input'); name.maxLength = 60; name.placeholder = 'For example Away days'; name.value = v.name || '';
+    var desc = SH.el('textarea'); desc.maxLength = 300; desc.placeholder = 'What is this collection about'; desc.value = v.description || '';
     var nameF = field('ncn', 'Name', name), err = SH.el('p', 'err'); err.hidden = true; nameF.appendChild(err);
-    var chk = SH.el('label', 'check'), box = SH.el('input'); box.type = 'checkbox';
+    var chk = SH.el('label', 'check'), box = SH.el('input'); box.type = 'checkbox'; box.checked = !!v.is_private;
     chk.appendChild(box); chk.appendChild(document.createTextNode(' Keep this collection private. Only you can see it'));
-    var go = SH.el('button', 'btn btn--primary btn--wide', 'Create and save the sticker'); go.type = 'submit';
+    var go = SH.el('button', 'btn btn--primary btn--wide', o.submit); go.type = 'submit';
     var fail = SH.el('p', 'err'); fail.hidden = true;
     [row, nameF, field('ncd', 'Description (optional)', desc), chk, fail, go].forEach(function (x) { form.appendChild(x); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var n = name.value.trim();
       if (!n) { err.textContent = 'Give the collection a name'; err.hidden = false; name.focus(); return; }
-      err.hidden = true; fail.hidden = true; go.disabled = true; go.textContent = 'Creating…';
-      SH.rpc('create_collection', { p_name: n, p_description: desc.value.trim() || null, p_icon_emoji: icon, p_is_private: box.checked }, true)
-        .then(function (cid) {
-          mine.unshift({ id: cid, name: n, icon_emoji: icon, is_private: box.checked, collection_items: [{ count: 0 }] });
-          return saveTo(a, cid, true);
-        })
+      err.hidden = true; fail.hidden = true; go.disabled = true; go.textContent = 'Saving…';
+      o.done({ name: n, description: desc.value.trim() || null, icon: icon, is_private: box.checked })
         .then(function () { d.close(); })
         .catch(function (er) {
-          if (SH.lost(er, a)) { d.close(); return; }
-          go.disabled = false; go.textContent = 'Create and save the sticker';
-          fail.textContent = 'Could not create it. Try again'; fail.hidden = false;
+          if (SH.lost(er, o.anchor || go)) { d.close(); return; }
+          go.disabled = false; go.textContent = o.submit;
+          fail.textContent = 'Not saved. Try again'; fail.hidden = false;
         });
     });
     d.body.appendChild(form);
     name.focus();
+    return d;
+  };
+  SH.createCollection = function (v) {
+    return SH.rpc('create_collection', { p_name: v.name, p_description: v.description, p_icon_emoji: v.icon, p_is_private: v.is_private }, true);
+  };
+
+  function create(a) {
+    SH.collectionForm({ title: 'Create a collection', submit: 'Create and save the sticker', anchor: a, done: function (v) {
+      return SH.createCollection(v).then(function (cid) {
+        mine.unshift({ id: cid, name: v.name, icon_emoji: v.icon, is_private: v.is_private, collection_items: [{ count: 0 }] });
+        return saveTo(a, cid, true);
+      });
+    } });
   }
+
 
   // ── Clubs for "start typing a club" fields: loaded once, exact name → id (819 names, none clash without flags) ──
   SH.noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|️/gu, '').trim(); };
