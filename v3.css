@@ -168,6 +168,7 @@ main > .crumbs + section, main > .crumbs + article { margin-top: var(--space-lg)
 .pin-act .btn:not(.btn--icon) { flex: 1 1 0; }
 .pin-t h1 { font-size: clamp(1.75rem, 1.2rem + 1.5vw, 2.75rem); }
 .pin-t p { margin-top: var(--space-2xs); color: var(--color-ink-2); overflow-wrap: anywhere; }
+.sticker-text { font-size: var(--text-sm, 14px); color: var(--color-ink-2); max-width: 65ch; } /* SEO body text, quiet (option 30.11) */
 .pin-foot { display: flex; flex-wrap: wrap; gap: var(--space-xs) var(--space-md); }
 @media (min-width: 60rem) { /* photo | details side by side from 960px: between 960 and 1280 the stacked layout left a 560px photo with the buttons floating right (Victor 30.11) */
   .pin { gap: var(--space-xl); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }

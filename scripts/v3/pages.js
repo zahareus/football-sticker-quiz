@@ -204,6 +204,9 @@ export function renderStickerV3(ctx) {
         IMAGE_URL_LOCAL: toLocalImg(getDetailImageUrl(sticker.image_url)), IMAGE_ALT: escapeHtml(imageAltText),
         STICKER_ID: sticker.id, CLUB_HEADING: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
         FOUND_LINE: foundAndHunter(foundLine, ctx.author),
+        // SEO body text (premortem 30.11: without it the page drops from ~1400 to ~340 words); same facts as the old
+        // generator's context paragraph, minus claims that are no longer true (rating, difficulty, catalogue).
+        STICKER_TEXT: stickerText({ club: clubNameClean, id: sticker.id, country: countryName, city: city, location: sticker.location, wiki }),
         COLLECTION_ROWS: rows.join(''),
         CLUB_MORE: more.length ? `<section aria-labelledby="s-club"><div class="head"><h2 id="s-club">More from ${escapeHtml(nfc(clubNameClean))}</h2><a href="${clubUrl}">See all</a></div><ul class="grid"${more.length < 4 ? ' data-short="1"' : ''}>${more.map(s => stickerTile(s, club)).join('')}</ul></section>` : '',
         SIMILAR_TILES: similar.map(s => stickerTile(s, ctx.clubsById.get(s.club_id) || (s.club_id === club.id ? club : null))).join(''),
@@ -217,6 +220,14 @@ function foundAndHunter(foundLine, author) {
     const who = escapeHtml(nfc(author.display_name));
     const by = author.id ? `<a href="/u.html?id=${encodeURIComponent(author.id)}">${who}</a>` : who;
     return `<p>${found ? `${found}. ` : ''}Hunted by ${by}.</p>`;
+}
+
+function stickerText({ club, id, country, city, location, wiki }) {
+    const s = [`Sticker #${id} from ${club}, a football club from ${country}.`];
+    if (wiki?.founded || wiki?.league) s.push(`${club}${wiki.founded ? ` was founded in ${wiki.founded}` : ''}${wiki.founded && wiki.league ? ' and' : ''}${wiki.league ? ` plays in ${wiki.league}` : ''}.`);
+    s.push(`Fans photographed this sticker on the street${location ? ` in ${location.trim()}` : ''}, and it is one of the football street stickers collected on StickerHunt.`);
+    s.push(`See more ${club} stickers below, or explore other clubs from ${country}${city ? ` and stickers found in ${city}` : ''}.`);
+    return `<p class="sticker-text">${escapeHtml(nfc(s.join(' ')))}</p>`;
 }
 
 // ─── sticker without a club ("Club unknown") ─────────────────────────────────
