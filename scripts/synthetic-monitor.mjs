@@ -52,25 +52,25 @@ const CRITICAL_CONSOLE = [
 // Each check: { name, path, expect?: cssSelector that must be present & visible,
 //   expectText?: substring that must appear in body, allowAccessDenied?: bool }
 const CHECKS = [
-    { name: 'Homepage',     path: '/index.html',       expect: '.hp-search-input, .hp-country-card', expectText: 'Football Sticker Database' },
+    // 3.0 (launch 2026-12): new home/collections/profile/add pages; old URLs redirect (vercel.json) and are checked as redirects.
+    { name: 'Homepage',     path: '/',                 expect: 'ul.grid a[href*="/stickers/"]', expectText: 'Your club on the streets' },
+    { name: 'Collections',  path: '/collections/',     expect: 'a[href*="/clubs/"]' },
+    { name: 'Search',       path: '/search.html?q=benfica', softContent: true },
     { name: 'Rating',       path: '/rating.html',      expect: '#rating-content a[href*="/stickers/"], #rating-content img' },
     { name: 'Leaderboard',  path: '/leaderboard.html', expectText: 'Leaderboard' },
-    { name: 'Catalogue',    path: '/catalogue.html',   expect: 'a[href*="/stickers/"], img' },
     { name: 'Quiz',         path: '/quiz.html',        expect: '#sticker-container img, #home-sticker-image, img' },
-    { name: 'Clubs',        path: '/clubs.html',       expect: 'a[href*="/clubs/"]' },
-    { name: 'Map',          path: '/map.html',         expect: '#map, .leaflet-container' },
     { name: 'Battle',       path: '/battle.html',      softContent: true },
-    { name: 'Profile',      path: '/profile.html',     softContent: true, allowAccessDenied: true },
     { name: 'Sticker stats',path: '/stickerstat.html', softContent: true },
-    { name: 'Sticker log',  path: '/stickerlog.html',  softContent: true },
-    // Uploaders / admin — auth-gated, so "Access Denied" / login is OK; we only want
-    // them to load without a JS crash.
-    { name: 'Upload (single)', path: '/upload.html',       softContent: true, allowAccessDenied: true },
-    { name: 'Upload (batch)',  path: '/upload-batch.html', softContent: true, allowAccessDenied: true },
-    { name: 'Club create',     path: '/club-create.html',  softContent: true, allowAccessDenied: true },
-    // Static pre-rendered pages — must be 200 with an <h1>.
+    // auth-gated: a sign-in prompt is fine, only a JS crash is not
+    { name: 'Profile (me)', path: '/me.html',          softContent: true, allowAccessDenied: true },
+    { name: 'Add a sticker',path: '/add.html',         softContent: true, allowAccessDenied: true },
+    // redirected old URLs must land on a working page
+    { name: 'Old catalogue',path: '/catalogue.html',   expect: 'a[href*="/clubs/"]' },
+    { name: 'Old upload',   path: '/upload.html',      softContent: true, allowAccessDenied: true },
+    // static pre-rendered pages: 200 with an <h1>
     { name: 'Sticker page (static)', path: '/stickers/3699.html', expect: 'h1' },
     { name: 'Club page (static)',    path: '/clubs/880.html',     expect: 'h1' },
+    { name: 'Country page (static)', path: '/countries/DEU.html', expect: 'h1' },
 ];
 
 async function runCheck(browser, check) {
