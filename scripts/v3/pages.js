@@ -29,7 +29,6 @@ export const PAGE_SIZE = 24; // grid cells per page, the "Add a sticker" tile in
 
 const read = f => readFileSync(join(TPL, f), 'utf-8');
 const CSS_VERSION = createHash('sha1').update(readFileSync(join(ROOT, 'v3.css'))).digest('hex').slice(0, 8);
-const JS_VERSION = createHash('sha1').update(readFileSync(join(ROOT, 'js/v3-app.js'))).digest('hex').slice(0, 8);
 
 // Partials are inlined before replacePlaceholders, so their {{…}} go through the same throw-on-leftover guard.
 function loadPage(name) {
@@ -110,7 +109,7 @@ export function trimToSentences(text, maxLen = 320) {
 }
 
 function common(extra) {
-    return { CSS_VERSION, JS_VERSION, NOINDEX_TAG: '', SHARE_BUTTON: shareButton(extra.CANONICAL_URL), ...extra };
+    return { CSS_VERSION, NOINDEX_TAG: '', SHARE_BUTTON: shareButton(extra.CANONICAL_URL), ...extra };
 }
 
 // ─── sticker page ────────────────────────────────────────────────────────────
@@ -740,7 +739,6 @@ export function renderHomeV3({ stickers, clubs, cityPages }) {
     };
     return replacePlaceholders(loadPage('home.html'), {
         CSS_VERSION,
-        JS_VERSION,
         TOTAL_STICKERS: stickers.length.toLocaleString('en-US'), TOTAL_CLUBS: clubs.length.toLocaleString('en-US'), TOTAL_COUNTRIES: countries.size,
         WEBSITE_SCHEMA: `<script type="application/ld+json">\n    ${jsonLdPayload(website, '    ')}\n    </script>`,
         LCP_PRELOAD: first ? `<link rel="preload" as="image" href="${first.img}" fetchpriority="high">` : '',
