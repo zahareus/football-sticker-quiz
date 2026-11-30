@@ -284,7 +284,7 @@ jobs:
           # push fatal "could not read Username"). x-access-token survives rebase.
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           # one path at a time: a missing path makes `git add a b` stage nothing (exit 128) — e.g. identify/ or blog/ before their first build
-          for p in stickers/ clubs/ countries/ cities/ identify/ blog/ index.html add.html s.html me.html u.html c.html catalogue.html scripts/wiki-cache.json sitemap*.xml; do
+          for p in stickers/ clubs/ countries/ cities/ identify/ blog/ index.html add.html s.html me.html u.html c.html search.html 404.html search-index.json collections/ catalogue.html scripts/wiki-cache.json sitemap*.xml; do
             [ -e "$p" ] && git add "$p"
           done
 

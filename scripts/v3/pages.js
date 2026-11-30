@@ -779,6 +779,19 @@ const APP_PAGES = {
     'me.html': { title: 'My StickerHunt | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
     'u.html': { title: 'Member | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
     'c.html': { title: 'Collection | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
+    // Search results (SPEC §5): drawn from /search-index.json + public collections; js/v3-search.js
+    'search.html': {
+        title: 'Search | StickerHunt',
+        body: `<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Search</span></nav>
+<section id="sr"><p class="kind">Search</p><h1 id="sr-h">Search</h1><form class="find find--page" role="search" action="/search.html"><label class="visually-hidden" for="sq">Find a club, city or country</label><input id="sq" name="q" type="search" placeholder="Find a club, city or country" autocomplete="off"><button class="btn btn--strong" type="submit">Search</button></form><noscript><p>Search needs JavaScript. <a href="/collections/">See all collections</a></p></noscript></section>`,
+        scripts: '<script defer src="/js/v3-search.js"></script>',
+    },
+    // Vercel serves it for any missing path at any depth: every URL in it is absolute (the shell's are)
+    '404.html': {
+        title: 'This page is not here | StickerHunt',
+        body: `<section><h1>This page is not here</h1><p class="intro">The address may be old or mistyped. Find a club, a city or a country instead.</p><form class="find find--page" role="search" action="/search.html"><label class="visually-hidden" for="nf">Find a club, city or country</label><input id="nf" name="q" type="search" placeholder="Find a club, city or country" autocomplete="off"><button class="btn btn--strong" type="submit">Search</button></form><p class="more"><a href="/collections/">See all collections</a></p></section>`,
+        scripts: '',
+    },
     // One own sticker that is not on the site (yet): In review / Not accepted. Only its author (and the owner) can read it.
     's.html': {
         title: 'Your sticker | StickerHunt',
@@ -792,4 +805,69 @@ export function renderAppPagesV3() {
         MULTILINGUAL_META: '', LCP_PRELOAD: '', NOINDEX_TAG: '<meta name="robots" content="noindex, follow">',
         BODY: p.body, SCRIPTS: p.scripts,
     })) }));
+}
+
+// ─── all collections (/collections/) and the search index ────────────────────
+
+/**
+ * Every club, country and city that has a page, with its count and three newest stickers. Grouping is the one the
+ * pages use: club_id; the club's country; a city = first part of `location`, only slugs that have /cities/<slug>.html.
+ * ctx: { stickers (approved: id, club_id, image_url, location), clubs (id, name, country), countryPages: Set<CODE>,
+ *        cityPages: Set<slug>, cityCountry: Map<slug, CODE> }
+ */
+export function collectionsList({ stickers, clubs, countryPages, cityPages, cityCountry }) {
+    const clubById = new Map(clubs.map(c => [c.id, c])), groups = new Map();
+    const add = (k, key, make, s) => {
+        let g = groups.get(k + ':' + key);
+        if (!g) groups.set(k + ':' + key, g = { k, key, ...make(), n: 0, newest: s.id, stickers: [] });
+        g.n++; if (s.image_url && g.stickers.length < 3) g.stickers.push(s);
+    };
+    for (const s of stickers.slice().sort((a, b) => b.id - a.id)) { // newest first: the first three seen are the cover
+        const club = clubById.get(s.club_id), code = club?.country?.toUpperCase();
+        if (club) add('club', club.id, () => ({ url: `/clubs/${club.id}.html`, name: nfc(stripEmoji(club.name)), cc: code || '' }), s);
+        if (code && countryPages.has(code)) add('country', code, () => ({ url: `/countries/${code}.html`, name: getCountryName(code), cc: code }), s);
+        const city = cityName(s.location), slug = city && cityToSlug(city);
+        if (slug && cityPages.has(slug)) add('city', slug, () => ({ url: `/cities/${slug}.html`, name: nfc(city), cc: cityCountry.get(slug) || '' }), s);
+    }
+    // A to Z: a new sticker must not reshuffle /collections/2.html… (JS sorts by size on top of it)
+    return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'en') || a.k.localeCompare(b.k));
+}
+
+const KIND_NAME = { club: 'Club', country: 'Country', city: 'City' };
+const colCard = g => collectionCard({ url: g.url, title: (g.k === 'club' ? flagSpan(g.cc) : '') + escapeHtml(g.name),
+    line: `${KIND_NAME[g.k]}, ${plural(g.n, 'sticker')}`, stickers: g.stickers, icon: g.k === 'club' ? 'crest' : g.k === 'city' ? 'pin' : 'flag', flag: g.cc });
+
+/** /search-index.json for the top-bar suggestions, /search.html and the /collections/ filters (js/v3-search.js). */
+export function searchIndex(list) {
+    // thumbnails share a prefix and a suffix: the file carries them once ({p}{tail}{s})
+    const sample = getThumbnailUrl('https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/X/Y.jpg'), at = sample.indexOf('X/Y');
+    const p = sample.slice(0, at), sfx = sample.slice(at + 3);
+    const tail = s => { const u = getThumbnailUrl(s.image_url); return u.startsWith(p) && u.endsWith(sfx) ? u.slice(p.length, u.length - sfx.length) : u; };
+    const f = Object.fromEntries([...new Set(list.map(g => g.cc).filter(Boolean))].map(c => [c, getCountryFlag(c)]));
+    return JSON.stringify({ p, s: sfx, f, items: list.map(g => [g.k, g.key, g.name, g.cc, g.n, g.newest, g.stickers.map(tail)]) });
+}
+
+/** /collections/ (folder: page 1 → collections/index.html, page n → collections/<n>.html), 24 cards a page. */
+export function renderCollectionsPagesV3({ list }) {
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    const pageUrl = n => n === 1 ? '/collections/' : `/collections/${n}.html`;
+    const count = k => list.filter(g => g.k === k).length;
+    return Array.from({ length: pages }, (_, i) => {
+        const page = i + 1, shown = list.slice(i * PAGE_SIZE, page * PAGE_SIZE);
+        const [titleRaw, descriptionRaw] = paged('All collections of football stickers | StickerHunt',
+            `Football stickers found on the street, by club, country and city: ${count('club')} clubs, ${count('country')} countries, ${count('city')} cities.`, page, pages);
+        const pager = pages > 1 ? `<nav class="pager" data-pager aria-label="Pages">${pagerNumbers(page, pages)
+            .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="${pageUrl(n)}">${n}</a>`).join('')}</nav>` : '';
+        const canonicalUrl = BASE_URL + pageUrl(page), top = shown.find(g => g.stickers.length);
+        return { path: page === 1 ? 'collections/index.html' : `collections/${page}.html`, html: replacePlaceholders(loadPage('collections.html'), common({
+            PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
+            OG_IMAGE: top ? cleanTrailingQuery(getOptimizedImageUrl(top.stickers[0].image_url)) : 'https://stickerhunt.club/metash.png',
+            MULTILINGUAL_META: '', LCP_PRELOAD: '',
+            SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload({ "@context": "https://schema.org", "@type": "CollectionPage", "name": titleRaw, "description": descriptionRaw, "url": canonicalUrl,
+                "isPartOf": { "@type": "WebSite", "name": "StickerHunt", "url": "https://stickerhunt.club" } }, '    ')}\n    </script>`,
+            BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Collections', url: '/collections/' }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
+            CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: 'Collections' }] : [{ text: 'Collections', url: '/collections/' }, { text: `Page ${page}` }])]),
+            CARDS: shown.map(colCard).join(''), PAGER: pager,
+        })) };
+    });
 }

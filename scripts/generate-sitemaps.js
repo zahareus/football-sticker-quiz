@@ -180,6 +180,9 @@ async function main() {
         ...(stickers.some(s => s.club_id == null) && existsSync(join(PROJECT_ROOT, 'identify', 'index.html')) ? [{ loc: '/identify/', changefreq: 'daily', priority: '0.6' },
             ...readdirSync(join(PROJECT_ROOT, 'identify')).filter(f => /^\d+\.html$/.test(f)).sort((x, y) => parseInt(x) - parseInt(y))
                 .map(f => ({ loc: `/identify/${f}`, changefreq: 'daily', priority: '0.5' }))] : []),
+        ...(existsSync(join(PROJECT_ROOT, 'collections', 'index.html')) ? [{ loc: '/collections/', changefreq: 'daily', priority: '0.8' },
+            ...readdirSync(join(PROJECT_ROOT, 'collections')).filter(f => /^\d+\.html$/.test(f)).sort((x, y) => parseInt(x) - parseInt(y))
+                .map(f => ({ loc: `/collections/${f}`, changefreq: 'weekly', priority: '0.5' }))] : []),
         ...(existsSync(join(PROJECT_ROOT, 'blog', 'index.html')) ? [{ loc: '/blog/', changefreq: 'weekly', priority: '0.6' },
             ...readdirSync(join(PROJECT_ROOT, 'blog')).filter(f => f.endsWith('.html') && f !== 'index.html').sort()
                 .map(f => ({ loc: `/blog/${f}`, changefreq: 'monthly', priority: '0.6' }))] : []),

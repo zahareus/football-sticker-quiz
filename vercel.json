@@ -56,6 +56,7 @@
       "destination": "/countries/:code.html",
       "permanent": true
     },
+    { "source": "/collections/index.html", "destination": "/collections/", "permanent": true },
     { "source": "/catalogue.html", "destination": "/collections/", "permanent": true },
     { "source": "/clubs.html", "destination": "/collections/", "permanent": true },
     { "source": "/cities/", "destination": "/collections/", "permanent": true },

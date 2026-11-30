@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
 import {
     renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3, renderIdentifyPagesV3,
-    renderAppPagesV3,
+    renderAppPagesV3, collectionsList, searchIndex, renderCollectionsPagesV3,
 } from './pages.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -134,4 +134,18 @@ export async function buildIdentify(out = ROOT) {
 
 export function buildAppPages(out = ROOT) {
     for (const p of renderAppPagesV3()) write(out, p.path, p.html);
+}
+
+// /collections/ + /search-index.json. Throws before writing anything when the fetch came back thin, so an empty read
+// never overwrites the index (the GHA step is continue-on-error: the old files stay).
+export async function buildCollections(out = ROOT) {
+    const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).order('id'));
+    const clubs = await all(() => sb.from('clubs').select('id, name, country').order('id'));
+    const cityCountry = new Map((await all(() => sb.from('cities').select('slug, country_code').order('slug'))).map(c => [c.slug, (c.country_code || '').toUpperCase()]));
+    const pagesIn = (dir, re) => new Set(readdirSync(join(ROOT, dir)).filter(f => re.test(f)).map(f => f.replace('.html', '')));
+    const list = collectionsList({ stickers, clubs, cityCountry, countryPages: pagesIn('countries', /^[A-Z]{3}\.html$/), cityPages: pagesIn('cities', /\.html$/) });
+    if (list.length < 800) throw new Error(`buildCollections: only ${list.length} collections, nothing written`);
+    write(out, 'search-index.json', searchIndex(list));
+    const pages = renderCollectionsPagesV3({ list });
+    writePages(out, pages, 'collections');
 }
