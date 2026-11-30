@@ -138,12 +138,45 @@
     return o.r;
   }
 
+  // Change the club: the server does the RPC and the page dispatch (Edge Function change-club, 022 rule)
+  function changeClub(o, x, s, clubName, said) {
+    if (o.r.querySelector('.rowi-f')) return;
+    var f = el('div', 'rowi-f'), field = el('div', 'field'), lab = el('label', null, 'The right club'), inp = el('input');
+    inp.id = 'club-' + x.id; lab.htmlFor = inp.id; inp.autocomplete = 'off'; inp.placeholder = 'Start typing a club';
+    if (x.suggested_club_id && clubName[x.suggested_club_id]) inp.value = SH.noFlag(clubName[x.suggested_club_id]);
+    field.appendChild(lab); field.appendChild(inp); f.appendChild(field); o.r.appendChild(f); SH.clubField(inp, 'clubs-' + x.id);
+    var keep = [].slice.call(o.a.children), cancel = btn('btn', 'Cancel'), go = btn('btn btn--strong', 'Move the sticker');
+    o.a.textContent = ''; o.a.appendChild(cancel); o.a.appendChild(go); inp.focus();
+    cancel.addEventListener('click', function () { f.remove(); o.a.textContent = ''; keep.forEach(function (k) { o.a.appendChild(k); }); });
+    go.addEventListener('click', function () {
+      SH.clubs().then(function (c) {
+        var club = c.find(inp.value);
+        if (!club) { said.className = 'err'; said.textContent = 'Pick a club from the list'; return; }
+        if (club.id === s.club_id) { said.className = 'err'; said.textContent = 'The sticker is already in this club'; return; }
+        go.disabled = cancel.disabled = true; go.textContent = 'Moving…';
+        return SH.db().then(function (cl) { return cl.auth.getSession(); }).then(function (r) {
+          return fetch(SH.SB + '/functions/v1/change-club', { method: 'POST',
+            headers: { apikey: SH.KEY, Authorization: 'Bearer ' + (r.data.session && r.data.session.access_token), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ sticker_id: s.id, club_id: club.id, report_id: x.id }) });
+        }).then(function (res) { return res.json().then(function (j) { if (!res.ok) { var e = new Error(j.error || res.status); e.status = res.status; throw e; } return j; }); })
+          .then(function (j) {
+            f.remove(); o.a.hidden = true; said.className = 'sm';
+            said.textContent = 'Moved to ' + club.clean + (j.dispatch === 'sent' ? '. Pages update in a few minutes' : '. Its pages were not regenerated: tell Claude the id ' + s.id);
+          }, function (e) {
+            go.disabled = cancel.disabled = false; go.textContent = 'Move the sticker';
+            if (!SH.lost(e, go)) { said.className = 'err'; said.textContent = 'Not moved: ' + e.message; }
+          });
+      });
+    });
+  }
+
   function report(x, s, who, clubName) {
     var what = REASON[x.reason] || x.reason;
     if (x.suggested_club_id) what += ': ' + SH.noFlag(clubName[x.suggested_club_id] || 'club ' + x.suggested_club_id);
     var o = row(s && SH.thumb(s.image_url), s && clubName[s.club_id], what + '.' + (x.comment ? ' «' + x.comment + '»' : '') + ' Sent by ' + dot(who));
     if (s) { var a = el('a', 'more', 'Open the sticker'); a.href = '/stickers/' + s.id + '.html'; o.h.appendChild(a); }
     var done = btn('btn btn--strong', 'Fixed'), dis = btn('btn', 'Dismiss'), said = el('p', 'sm');
+    if (x.reason === 'wrong_club' && s) { var ch = btn('btn btn--strong', 'Change the club'); o.a.appendChild(ch); done.className = 'btn'; ch.addEventListener('click', function () { changeClub(o, x, s, clubName, said); }); }
     o.a.appendChild(done); o.a.appendChild(dis); o.h.appendChild(said);
     [[done, 'resolved', 'Marked fixed'], [dis, 'dismissed', 'Dismissed']].forEach(function (b) {
       b[0].addEventListener('click', function () {
