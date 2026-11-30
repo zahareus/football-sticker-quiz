@@ -48,7 +48,7 @@ function writePages(out, pages, sub) {
 }
 
 async function countryData(country) {
-    const countryClubs = await all(() => sb.from('clubs').select('id, name, country, city, icon_url').eq('country', country).order('id'));
+    const countryClubs = (await all(() => sb.from('clubs').select('id, name, country, city, icon_url').eq('country', country).order('id'))).map(previewIcon);
     const ids = countryClubs.map(c => c.id);
     const countryStickers = ids.length ? await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).in('club_id', ids).order('id')) : [];
     return { countryClubs, countryStickers };
@@ -114,6 +114,7 @@ export async function buildClubs(ids, out = ROOT) {
 export async function buildCountries(codes = null, out = ROOT) {
     const { data: clubs, error } = await sb.from('clubs').select('*').order('name');
     if (error) throw error;
+    clubs.forEach(previewIcon);
     const stickers = await fetchAllPaginated(sb, 'stickers', 'id, club_id, image_url, rating, games, location', ok);
     const counts = {}; stickers.forEach(s => { counts[s.club_id] = (counts[s.club_id] || 0) + 1; });
     const list = (codes || [...new Set(clubs.map(c => c.country.toUpperCase()))]).map(c => c.toUpperCase());
@@ -138,11 +139,13 @@ export async function buildCities(names = null, out = ROOT) {
     const clubsMap = {}; (await all(() => sb.from('clubs').select('id, name, country, city'))).forEach(c => { clubsMap[c.id] = c; });
     const cityWiki = JSON.parse(readFileSync(join(ROOT, 'scripts', 'city-wiki-cache.json'), 'utf-8'));
     const counts = {}; stickers.forEach(s => { const n = s.location.split(',')[0].trim(); if (n) counts[n] = (counts[n] || 0) + 1; });
+    // coat of arms (cities.icon_url, Wikidata/Commons, 30.11) shown in the page head
+    const icons = Object.fromEntries((await all(() => sb.from('cities').select('slug, icon_url'))).map(c => [c.slug, c.icon_url]));
     for (const name of names || Object.keys(counts).filter(n => counts[n] >= 2)) {
         const group = stickers.filter(s => s.location.split(',')[0].trim() === name);
         if (!group.length) { console.log(`  · city ${name}: no stickers, skipped`); continue; }
         const slug = cityToSlug(name);
-        writePages(out, renderCityPagesV3({ name, slug, stickers: group, clubsMap, wiki: cityWiki[name] }), `cities/${slug}`);
+        writePages(out, renderCityPagesV3({ name, slug, stickers: group, clubsMap, wiki: cityWiki[name], iconUrl: icons[slug] || null }), `cities/${slug}`);
     }
 }
 
@@ -166,10 +169,12 @@ export function buildAppPages(out = ROOT) {
 // never overwrites the index (the GHA step is continue-on-error: the old files stay).
 export async function buildCollections(out = ROOT) {
     const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).order('id'));
-    const clubs = await all(() => sb.from('clubs').select('id, name, country').order('id'));
-    const cityCountry = new Map((await all(() => sb.from('cities').select('slug, country_code').order('slug'))).map(c => [c.slug, (c.country_code || '').toUpperCase()]));
+    const clubs = (await all(() => sb.from('clubs').select('id, name, country, icon_url').order('id'))).map(previewIcon);
+    const cityRows = await all(() => sb.from('cities').select('slug, country_code, icon_url').order('slug'));
+    const cityCountry = new Map(cityRows.map(c => [c.slug, (c.country_code || '').toUpperCase()]));
+    const cityIcons = new Map(cityRows.map(c => [c.slug, c.icon_url]));
     const pagesIn = (dir, re) => new Set(readdirSync(join(ROOT, dir)).filter(f => re.test(f)).map(f => f.replace('.html', '')));
-    const list = collectionsList({ stickers, clubs, cityCountry, countryPages: pagesIn('countries', /^[A-Z]{3}\.html$/), cityPages: pagesIn('cities', /\.html$/) });
+    const list = collectionsList({ stickers, clubs, cityCountry, countryPages: pagesIn('countries', /^[A-Z]{3}\.html$/), cityPages: pagesIn('cities', /\.html$/), cityIcons });
     if (list.length < 800) throw new Error(`buildCollections: only ${list.length} collections, nothing written`);
     write(out, 'search-index.json', searchIndex(list));
     const pages = renderCollectionsPagesV3({ list });

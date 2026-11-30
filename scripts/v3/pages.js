@@ -78,10 +78,13 @@ export function stickerTile(s, club) {
 }
 
 // Collection card: 3:2 collage of the three newest stickers + the collection icon.
-function collectionCard({ url, title, line, stickers, icon, flag }) {
+const OWN_ICON = /^https:\/\/rbmeslzlbsolkxnvesqb\.supabase\.co\/storage\/v1\/object\/public\/stickers\/icons\//;
+function collectionCard({ url, title, line, stickers, icon, flag, iconUrl }) {
     const img = (s, cls = '') => s?.image_url ? `<img${cls} src="${getThumbnailUrl(s.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async">` : '<i></i>';
     const [a, b, c] = stickers;
-    const badge = icon === 'flag' ? `<span class="col-flag" aria-hidden="true">${getCountryFlag(flag)}</span>` : `<span class="col-flag col-crest" aria-hidden="true">${ICON[icon]}</span>`;
+    // club crest / city coat of arms (30.11) when there is one, else the generic icon
+    const badge = icon !== 'flag' && OWN_ICON.test(iconUrl || '') ? `<span class="col-flag col-crest" aria-hidden="true"><img src="${escapeHtml(iconUrl)}" alt="" width="28" height="28" loading="lazy"></span>`
+        : icon === 'flag' ? `<span class="col-flag" aria-hidden="true">${getCountryFlag(flag)}</span>` : `<span class="col-flag col-crest" aria-hidden="true">${ICON[icon]}</span>`;
     return `<li><a class="cc" href="${escapeHtml(url)}"><span class="cover cover--col">${img(a)}<span class="col-s">${img(b)}${img(c)}</span>${badge}</span><span class="t1">${title}</span><span class="t2">${escapeHtml(line)}</span></a></li>`;
 }
 
@@ -366,7 +369,7 @@ export function renderClubV3(ctx) {
         .slice(0, 5)
         .forEach(c => related.push(collectionCard({
             url: `/clubs/${c.id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(stripEmoji(c.name))),
-            line: `Club, ${plural(byClub.get(c.id).length, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest'
+            line: `Club, ${plural(byClub.get(c.id).length, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest', iconUrl: c.icon_url
         })));
 
     return replacePlaceholders(loadPage('collection.html'), common({
@@ -449,7 +452,7 @@ export function renderCountryV3(ctx) {
     for (const s of stickers.slice().sort((a, b) => b.id - a.id)) { if (!byClub.has(s.club_id)) byClub.set(s.club_id, []); byClub.get(s.club_id).push(s); }
     const related = clubsEnriched.filter(c => byClub.has(c.id))
         .sort((a, b) => byClub.get(b.id).length - byClub.get(a.id).length || a.id - b.id).slice(0, 6)
-        .map(c => collectionCard({ url: `/clubs/${c.id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(c.cleanName)),
+        .map(c => collectionCard({ url: `/clubs/${c.id}.html`, iconUrl: c.icon_url, title: flagSpan(c.country) + escapeHtml(nfc(c.cleanName)),
             line: `Club, ${plural(byClub.get(c.id).length, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest' }));
 
     return replacePlaceholders(loadPage('collection.html'), common({
@@ -494,7 +497,7 @@ export function renderCountryClubsV3({ code, clubs, stickers }) {
         BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: `/countries/${code}.html` }, { text: 'Clubs', url }]),
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: `/countries/${code}.html` }, { text: 'Clubs' }]),
         NAME: `Clubs in ${escapeHtml(countryName)}`, COUNT_LINE: plural(list.length, 'club'),
-        CARDS: list.map(c => collectionCard({ url: `/clubs/${c.id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(c.clean)),
+        CARDS: list.map(c => collectionCard({ url: `/clubs/${c.id}.html`, iconUrl: c.icon_url, title: flagSpan(c.country) + escapeHtml(nfc(c.clean)),
             line: `Club, ${plural(c.n, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest' })).join(''),
     }));
 }
@@ -547,7 +550,9 @@ export function renderCityV3(ctx) {
         BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Collections', url: '/collections/' }, { text: cityName, url: `${base}.html` }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
         LCP_PRELOAD: '',
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: 'Collections', url: '/collections/' }, ...(page === 1 ? [{ text: cityName }] : [{ text: cityName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
-        HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${ICON.pin}</span>`,
+        HEAD_ICON: /^https:\/\/rbmeslzlbsolkxnvesqb\.supabase\.co\/storage\/v1\/object\/public\/stickers\/icons\//.test(ctx.iconUrl || '')
+            ? `<span class="cover cover--icon"><img src="${escapeHtml(ctx.iconUrl)}" alt=""></span>`
+            : `<span class="cover cover--icon" aria-hidden="true">${ICON.pin}</span>`,
         NAME: escapeHtml(nfc(cityName)), COUNT_LINE: plural(stickerCount, 'sticker'),
         ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
         EXTRA: map,
@@ -842,7 +847,7 @@ export function renderAppPagesV3() {
  * ctx: { stickers (approved: id, club_id, image_url, location), clubs (id, name, country), countryPages: Set<CODE>,
  *        cityPages: Set<slug>, cityCountry: Map<slug, CODE> }
  */
-export function collectionsList({ stickers, clubs, countryPages, cityPages, cityCountry }) {
+export function collectionsList({ stickers, clubs, countryPages, cityPages, cityCountry, cityIcons = new Map() }) {
     const clubById = new Map(clubs.map(c => [c.id, c])), groups = new Map();
     const add = (k, key, make, s) => {
         let g = groups.get(k + ':' + key);
@@ -851,10 +856,10 @@ export function collectionsList({ stickers, clubs, countryPages, cityPages, city
     };
     for (const s of stickers.slice().sort((a, b) => b.id - a.id)) { // newest first: the first three seen are the cover
         const club = clubById.get(s.club_id), code = club?.country?.toUpperCase();
-        if (club) add('club', club.id, () => ({ url: `/clubs/${club.id}.html`, name: nfc(stripEmoji(club.name)), cc: code || '' }), s);
+        if (club) add('club', club.id, () => ({ url: `/clubs/${club.id}.html`, name: nfc(stripEmoji(club.name)), cc: code || '', icon: club.icon_url || null }), s);
         if (code && countryPages.has(code)) add('country', code, () => ({ url: `/countries/${code}.html`, name: getCountryName(code), cc: code }), s);
         const city = cityName(s.location), slug = city && cityToSlug(city);
-        if (slug && cityPages.has(slug)) add('city', slug, () => ({ url: `/cities/${slug}.html`, name: nfc(city), cc: cityCountry.get(slug) || '' }), s);
+        if (slug && cityPages.has(slug)) add('city', slug, () => ({ url: `/cities/${slug}.html`, name: nfc(city), cc: cityCountry.get(slug) || '', icon: cityIcons.get(slug) || null }), s);
     }
     // A to Z: a new sticker must not reshuffle /collections/2.html… (JS sorts by size on top of it)
     return [...groups.values()].sort((a, b) => a.name.localeCompare(b.name, 'en') || a.k.localeCompare(b.k));
@@ -862,7 +867,7 @@ export function collectionsList({ stickers, clubs, countryPages, cityPages, city
 
 const KIND_NAME = { club: 'Club', country: 'Country', city: 'City' };
 const colCard = g => collectionCard({ url: g.url, title: (g.k === 'club' ? flagSpan(g.cc) : '') + escapeHtml(g.name),
-    line: `${KIND_NAME[g.k]}, ${plural(g.n, 'sticker')}`, stickers: g.stickers, icon: g.k === 'club' ? 'crest' : g.k === 'city' ? 'pin' : 'flag', flag: g.cc });
+    line: `${KIND_NAME[g.k]}, ${plural(g.n, 'sticker')}`, stickers: g.stickers, icon: g.k === 'club' ? 'crest' : g.k === 'city' ? 'pin' : 'flag', flag: g.cc, iconUrl: g.icon });
 
 /** /search-index.json for the top-bar suggestions, /search.html and the /collections/ filters (js/v3-search.js). */
 export function searchIndex(list) {
