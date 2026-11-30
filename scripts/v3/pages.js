@@ -573,6 +573,30 @@ export function renderIdentifyV3(ctx) {
 export const renderIdentifyPagesV3 = ctx => allPages(renderIdentifyV3, ctx, ctx.stickers.length, 'identify')
     .map((p, i) => i === 0 ? { ...p, path: 'identify/index.html' } : p);
 
+// ─── quizzes (/quizzes/) ─────────────────────────────────────────────────────
+
+/**
+ * ctx: { stickers: [a, b] (approved, with a photo: the two card pictures) }
+ * The quizzes themselves stay in quiz.html (SPEC §2); cards start a mode via quiz.html?play=…
+ * Modes are the ones quiz.html has today: Easy (no account), Medium and Hard (account), Time To Run, Hunt them all.
+ */
+export function renderQuizzesV3({ stickers }) {
+    const card = (s, title, text, links) => `<div class="card">${s?.image_url ? `<img src="${getThumbnailUrl(s.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async">` : '<span class="cover" aria-hidden="true"></span>'}<h2>${title}</h2><p class="muted sm">${text}</p><div class="opts">${links.map(([href, label]) => `<a class="btn" href="${href}">${label}</a>`).join('')}</div></div>`;
+    const titleRaw = 'Football sticker quizzes | StickerHunt';
+    const descriptionRaw = 'Guess the football club from a sticker found on the street: classic quiz at three levels, or two quizzes against the clock.';
+    return replacePlaceholders(loadPage('quizzes.html'), common({
+        PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: `${BASE_URL}/quizzes/`,
+        OG_IMAGE: stickers[0]?.image_url ? cleanTrailingQuery(getOptimizedImageUrl(stickers[0].image_url)) : 'https://stickerhunt.club/metash.png',
+        MULTILINGUAL_META: '', LCP_PRELOAD: '',
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Quizzes', url: '/quizzes/' }]),
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: 'Quizzes' }]),
+        CARDS: card(stickers[0], 'Classic quiz', 'One sticker, four clubs, ten seconds. Three lives. Easy needs no account; Medium and Hard need one.',
+                [['/quiz.html?play=easy', 'Easy'], ['/quiz.html?play=medium', 'Medium'], ['/quiz.html?play=hard', 'Hard']])
+             + card(stickers[1], 'Against the clock', 'Time To Run: as many as you can in 60 seconds. Hunt them all: 18 stickers in 45 seconds.',
+                [['/quiz.html?play=ttr', 'Time To Run'], ['/quiz.html?play=hunt', 'Hunt them all']]),
+    }));
+}
+
 // ─── home ────────────────────────────────────────────────────────────────────
 
 /**

@@ -245,3 +245,12 @@ main > .my { margin-top: var(--space-lg); }
 .votes { font-weight: 700; font-size: var(--text-sm); font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
 .part li .prow + .votes { margin-left: auto; }
 .t2:empty::before { content: "\a0"; } /* no city and no club: the second caption line keeps its height, rows stay level */
+/* quizzes: a card per kind of quiz; photo square like every sticker (DESIGN: no rectangular crops) */
+.card { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--space-sm) var(--space-md); align-items: center; padding: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); }
+.card > img, .card > .cover { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; }
+.card h2 { font-size: var(--text-xl); }
+.card > p { margin: 0; grid-column: 1 / -1; }
+.card .opts { grid-column: 1 / -1; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-xs); } /* one row, equal buttons: no orphan on its own line */
+.card .opts .btn { padding: 0 var(--space-2xs); font-size: var(--text-sm); }
+@media (min-width: 60rem) { .card { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; } .card > img, .card > .cover { grid-row: 1 / 4; } .card h2 { align-self: end; } .card > p, .card .opts { grid-column: 2; } .card .opts { align-self: end; } }
+.intro { margin-top: var(--space-xs); color: var(--color-ink-2); max-width: 60ch; }

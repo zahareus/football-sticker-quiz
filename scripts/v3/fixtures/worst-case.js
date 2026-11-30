@@ -27,3 +27,8 @@ for (const p of renderIdentifyPagesV3({ stickers: unknown })) { mkdirSync(join(O
 mkdirSync(join(OUT, 'identify-empty'), { recursive: true });
 writeFileSync(join(OUT, 'identify-empty', 'index.html'), renderIdentifyPagesV3({ stickers: [] })[0].html);
 console.log('worst-case fixtures rendered');
+import { renderQuizzesV3 } from '../pages.js';
+mkdirSync(join(OUT, 'quizzes'), { recursive: true });
+writeFileSync(join(OUT, 'quizzes', 'index.html'), renderQuizzesV3({ stickers: [st(1, 1, null), st(2, 2, null)] }));
+mkdirSync(join(OUT, 'quizzes-nophoto'), { recursive: true });
+writeFileSync(join(OUT, 'quizzes-nophoto', 'index.html'), renderQuizzesV3({ stickers: [] }));
