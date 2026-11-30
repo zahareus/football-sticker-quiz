@@ -55,6 +55,16 @@
       ],
       "destination": "/countries/:code.html",
       "permanent": true
-    }
+    },
+    { "source": "/catalogue.html", "destination": "/collections/", "permanent": true },
+    { "source": "/clubs.html", "destination": "/collections/", "permanent": true },
+    { "source": "/cities/", "destination": "/collections/", "permanent": true },
+    { "source": "/cities/index.html", "destination": "/collections/", "permanent": true },
+    { "source": "/map.html", "destination": "/", "permanent": true },
+    { "source": "/stickerlog.html", "destination": "/", "permanent": true },
+    { "source": "/upload.html", "destination": "/add.html", "permanent": true },
+    { "source": "/upload-batch.html", "destination": "/add.html", "permanent": true },
+    { "source": "/club-create.html", "destination": "/add.html", "permanent": true },
+    { "source": "/profile.html", "destination": "/me.html", "permanent": true }
   ]
 }
