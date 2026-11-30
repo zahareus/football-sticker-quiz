@@ -118,7 +118,11 @@
 
   // Signed in: the top bar shows the bell and the person instead of "Sign in".
   var swapped = [];
-  function restoreBar() { swapped.forEach(function (p) { p[1].replaceWith(p[0]); }); swapped = []; }
+  var BELL = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13z"/><path d="M8.5 17.5a1.6 1.6 0 0 0 3 0"/></svg>';
+  function restoreBar() {
+    swapped.forEach(function (p) { p[1].replaceWith(p[0]); }); swapped = [];
+    var b = document.querySelector('.nav-bell'); if (b) b.remove();
+  }
   function topBar(early) {
     var nav = document.querySelector('.top-nav'); if (!nav) return;
     restoreBar();
@@ -132,6 +136,12 @@
       if (wide) me.appendChild(document.createTextNode(SH.me.name || 'My StickerHunt')); else me.setAttribute('aria-label', 'My StickerHunt');
       a.replaceWith(me); swapped.push([a, me]);
     });
+    var first = nav.querySelector('.nav-me, .nav-icon.nav-narrow:last-child');
+    if (first) {
+      var bell = SH.el('a', 'nav-icon nav-bell'); bell.href = '#'; bell.dataset.action = 'bell';
+      bell.innerHTML = BELL; bell.setAttribute('aria-label', 'Notifications'); // static markup only
+      first.before(bell);
+    }
     if (!early) document.dispatchEvent(new CustomEvent('sh:me'));
   }
 
@@ -314,6 +324,119 @@
     d.body.appendChild(form);
     name.focus();
   }
+
+  // ── Clubs for "start typing a club" fields: loaded once, exact name → id (819 names, none clash without flags) ──
+  SH.noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|️/gu, '').trim(); };
+  var clubs = null;
+  SH.clubs = function () {
+    if (!clubs) clubs = SH.get('clubs?select=id,name&order=name').then(function (rows) {
+      var by = {};
+      rows.forEach(function (c) { c.clean = SH.noFlag(c.name); by[c.clean.toLowerCase()] = c; });
+      return { list: rows, find: function (t) { return by[SH.noFlag(t).toLowerCase()] || null; } };
+    }, function (e) { clubs = null; throw e; });
+    return clubs;
+  };
+  SH.clubField = function (input, listId) { // fills a <datalist> on first focus
+    var dl = SH.el('datalist'); dl.id = listId; input.setAttribute('list', listId); input.after(dl);
+    input.addEventListener('focus', function () {
+      if (dl.childElementCount) return;
+      SH.clubs().then(function (c) { c.list.forEach(function (x) { var o = SH.el('option'); o.value = x.clean; dl.appendChild(o); }); }).catch(function () {});
+    });
+  };
+
+  // ── Report a mistake (sticker page) ──
+  var REASONS = [['wrong_club', 'It is a different club'], ['wrong_place_or_date', 'The place or the date is wrong'],
+    ['not_football', 'It is not a football sticker'], ['duplicate', 'The same sticker is already here'], ['other', 'Something else']];
+  var reported = function (a) { a.textContent = 'Reported'; a.removeAttribute('href'); a.removeAttribute('data-action'); };
+  SH.handlers.report = function (a) {
+    SH.needMe(a, function () {
+      var d = SH.dialog('Report a mistake');
+      var form = SH.el('form', 'stack'); form.noValidate = true;
+      var field = function (id, label, el) { var f = SH.el('div', 'field'), l = SH.el('label', null, label); l.htmlFor = el.id = id; f.appendChild(l); f.appendChild(el); return f; };
+      var sel = SH.el('select');
+      REASONS.forEach(function (r) { var o = SH.el('option', null, r[1]); o.value = r[0]; sel.appendChild(o); });
+      var club = SH.el('input'); club.placeholder = 'Start typing a club'; club.autocomplete = 'off';
+      var clubF = field('rpc', 'Which club is it (optional)', club), cerr = SH.el('p', 'err'); cerr.hidden = true;
+      var note = SH.el('textarea'); note.maxLength = 500; note.placeholder = 'How do you know';
+      var go = SH.el('button', 'btn btn--primary btn--wide', 'Send the report'); go.type = 'submit';
+      var fail = SH.el('p', 'err'); fail.hidden = true;
+      [field('rpr', 'What is wrong', sel), clubF, field('rpn', 'Comment (optional)', note), fail, go,
+        SH.el('p', 'hint', 'We check every report. The sticker stays where it is until then.')].forEach(function (x) { form.appendChild(x); });
+      SH.clubField(club, 'rpc-list'); clubF.appendChild(cerr);
+      sel.addEventListener('change', function () { clubF.hidden = sel.value !== 'wrong_club'; });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        cerr.hidden = fail.hidden = true;
+        var t = sel.value === 'wrong_club' ? club.value.trim() : '';
+        (t ? SH.clubs().then(function (c) { return c.find(t); }) : Promise.resolve(null)).then(function (c) {
+          if (t && !c) { cerr.textContent = 'Pick a club from the list, or name it in the comment'; cerr.hidden = false; return; }
+          go.disabled = true; go.textContent = 'Sending…';
+          return SH.rpc('report_sticker', { p_sticker_id: +a.dataset.id, p_reason: sel.value, p_suggested_club_id: c ? c.id : null, p_comment: note.value.trim() || null }, true)
+            .then(function () {
+              form.replaceWith(SH.el('p', null, 'Thanks, we will check it'));
+              reported(a); setTimeout(function () { d.close(); }, 1500);
+            }, function (er) {
+              if (er.code === '23505') { reported(a); d.close(); return; } // already reported by this person
+              if (SH.lost(er, a)) { d.close(); return; }
+              go.disabled = false; go.textContent = 'Send the report';
+              fail.textContent = er.code === '54000' ? 'That is enough reports for today. Thank you' : 'Not sent. Try again';
+              fail.hidden = false;
+            });
+        });
+      });
+      d.body.appendChild(form);
+    });
+  };
+
+  // ── Bell: the last 30 notifications, each one only a link (DESIGN §9). Opening marks the shown ones read. ──
+  var TEXT = {
+    new_follower: function (n) { return [(n.who || 'Someone') + ' follows you', 'A new follower']; },
+    club_named: function () { return ['People named a club for your sticker', 'Help identify']; },
+    sticker_approved: function () { return ['Your sticker is on the site', 'Accepted']; },
+    sticker_rejected: function () { return ['One upload was not accepted', 'Open it to see why']; },
+    new_stickers: function () { return ['New stickers in something you follow', 'Following']; }
+  };
+  var HREF = { sticker: '/stickers/%.html', club: '/clubs/%.html', country: '/countries/%.html', city: '/cities/%.html' }; // collection/user pages come later: no link yet
+  var notes = [];
+  function bellCount() {
+    var b = document.querySelector('.nav-bell'); if (!b) return;
+    var n = notes.filter(function (x) { return !x.read_at; }).length, nb = b.querySelector('.nb');
+    if (nb) nb.remove();
+    if (n) b.appendChild(SH.el('span', 'nb', n > 9 ? '9+' : String(n)));
+    b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
+  }
+  document.addEventListener('sh:me', function () {
+    SH.db().then(function (c) {
+      return c.from('notifications').select('id,kind,target_type,target_key,created_at,read_at').eq('user_id', SH.actor()).order('created_at', { ascending: false }).limit(30);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      notes = r.data;
+      var ids = notes.filter(function (n) { return n.target_type === 'user'; }).map(function (n) { return n.target_key; });
+      if (!ids.length) return;
+      return SH.get('profiles?select=id,display_name&id=in.(' + ids.map(encodeURIComponent).join(',') + ')').then(function (ps) {
+        var by = {}; ps.forEach(function (p) { by[p.id] = p.display_name; });
+        notes.forEach(function (n) { if (n.target_type === 'user') n.who = by[n.target_key]; });
+      }, function () {});
+    }).then(bellCount).catch(function () {});
+  });
+  SH.handlers.bell = function () {
+    var d = SH.dialog('Notifications');
+    if (!notes.length) { d.body.appendChild(SH.el('p', 'muted', 'Nothing new')); return; }
+    var ul = SH.el('ul', 'part');
+    notes.forEach(function (n) {
+      var t = (TEXT[n.kind] || TEXT.new_stickers)(n), li = SH.el('li' , n.read_at ? '' : 'unread');
+      var href = HREF[n.target_type], row = SH.el(href ? 'a' : 'span', 'prow'), txt = SH.el('span');
+      if (href) row.href = href.replace('%', encodeURIComponent(n.target_key));
+      txt.appendChild(SH.el('b', null, t[0])); txt.appendChild(SH.el('small', null, t[1]));
+      row.appendChild(txt); li.appendChild(row); ul.appendChild(li);
+    });
+    d.body.appendChild(ul);
+    var unread = notes.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
+    if (!unread.length) return;
+    SH.rpc('mark_notifications_read', { p_ids: unread }, true).then(function () {
+      var now = new Date().toISOString(); notes.forEach(function (n) { if (!n.read_at) n.read_at = now; }); bellCount();
+    }).catch(function () {});
+  };
 
   // Every action button is a plain link in the HTML (it works without JS); here it becomes an action.
   document.addEventListener('click', function (e) {

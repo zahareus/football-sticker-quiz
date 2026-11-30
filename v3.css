@@ -304,3 +304,7 @@ main > .my { margin-top: var(--space-lg); }
 .check input { width: 18px; height: 18px; accent-color: var(--color-ink); }
 .icon-row { display: flex; align-items: center; gap: var(--space-sm); }
 .icon-big { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--color-paper-2); font-size: 1.75rem; }
+.nav-bell { position: relative; width: 44px; justify-content: center; }
+.nb { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius-pill, 999px); background: var(--color-ink); color: var(--color-paper); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.part li.unread { background: var(--color-paper-2); border-radius: var(--radius-control); padding-inline: var(--space-xs); border-top-color: transparent; }
+.part li.unread + li { border-top-color: transparent; }
