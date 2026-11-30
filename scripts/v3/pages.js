@@ -386,7 +386,7 @@ export function renderClubV3(ctx) {
         NAME: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
         COUNT_LINE: plural(stickerCount, 'sticker'),
         ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
-        EXTRA: page === 1 && related.length > 1
+        EXTRA: related.length > 1
             ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="/countries/${club.country.toUpperCase()}/clubs.html">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>`
             : '',
         ADD_TILE: page === 1 ? addTile(`/add.html?club=${club.id}`) : '',
@@ -461,8 +461,8 @@ export function renderCountryV3(ctx) {
         LCP_PRELOAD: '',
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: countryName }] : [{ text: countryName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
         HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${getCountryFlag(code)}</span>`,
-        NAME: escapeHtml(countryName), COUNT_LINE: plural(totalStickers, 'sticker'), ABOUT: page === 1 ? countryAbout(ctx) : '',
-        EXTRA: page === 1 && related.length ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${base}/clubs.html">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>` : '',
+        NAME: escapeHtml(countryName), COUNT_LINE: plural(totalStickers, 'sticker'), ABOUT: countryAbout(ctx),
+        EXTRA: related.length ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${base}/clubs.html">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>` : '',
         ADD_TILE: page === 1 ? addTile(`/add.html?country=${code}`) : '',
         STICKER_TILES: shown.map(s => stickerTile(s, clubsById.get(s.club_id))).join(''),
         PAGER: pager,
@@ -536,7 +536,7 @@ export function renderCityV3(ctx) {
 
     return replacePlaceholders(loadPage('collection.html'), common({
         KIND: 'City', FOLLOW_KEY: `city:${slug}`,
-        FOOT_SCRIPTS: page === 1 && withCoords
+        FOOT_SCRIPTS: withCoords
             ? '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">\n<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>\n<script defer src="/js/v3-city-map.js"></script>'
             : '',
         PAGE_TITLE: titleRaw, META_DESCRIPTION: descriptionRaw, CANONICAL_URL: canonicalUrl, OG_IMAGE: cleanTrailingQuery(ogImage),
@@ -550,7 +550,7 @@ export function renderCityV3(ctx) {
         HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${ICON.pin}</span>`,
         NAME: escapeHtml(nfc(cityName)), COUNT_LINE: plural(stickerCount, 'sticker'),
         ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
-        EXTRA: page === 1 ? map : '',
+        EXTRA: map,
         ADD_TILE: page === 1 ? addTile(`/add.html?city=${encodeURIComponent(slug)}`) : '',
         STICKER_TILES: shown.map(s => stickerTile(s, clubsMap[s.club_id])).join(''),
         PAGER: pager,
@@ -584,7 +584,7 @@ export function renderIdentifyV3(ctx) {
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: 'Help identify' }] : [{ text: 'Help identify', url: '/identify/' }, { text: `Page ${page}` }])]),
         HEAD_ICON: '<span class="cover cover--icon" aria-hidden="true">?</span>',
         NAME: 'Help identify', COUNT_LINE: plural(stickers.length, 'sticker'),
-        ABOUT: page === 1 ? '<div class="chead-body"><p class="about">Stickers whose club nobody has named yet. Open one and name the club if you recognise a crest, a slogan or a date. A sticker leaves this collection when its club is confirmed and checked.</p></div>' : '',
+        ABOUT: '<div class="chead-body"><p class="about">Stickers whose club nobody has named yet. Open one and name the club if you recognise a crest, a slogan or a date. A sticker leaves this collection when its club is confirmed and checked.</p></div>',
         EXTRA: '',
         ADD_TILE: page === 1 ? addTile('/add.html?club=unknown') : '',
         STICKER_TILES: shown.map(s => stickerTile(s, null)).join(''),
