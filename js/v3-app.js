@@ -466,6 +466,116 @@
     }).catch(function () {});
   };
 
+  // ── Search (SPEC §5): clubs, countries and cities from /search-index.json (written by build.js buildCollections),
+  // public collections of people from REST. People are not searched: profiles has no "public" flag yet (premortem 2.4).
+  var IKIND = { club: ['Club', 'Clubs'], country: ['Country', 'Countries'], city: ['City', 'Cities'], collection: ['Collection', 'Collections'] };
+  SH.KIND = IKIND;
+  var CREST = '<svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg>';
+  var PIN = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 18s6-5.2 6-10A6 6 0 0 0 4 8c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></svg>';
+  SH.ICON = { club: CREST, city: PIN };
+  SH.flags = {}; // CODE → flag emoji, from the index (codes are 3 letters: no arithmetic from letters)
+  SH.flag = function (cc) { return SH.flags[cc] || ''; };
+  SH.fold = function (s) { return SH.noFlag(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); }; // "Koln" finds "Köln"
+  var index = null;
+  SH.index = function () {
+    if (!index) index = fetch('/search-index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      SH.flags = d.f || {};
+      return d.items.map(function (x) {
+        var url = x[0] === 'club' ? '/clubs/' + x[1] + '.html' : x[0] === 'country' ? '/countries/' + x[1] + '.html' : '/cities/' + x[1] + '.html';
+        return { k: x[0], key: x[1], name: x[2], cc: x[3], n: x[4], newest: x[5], url: url, f: SH.fold(x[2]),
+          imgs: x[6].map(function (t) { return /^(\/|https?:)/.test(t) ? t : d.p + t + d.s; }) };
+      });
+    }, function (e) { index = null; throw e; });
+    return index;
+  };
+  // Name starts with q, then a word starts with q, then contains q; biggest first inside each.
+  SH.match = function (items, q) {
+    var f = SH.fold(q), out = [];
+    if (f.length < 2) return out;
+    items.forEach(function (it) {
+      var i = it.f.indexOf(f); if (i < 0) return;
+      out.push({ it: it, r: i === 0 ? 0 : /[\s\-.'(]/.test(it.f[i - 1]) ? 1 : 2 });
+    });
+    return out.sort(function (a, b) { return a.r - b.r || b.it.n - a.it.n; }).map(function (x) { return x.it; });
+  };
+  // Public collections of people, by name. q goes in encoded and without PostgREST pattern/list characters.
+  SH.findCollections = function (q, limit) {
+    var c = String(q).replace(/[*%,()\\"]/g, ' ').trim().slice(0, 60);
+    if (c.length < 2) return Promise.resolve([]);
+    return SH.get('collections?select=id,name,icon_emoji,profiles(display_name),collection_items(stickers(image_url))&is_private=eq.false'
+      + '&name=ilike.' + encodeURIComponent('*' + c + '*') + '&order=created_at.desc&limit=' + limit);
+  };
+  SH.thumb = function (u) { // same thumbnails as the static tiles (pages.js squareImg)
+    var P = SB + '/storage/v1/object/public/stickers/';
+    if (!u || u.indexOf(P) !== 0) return u;
+    return '/img/' + u.slice(P.length).replace(/%2F/gi, '/').replace(/\.[^./]+$/, '') + '_thumb.webp?v=2026-05-27';
+  };
+
+  // Suggestions under the top-bar field: from 2 letters, 150 ms after typing stops, 3 rows per kind + "See all results".
+  // While loading the old list stays; nothing → "No matches. Press Enter to search"; an error closes the list (Enter still works).
+  (function () {
+    var input = document.getElementById('ns'); if (!input) return;
+    var form = input.form, box = SH.el('div', 'sug'), timer = 0, seq = 0;
+    box.id = 'ns-sug'; box.hidden = true; form.appendChild(box);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-controls', box.id); input.setAttribute('aria-expanded', 'false');
+    var close = function () { box.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+    var ico = function (it) {
+      var s = SH.el('span', 'ico'); s.setAttribute('aria-hidden', 'true');
+      if (it.k === 'country') s.textContent = SH.flag(it.cc);
+      else if (it.k === 'collection') s.textContent = it.icon || '⚽';
+      else s.innerHTML = SH.ICON[it.k]; // static markup only
+      return s;
+    };
+    function row(it) {
+      var li = SH.el('li'), a = SH.el('a', 'prow'); a.href = it.url;
+      var t = SH.el('span'), b = SH.el('b');
+      if (it.k === 'club' && SH.flag(it.cc)) { var fl = SH.el('span', 'flag', SH.flag(it.cc)); fl.setAttribute('aria-hidden', 'true'); b.appendChild(fl); }
+      b.appendChild(document.createTextNode(it.name)); t.appendChild(b);
+      t.appendChild(SH.el('small', null, it.line || IKIND[it.k][0] + ', ' + it.n + ' sticker' + (it.n === 1 ? '' : 's')));
+      a.appendChild(ico(it)); a.appendChild(t); li.appendChild(a); return li;
+    }
+    function draw(q, items, cols) {
+      box.textContent = '';
+      var groups = [['club'], ['city'], ['country']].map(function (k) { return [k[0], items.filter(function (x) { return x.k === k[0]; }).slice(0, 3)]; });
+      groups.push(['collection', cols.map(function (c) {
+        var n = (c.collection_items || []).length;
+        return { k: 'collection', name: c.name, icon: c.icon_emoji, url: '/c.html?id=' + c.id,
+          line: 'By ' + ((c.profiles && c.profiles.display_name) || 'a member') + ', ' + n + ' sticker' + (n === 1 ? '' : 's') };
+      })]);
+      var any = false;
+      groups.forEach(function (g) {
+        if (!g[1].length) return; any = true;
+        box.appendChild(SH.el('h2', null, IKIND[g[0]][1]));
+        var ul = SH.el('ul'); g[1].forEach(function (it) { ul.appendChild(row(it)); }); box.appendChild(ul);
+      });
+      if (!any) box.appendChild(SH.el('p', null, 'No matches. Press Enter to search'));
+      else { var all = SH.el('a', 'more', 'See all results for ' + q); all.href = '/search.html?q=' + encodeURIComponent(q); box.appendChild(all); }
+      box.hidden = false; input.setAttribute('aria-expanded', 'true');
+    }
+    function run() {
+      var q = input.value.trim(), my = ++seq;
+      if (SH.fold(q).length < 2) return close();
+      Promise.all([SH.index(), SH.findCollections(q, 3).catch(function () { return []; })]).then(function (r) {
+        if (my === seq) draw(q, SH.match(r[0], q), r[1]); // a slower old answer never overwrites a newer one
+      }, function () { if (my === seq) close(); });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 150); });
+    input.addEventListener('focus', function () { if (input.value.trim().length >= 2) run(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') return close();
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      var links = [].slice.call(box.querySelectorAll('a')); if (box.hidden || !links.length) return;
+      e.preventDefault(); links[e.key === 'ArrowDown' ? 0 : links.length - 1].focus();
+    });
+    box.addEventListener('keydown', function (e) {
+      var links = [].slice.call(box.querySelectorAll('a')), i = links.indexOf(document.activeElement);
+      if (e.key === 'Escape') { close(); input.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = i + (e.key === 'ArrowDown' ? 1 : -1); (n < 0 ? input : links[Math.min(n, links.length - 1)]).focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!form.contains(e.target)) close(); });
+    form.addEventListener('submit', function (e) { if (!input.value.trim()) e.preventDefault(); });
+  })();
+
   // Every action button is a plain link in the HTML (it works without JS); here it becomes an action.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-action],[data-auth]');
