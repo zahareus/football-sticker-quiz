@@ -456,7 +456,7 @@ export function renderCountryV3(ctx) {
         KIND: 'Country', FOLLOW_KEY: `country:${code}`, FOOT_SCRIPTS: '',
         PAGE_TITLE: titleRaw, META_DESCRIPTION: descriptionRaw, CANONICAL_URL: canonicalUrl, OG_IMAGE: ogImage,
         MULTILINGUAL_META: page === 1 ? generateMultilingualMeta({ type: 'country', countryCode: code, vars: { country: countryName, clubCount: clubs.length, total: totalStickers } }) : '',
-        SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload(schema, '    ')}\n    </script>`,
+        SCHEMA_JSON_LD: page === 1 ? `<script type="application/ld+json">\n    ${jsonLdPayload(schema, '    ')}\n    </script>` : '', // ItemList of all clubs only on page 1 (premortem 30.11)
         BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: `${base}.html` }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
         LCP_PRELOAD: '',
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: countryName }] : [{ text: countryName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
@@ -531,7 +531,7 @@ export function renderCityV3(ctx) {
     // ── body ──
     const about = trimToSentences((wiki?.intro || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
     const map = withCoords
-        ? `<section class="mapblock" aria-label="Map"><div class="map" id="map" data-city="${escapeHtml(slug)}" role="img" aria-label="Map of ${escapeHtml(cityName)} with the places where stickers were found"><p class="map-off">Map unavailable</p></div><a class="btn" href="/map.html">Show the full map</a></section>`
+        ? `<section class="mapblock" aria-label="Map"><div class="map" id="map" data-city="${escapeHtml(slug)}" role="img" aria-label="Map of ${escapeHtml(cityName)} with the places where stickers were found"><p class="map-off">Map unavailable</p></div></section>`
         : '';
 
     return replacePlaceholders(loadPage('collection.html'), common({
