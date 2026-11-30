@@ -165,8 +165,13 @@
         var pd = pending && JSON.parse(pending);
         if (!pd || pd.path !== location.pathname || Date.now() - pd.ts > 600000) return; // stale or another page: drop it
         var sel = '[data-action="' + pd.action + '"]' + (pd.id ? '[data-id="' + CSS.escape(pd.id) + '"]' : '') + (pd.key ? '[data-key="' + CSS.escape(pd.key) + '"]' : '');
-        var a = document.querySelector(sel); pd.replay = true;
-        if (a && SH.handlers[pd.action]) SH.handlers[pd.action](a, pd);
+        pd.replay = true;
+        SH.replayLate = function () { // buttons drawn later (Help identify list) call this after they render
+          var a = document.querySelector(sel);
+          if (!a || !SH.handlers[pd.action]) return;
+          SH.replayLate = null; SH.handlers[pd.action](a, pd);
+        };
+        SH.replayLate();
       });
     }).catch(function () { /* library or network down: the page stays as it is for a visitor */ });
   }

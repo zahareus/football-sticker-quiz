@@ -1,61 +1,93 @@
-// v3 "Which club is this?": live part of a sticker page without a club. Read-only, public key (same as shared.js CONFIG).
+// v3 "Which club is this?": live part of a sticker page without a club, on top of js/v3-app.js (SH).
 // Guesses change between regenerations, so they are never baked into HTML. Every name from the DB goes in via textContent.
-// ponytail: Send / Agree / Confirm still lead to sign-in (/me.html) like Save and Follow; the guess/confirm_guess RPC calls
-// land with the v3 sign-in package, which brings the session these writes need.
+// Send = guess (club by exact name → id; a new name only after asking), Agree = the same guess, Confirm (author) = confirm_guess.
 (function () {
   var box = document.getElementById('idf');
-  if (!box) return;
-  var API = 'https://rbmeslzlbsolkxnvesqb.supabase.co/rest/v1/';
-  var KEY = 'sb_publishable_sGDiQzwEi3G1F3n0z_d67A_SlWdO1f-';
-  var H = { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } };
-  var get = function (path) { return fetch(API + path, H).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
-  var noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}/gu, '').trim(); };
+  if (!box || !window.SH) return;
+  var sid = +box.dataset.id, ul = document.querySelector('#idf-named ul');
   var flagOf = function (s) { var m = String(s || '').match(/\p{Regional_Indicator}{2}/u); return m ? m[0] : ''; };
+  var mine = function () { return !!SH.me && SH.actor() === box.dataset.author; };
+  var by = {};
 
-  // The author sees "Confirm" instead of "Agree". Session of the current site's sign-in, if any; no session = visitor.
-  var me = null;
-  try { var t = JSON.parse(localStorage.getItem('sb-rbmeslzlbsolkxnvesqb-auth-token') || 'null'); me = t && t.user && t.user.id; } catch (e) { /* private mode */ }
-  var mine = !!me && me === box.dataset.author;
-  if (mine) document.getElementById('idf-mine').hidden = false;
+  function draw() {
+    var order = Object.keys(by).sort(function (a, b) { return by[b].n - by[a].n; });
+    ul.textContent = '';
+    document.getElementById('idf-mine').hidden = !mine();
+    order.forEach(function (k) {
+      var g = by[k].g, li = SH.el('li'), row = SH.el('span', 'prow'), txt = SH.el('span'), b = SH.el('b');
+      var name = g.clubs ? g.clubs.name : g.new_club_name, fl = flagOf(name);
+      if (fl) { var f = SH.el('span', 'flag', fl); f.setAttribute('aria-hidden', 'true'); b.appendChild(f); }
+      b.appendChild(document.createTextNode(SH.noFlag(name)));
+      var who = g.profiles && g.profiles.display_name;
+      txt.appendChild(b); txt.appendChild(SH.el('small', null, who ? 'Named first by ' + who : (g.clubs ? 'Named first' : 'New club, named first')));
+      row.appendChild(txt);
+      var n = by[k].n, v = SH.el('span', 'votes', '+' + n); v.setAttribute('aria-label', n + (n === 1 ? ' vote' : ' votes'));
+      var a = SH.el('a', 'btn btn--sm', mine() ? 'Confirm' : 'Agree'); a.href = '/me.html';
+      a.dataset.action = mine() ? 'confirm' : 'agree'; a.dataset.key = k; a.dataset.id = String(sid);
+      if (by[k].me) { a.textContent = 'Agreed'; a.classList.add('is-done'); a.removeAttribute('data-action'); }
+      a.setAttribute('aria-label', a.textContent + ': ' + SH.noFlag(name));
+      li.appendChild(row); li.appendChild(v); li.appendChild(a); ul.appendChild(li);
+    });
+    document.getElementById('idf-named').hidden = !order.length;
+  }
 
-  get('guesses?select=name_key,club_id,new_club_name,created_at,clubs(name),profiles(display_name)&sticker_id=eq.' + encodeURIComponent(box.dataset.id) + '&order=created_at')
-    .then(function (rows) {
-      var by = {}, order = [];
-      rows.forEach(function (g) {
-        if (!by[g.name_key]) { by[g.name_key] = { g: g, n: 0 }; order.push(g.name_key); } // first row = named first (ordered by time)
-        by[g.name_key].n++;
-      });
-      if (!order.length) return; // nobody named a club yet: the list stays hidden
-      order.sort(function (a, b) { return by[b].n - by[a].n; });
-      var ul = document.querySelector('#idf-named ul');
-      order.forEach(function (k) {
-        var g = by[k].g, li = document.createElement('li'), row = document.createElement('span'), txt = document.createElement('span');
-        row.className = 'prow';
-        var b = document.createElement('b');
-        var name = g.clubs ? g.clubs.name : g.new_club_name;
-        var fl = flagOf(name);
-        if (fl) { var f = document.createElement('span'); f.className = 'flag'; f.setAttribute('aria-hidden', 'true'); f.textContent = fl; b.appendChild(f); }
-        b.appendChild(document.createTextNode(noFlag(name)));
-        var who = document.createElement('small');
-        who.textContent = g.profiles && g.profiles.display_name ? 'Named first by ' + g.profiles.display_name : (g.clubs ? 'Named first' : 'New club, named first');
-        txt.appendChild(b); txt.appendChild(who); row.appendChild(txt);
-        var v = document.createElement('span'); v.className = 'votes'; v.textContent = '+' + by[k].n; v.setAttribute('aria-label', by[k].n + (by[k].n === 1 ? ' vote' : ' votes'));
-        var a = document.createElement('a'); a.className = 'btn btn--sm'; a.href = '/me.html';
-        a.dataset.action = mine ? 'confirm' : 'agree'; a.dataset.key = k; a.textContent = mine ? 'Confirm' : 'Agree';
-        a.setAttribute('aria-label', a.textContent + ': ' + noFlag(name));
-        li.appendChild(row); li.appendChild(v); li.appendChild(a); ul.appendChild(li);
-      });
-      document.getElementById('idf-named').hidden = false;
-    })
-    .catch(function () { /* list stays hidden; the field still works */ });
+  function load() {
+    return SH.get('guesses?select=name_key,user_id,club_id,new_club_name,created_at,clubs(name),profiles(display_name)&sticker_id=eq.' + sid + '&order=created_at')
+      .then(function (rows) {
+        by = {};
+        rows.forEach(function (g) {
+          if (!by[g.name_key]) by[g.name_key] = { g: g, n: 0 }; // first row = named first (ordered by time)
+          by[g.name_key].n++;
+          if (SH.me && g.user_id === SH.actor()) by[g.name_key].me = true;
+        });
+        draw();
+        SH.replayLate && SH.replayLate();
+      })
+      .catch(function () { /* list stays hidden; the field still works */ });
+  }
+  load();
+  document.addEventListener('sh:me', load);
 
-  // Club suggestions: loaded once, on first focus (≈800 names, not worth baking into every page).
-  var input = document.getElementById('g1'), loaded = false;
-  input.addEventListener('focus', function () {
-    if (loaded) return; loaded = true;
-    get('clubs?select=name&order=name').then(function (clubs) {
-      var dl = document.getElementById('g1-clubs');
-      clubs.forEach(function (c) { var o = document.createElement('option'); o.value = noFlag(c.name); dl.appendChild(o); });
-    }).catch(function () { loaded = false; });
+  // Messages under the field: one line, at most one action (DESIGN 7b).
+  var form = box.querySelector('.idf-form'), input = form.querySelector('input'), btn = form.querySelector('button');
+  var msg = SH.el('p', 'sm'); msg.hidden = true; form.after(msg);
+  var say = function (t, err) { msg.textContent = t; msg.className = err ? 'err' : 'sm'; msg.hidden = !t; };
+  var REFUSED = { P0002: 'This sticker already has its club', '55000': 'The author has already confirmed a club', '42501': 'You cannot name a club for this sticker' };
+  function fail(err, a) { if (!SH.lost(err, a)) say(REFUSED[err.code] || 'Not sent. Try again', true); }
+
+  SH.clubField(input, 'g1-clubs-all');
+  var asked = ''; // a name that matches no club: ask once, send it as a new club on the second press
+  input.addEventListener('input', function () { if (asked) { asked = ''; btn.textContent = 'Send'; say(''); } });
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = input.value.trim();
+    if (!t) return; // empty: nothing happens (DESIGN 7b)
+    SH.needMe(form, function () {
+      SH.clubs().then(function (c) {
+        var club = c.find(t);
+        if (!club && asked !== t) { asked = t; btn.textContent = 'Send as a new club'; say('No club with this name on StickerHunt yet. Send it as a new club?'); return; }
+        btn.disabled = true;
+        return SH.rpc('guess', club ? { p_sticker_id: sid, p_club_id: club.id } : { p_sticker_id: sid, p_new_club_name: t }, true)
+          .then(function () { input.value = ''; asked = ''; btn.textContent = 'Send'; say('Thanks. The author confirms the right club'); return load(); }, function (er) { fail(er, form); })
+          .then(function () { btn.disabled = false; });
+      }).catch(function () { say('Not sent. Try again', true); });
+    });
   });
+
+  SH.handlers.agree = function (a) {
+    SH.needMe(a, function () {
+      var g = by[a.dataset.key] && by[a.dataset.key].g; if (!g) return;
+      a.classList.add('is-done'); a.textContent = 'Agreed';
+      SH.rpc('guess', g.club_id ? { p_sticker_id: sid, p_club_id: g.club_id } : { p_sticker_id: sid, p_new_club_name: g.new_club_name }, true)
+        .then(load, function (er) { a.classList.remove('is-done'); a.textContent = 'Agree'; fail(er, a); });
+    });
+  };
+  SH.handlers.confirm = function (a) {
+    SH.needMe(a, function () {
+      a.classList.add('is-done'); a.textContent = 'Confirmed';
+      SH.rpc('confirm_guess', { p_sticker_id: sid, p_name_key: a.dataset.key }, true)
+        .then(function () { say('Sent for review. You get a notification when the club is set'); ul.querySelectorAll('[data-action="confirm"]').forEach(function (b) { b.remove(); }); },
+          function (er) { a.classList.remove('is-done'); a.textContent = 'Confirm'; fail(er, a); });
+    });
+  };
 })();
