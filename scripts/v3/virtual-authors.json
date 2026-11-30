@@ -1,0 +1,23 @@
+[
+  {"slot":1,"name":"Tiago Lobo","handle":"tejo_tiago","country":"PRT"},
+  {"slot":2,"name":"Marta Seixas","handle":"douro_marta","country":"PRT"},
+  {"slot":3,"name":"Pablo Ruiz","handle":"costablanca_pablo","country":"ESP"},
+  {"slot":4,"name":"Lucía Ortega","handle":"lucia_on_tour","country":"ESP"},
+  {"slot":5,"name":"Julien Martel","handle":"nord_julien","country":"FRA"},
+  {"slot":6,"name":"Lena Fischer","handle":"oberrhein_lena","country":"DEU"},
+  {"slot":7,"name":"Daan de Vries","handle":"grachten_daan","country":"NLD"},
+  {"slot":8,"name":"Bram Peeters","handle":"lowlands_bram","country":"BEL"},
+  {"slot":9,"name":"Tomáš Novák","handle":"vltava_tomas","country":"CZE"},
+  {"slot":10,"name":"Emre Kaya","handle":"bosphorus_emre","country":"TUR"},
+  {"slot":11,"name":"Max Huber","handle":"suedkurve_max","country":"DEU"},
+  {"slot":12,"name":"Paul Krüger","handle":"ostkurve_paul","country":"DEU"},
+  {"slot":13,"name":"Jonas Becker","handle":"ruhrpott_jonas","country":"DEU"},
+  {"slot":14,"name":"Álvaro Gil","handle":"iberia_alvaro","country":"ESP"},
+  {"slot":15,"name":"Chloé Bernard","handle":"chloe_tifo","country":"FRA"},
+  {"slot":16,"name":"Marco Ferri","handle":"curva_marco","country":"ITA"},
+  {"slot":17,"name":"Erik Lund","handle":"nordic_erik","country":"SWE"},
+  {"slot":18,"name":"Kuba Nowak","handle":"kuba_groundhop","country":"POL"},
+  {"slot":19,"name":"Callum Reid","handle":"terrace_callum","country":"SCO"},
+  {"slot":20,"name":"Sanne Jansen","handle":"oranje_sanne","country":"NLD"},
+  {"slot":21,"name":"Luka Petrović","handle":"luka_away_days","country":"SRB"}
+]
