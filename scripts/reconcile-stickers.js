@@ -14,7 +14,7 @@
  *   node reconcile-stickers.js --dry-run    # report only, do not generate
  */
 
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, readdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { spawnSync } from 'child_process';
@@ -66,6 +66,16 @@ function findMissing(stickers) {
  *
  * Re-running the generator without STICKER_PAGE_ONLY rebuilds the club page too.
  */
+const clubHtmlCache = new Map();
+function clubPagesHtml(clubId) {
+    if (!clubHtmlCache.has(clubId)) {
+        const dir = join(PROJECT_ROOT, 'clubs', String(clubId));
+        const extra = existsSync(dir) ? readdirSync(dir).filter(f => /^\d+\.html$/.test(f)).map(f => readFileSync(join(dir, f), 'utf-8')) : [];
+        clubHtmlCache.set(clubId, [readFileSync(join(PROJECT_ROOT, 'clubs', `${clubId}.html`), 'utf-8'), ...extra].join('\n'));
+    }
+    return clubHtmlCache.get(clubId);
+}
+
 function findUnlinked(stickers) {
     const unlinked = [];
     for (const s of stickers) {
@@ -76,8 +86,8 @@ function findUnlinked(stickers) {
         // page is a different defect and regenerating the sticker creates it.
         if (!existsSync(stickerPage)) continue;
         if (!existsSync(clubPage)) { unlinked.push(s.id); continue; }
-        const html = readFileSync(clubPage, 'utf-8');
-        if (!html.includes(`/stickers/${s.id}.html`)) unlinked.push(s.id);
+        // 3.0: a club spans clubs/<id>.html + clubs/<id>/<n>.html (23 + 24 per page), so the link may be on any page.
+        if (!clubPagesHtml(s.club_id).includes(`/stickers/${s.id}.html`)) unlinked.push(s.id);
     }
     return unlinked;
 }
