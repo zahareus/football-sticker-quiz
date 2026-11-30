@@ -552,6 +552,7 @@ export function renderIdentifyV3(ctx) {
     const top = stickers.find(s => s.image_url);
     return replacePlaceholders(loadPage('collection.html'), common({
         KIND: 'Collection', FOLLOW_KEY: 'collection:identify', FOOT_SCRIPTS: '',
+        NOINDEX_TAG: stickers.length ? '' : '<meta name="robots" content="noindex, follow">', // empty list: keep the page, keep it out of the index
         PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
         OG_IMAGE: top ? cleanTrailingQuery(getOptimizedImageUrl(top.image_url)) : 'https://stickerhunt.club/metash.png',
         MULTILINGUAL_META: '',

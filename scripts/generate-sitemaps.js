@@ -177,7 +177,7 @@ async function main() {
         { loc: '/privacy.html', changefreq: 'monthly', priority: '0.2' },
         { loc: '/terms.html', changefreq: 'monthly', priority: '0.2' },
         // v3 (SPEC §6): catalogue.html, cities/ and map.html became redirects, so they are out. Quizzes deferred: quiz pages stay.
-        ...(existsSync(join(PROJECT_ROOT, 'identify', 'index.html')) ? [{ loc: '/identify/', changefreq: 'daily', priority: '0.6' },
+        ...(stickers.some(s => s.club_id == null) && existsSync(join(PROJECT_ROOT, 'identify', 'index.html')) ? [{ loc: '/identify/', changefreq: 'daily', priority: '0.6' },
             ...readdirSync(join(PROJECT_ROOT, 'identify')).filter(f => /^\d+\.html$/.test(f)).sort((x, y) => parseInt(x) - parseInt(y))
                 .map(f => ({ loc: `/identify/${f}`, changefreq: 'daily', priority: '0.5' }))] : []),
         ...(existsSync(join(PROJECT_ROOT, 'blog', 'index.html')) ? [{ loc: '/blog/', changefreq: 'weekly', priority: '0.6' },
