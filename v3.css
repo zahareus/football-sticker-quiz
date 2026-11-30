@@ -254,3 +254,26 @@ main > .my { margin-top: var(--space-lg); }
 .card .opts .btn { padding: 0 var(--space-2xs); font-size: var(--text-sm); }
 @media (min-width: 60rem) { .card { grid-template-columns: 200px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-items: start; } .card > img, .card > .cover { grid-row: 1 / 4; } .card h2 { align-self: end; } .card > p, .card .opts { grid-column: 2; } .card .opts { align-self: end; } }
 .intro { margin-top: var(--space-xs); color: var(--color-ink-2); max-width: 60ch; }
+/* blog: post tiles with the title on the photo (square, like every image), article column */
+.posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--g); list-style: none; margin: 0; padding: 0; }
+@media (min-width: 40rem) { .posts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-xl) var(--g); } }
+.pcard { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); text-decoration: none; }
+.pcard img, .pcard h3 { grid-area: 1 / 1; }
+.pcard img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); outline: 2px solid transparent; outline-offset: 2px; transition: outline-color var(--dur-micro) var(--ease-out); }
+.pcard h3 { align-self: end; z-index: 1; display: flex; align-items: flex-end; min-height: 50%; margin: 0; padding: var(--space-lg) var(--space-sm) var(--space-sm); border-radius: 0 0 var(--radius-card) var(--radius-card); color: var(--color-paper); font-size: var(--text-md); line-height: 1.15; overflow-wrap: anywhere; background: linear-gradient(to bottom, oklch(16% 0 0 / 0) 0, oklch(16% 0 0 / 0.7) 30%, oklch(16% 0 0 / 0.9) 100%); text-shadow: 0 1px 2px oklch(0% 0 0 / 0.7); }
+@media (min-width: 40rem) { .pcard h3 { font-size: var(--text-xl); padding: var(--space-lg) var(--space-md) var(--space-md); } }
+.pcard:hover img { outline-color: var(--color-ink); }
+.pcard h3 span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; } /* long titles stay inside the square */
+.pcard:hover h3 { text-decoration: underline; }
+.article { max-width: 680px; margin-inline: auto; }
+.article h1 { font-size: clamp(2rem, 3vw + 1rem, 3.5rem); overflow-wrap: anywhere; }
+.article .lead { margin-top: var(--space-md); font-size: var(--text-lg); color: var(--color-ink-2); }
+.article .by { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
+.article-img { display: block; width: 100%; max-width: 680px; aspect-ratio: 1; object-fit: cover; margin: var(--space-lg) auto 0; border-radius: var(--radius-card); }
+.prose { max-width: 680px; margin-inline: auto; margin-top: var(--space-lg); font-size: 1.0625rem; line-height: 1.65; overflow-wrap: anywhere; }
+.prose p + p { margin-top: var(--space-md); }
+.prose h2 { font-size: var(--text-xl); margin: var(--space-xl) 0 var(--space-sm); }
+.prose figure { margin: var(--space-lg) 0; }
+.prose figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
+.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 60rem) { .grid.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

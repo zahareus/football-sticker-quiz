@@ -597,6 +597,92 @@ export function renderQuizzesV3({ stickers }) {
     }));
 }
 
+// ─── blog (/blog/, /blog/<slug>.html) ────────────────────────────────────────
+
+/** "---\nkey: value\n---\nbody" → { meta, body }. Values are plain strings; no YAML beyond that. */
+export function parsePost(src) {
+    const m = /^---\n([\s\S]*?)\n---\n?([\s\S]*)$/.exec(src.replace(/\r\n/g, '\n'));
+    if (!m) throw new Error('post has no front matter');
+    const meta = Object.fromEntries(m[1].split('\n').filter(l => l.includes(':')).map(l => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
+    for (const k of ['title', 'lead', 'date']) if (!meta[k]) throw new Error(`post front matter misses "${k}"`);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw new Error(`post date must be YYYY-MM-DD, got "${meta.date}"`);
+    return { meta, body: m[2] };
+}
+
+// ponytail: a small Markdown subset (## headings, paragraphs, [links](/x), **bold**, *italic*, and
+// "::: stickers 1 2 3 | caption" strips). Posts are written by us; a full parser lands when a post needs more.
+const inline = t => escapeHtml(t)
+    .replace(/\[([^\]]+)\]\(((?:\/|https:\/\/)[^)\s"]*)\)/g, '<a href="$2">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
+    .replace(/\*([^*]+)\*/g, '<i>$1</i>');
+export function mdToHtml(md, stickersById, clubsById) {
+    return md.trim().split(/\n{2,}/).map(block => {
+        const b = block.trim();
+        if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`;
+        const st = /^::: stickers ([\d ,]+)(?:\|(.*))?$/.exec(b);
+        if (st) {
+            const tiles = st[1].split(/[ ,]+/).filter(Boolean).map(Number).map(id => {
+                const s = stickersById.get(id);
+                if (!s) throw new Error(`post references sticker ${id}, not found or not approved`);
+                return stickerTile(s, clubsById.get(s.club_id) || null);
+            });
+            return `<figure><ul class="grid grid--3">${tiles.join('')}</ul>${st[2]?.trim() ? `<figcaption>${inline(st[2].trim())}</figcaption>` : ''}</figure>`;
+        }
+        return `<p>${inline(b.replace(/\s*\n\s*/g, ' '))}</p>`;
+    }).join('\n');
+}
+
+const postDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const postCard = p => `<li><a class="pcard" href="/blog/${p.slug}.html"><img src="${getThumbnailUrl(p.cover.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async"><h3><span>${escapeHtml(nfc(p.meta.title))}</span></h3><span class="t2">${postDate(p.meta.date)}</span></a></li>`;
+
+/**
+ * posts: [{ slug, meta, body, cover (sticker or null) }] — published only, any order.
+ * ctx for one post: { post, posts, stickersById, clubsById }
+ */
+export function renderBlogPostV3({ post, posts, stickersById, clubsById }) {
+    const { meta, slug } = post;
+    const canonicalUrl = `${BASE_URL}/blog/${slug}.html`;
+    const html = mdToHtml(post.body, stickersById, clubsById);
+    const words = post.body.split(/\s+/).filter(w => /\w/.test(w)).length;
+    const minutes = Math.max(1, Math.round(words / 200));
+    const author = meta.author || 'StickerHunt';
+    const img = post.cover ? cleanTrailingQuery(getOptimizedImageUrl(post.cover.image_url)) : 'https://stickerhunt.club/metash.png';
+    const next = posts.filter(p => p.slug !== slug).sort((a, b) => b.meta.date.localeCompare(a.meta.date)).slice(0, 3);
+    const schema = { "@context": "https://schema.org", "@type": "BlogPosting", "headline": meta.title, "description": meta.description || meta.lead,
+        "datePublished": meta.date, "dateModified": meta.updated || meta.date, "image": img, "url": canonicalUrl, "mainEntityOfPage": canonicalUrl,
+        "author": meta.author ? { "@type": "Person", "name": meta.author } : { "@type": "Organization", "name": "StickerHunt", "url": BASE_URL },
+        "publisher": { "@type": "Organization", "name": "StickerHunt", "url": BASE_URL } };
+    return replacePlaceholders(loadPage('blog-post.html'), common({
+        PAGE_TITLE: escapeHtml(`${meta.title} | StickerHunt`), META_DESCRIPTION: escapeHtml(meta.description || meta.lead), CANONICAL_URL: canonicalUrl,
+        OG_IMAGE: img, MULTILINGUAL_META: '',
+        LCP_PRELOAD: post.cover ? `<link rel="preload" as="image" href="${toLocalImg(getDetailImageUrl(post.cover.image_url))}" fetchpriority="high">` : '',
+        SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload(schema, '    ')}\n    </script>`,
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Blog', url: '/blog/' }, { text: meta.title, url: `/blog/${slug}.html` }]),
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: 'Blog', url: '/blog/' }, { text: meta.title }]),
+        TITLE: escapeHtml(nfc(meta.title)), LEAD: inline(nfc(meta.lead)),
+        BYLINE: `By ${escapeHtml(nfc(author))}, <time datetime="${meta.date}">${postDate(meta.date)}</time>, ${minutes} minute${minutes === 1 ? '' : 's'} to read`,
+        COVER: post.cover ? `<img class="article-img" src="${toLocalImg(getDetailImageUrl(post.cover.image_url))}" alt="${escapeHtml(nfc(meta.cover_alt || meta.title))}" width="1200" height="1200" fetchpriority="high">` : '',
+        BODY: html,
+        NEXT: next.length ? `<section aria-labelledby="p-next"><div class="head"><h2 id="p-next">Read next</h2><a href="/blog/">See all</a></div><ul class="posts">${next.map(postCard).join('')}</ul></section>` : '',
+    }));
+}
+
+export function renderBlogListV3({ posts }) {
+    const sorted = posts.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date));
+    const titleRaw = 'Blog | StickerHunt';
+    const descriptionRaw = 'Stories behind football stickers found on the street: cities, clubs, away days and the people who make them.';
+    return replacePlaceholders(loadPage('blog-list.html'), common({
+        PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: `${BASE_URL}/blog/`,
+        OG_IMAGE: sorted[0]?.cover ? cleanTrailingQuery(getOptimizedImageUrl(sorted[0].cover.image_url)) : 'https://stickerhunt.club/metash.png',
+        MULTILINGUAL_META: '', LCP_PRELOAD: '',
+        // An empty blog is not shown in navigation (SPEC: Blog appears when it has posts) and stays out of the index.
+        NOINDEX_TAG: sorted.length ? '' : '<meta name="robots" content="noindex, follow">',
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Blog', url: '/blog/' }]),
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: 'Blog' }]),
+        POSTS: sorted.length ? `<ul class="posts">${sorted.map(postCard).join('')}</ul>` : '<p class="muted">No posts yet.</p>',
+    }));
+}
+
 // ─── home ────────────────────────────────────────────────────────────────────
 
 /**
