@@ -25,3 +25,7 @@ scripts/__pycache__/
 
 n8n-backup-*.json
 zernio-queue-backup-*.json
+
+# v3 preview renders (local only, never shipped)
+preview-v3/
+supabase/.temp/
