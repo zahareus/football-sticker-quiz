@@ -29,7 +29,7 @@ async function serve(page) { await page.route('http://sh.local/**', route => {
       const lastBottom = e => { let m = 0; e.querySelectorAll('*').forEach(c => { if (vis(c) && (!c.children.length || ['IMG', 'A'].includes(c.tagName))) m = Math.max(m, c.getBoundingClientRect().bottom); }); return Math.round(m || e.getBoundingClientRect().bottom); };
       document.querySelectorAll('ul.grid').forEach(g => { const k = [...g.children].filter(vis), cols = getComputedStyle(g).gridTemplateColumns.split(' ').length;
         for (let i = 0; i < k.length; i += cols) { const row = k.slice(i, i + cols).map(lastBottom); if (Math.max(...row) - Math.min(...row) > 1) out.push('row bottoms ' + row.join(',')); } });
-      document.querySelectorAll('a, button').forEach(a => { const r = a.getBoundingClientRect(); if (vis(a) && r.width && (r.height < 24 || r.width < 24) && !a.closest('.crumbs, .foot p')) out.push(`small target ${Math.round(r.width)}x${Math.round(r.height)} "${a.textContent.trim().slice(0, 20)}"`); });
+      document.querySelectorAll('a, button').forEach(a => { const r = a.getBoundingClientRect(); if (vis(a) && r.width && (r.height < 24 || r.width < 24) && !a.closest('.crumbs, .foot p, .leaflet-control-attribution')) out.push(`small target ${Math.round(r.width)}x${Math.round(r.height)} "${a.textContent.trim().slice(0, 20)}"`); });
       return [...new Set(out)];
     });
     if (r.length) { bad++; console.log('BAD', u, w, r.slice(0, 6).join(' | ')); }

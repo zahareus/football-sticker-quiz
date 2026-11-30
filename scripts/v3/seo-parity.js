@@ -36,18 +36,23 @@ function extract(html) {
 }
 
 // v3 drops the "Catalogue" crumb; compare BreadcrumbList as if the old one never had it.
+// Index crumbs v3 drops or adds by design: Catalogue and Cities go (both become redirects), Collections comes in.
+const CRUMB_ROOTS = new Set(['Catalogue', 'Cities', 'Collections']);
 function normalizeLd(ld) {
     return ld.map(block => {
         if (block['@type'] !== 'BreadcrumbList') return block;
-        const items = block.itemListElement.filter(i => i.name !== 'Catalogue').map((i, n) => ({ ...i, position: n + 1 }));
+        const items = block.itemListElement.filter(i => !CRUMB_ROOTS.has(i.name)).map((i, n) => ({ ...i, position: n + 1 }));
         return { ...block, itemListElement: items };
     });
 }
 
+// ONLY="<club ids>;<sticker ids>" limits the comparison to pages rendered in this run (older renders drift with the DB).
+const DIRS = ['clubs', 'stickers', 'countries', 'cities'];
+const only = process.env.ONLY ? Object.fromEntries(DIRS.map((d, i) => [d, new Set((process.env.ONLY.split(';')[i] || '').split(',').filter(Boolean))])) : null;
 let fails = 0, checked = 0;
-for (const dir of ['stickers', 'clubs']) {
+for (const dir of DIRS) {
     if (!existsSync(join(newRoot, dir))) continue;
-    for (const f of readdirSync(join(newRoot, dir)).filter(f => /^\d+\.html$/.test(f))) {
+    for (const f of readdirSync(join(newRoot, dir)).filter(f => /^[\w-]+\.html$/.test(f) && (!only || only[dir]?.has(f.replace('.html', ''))))) {
         const oldPath = join(oldRoot, dir, f);
         if (!existsSync(oldPath)) { console.log(`?  ${dir}/${f}: no old page to compare`); continue; }
         checked++;
@@ -57,7 +62,7 @@ for (const dir of ['stickers', 'clubs']) {
         for (const k of new Set([...Object.keys(o.meta), ...Object.keys(n.meta)])) {
             if (!isDeepStrictEqual(o.meta[k], n.meta[k])) errs.push(`${k}\n     old: ${JSON.stringify(o.meta[k])}\n     new: ${JSON.stringify(n.meta[k])}`);
         }
-        const ol = normalizeLd(o.ld), nl = n.ld;
+        const ol = normalizeLd(o.ld), nl = normalizeLd(n.ld);
         if (ol.length !== nl.length) errs.push(`JSON-LD blocks: old ${ol.map(b => b['@type'])} new ${nl.map(b => b['@type'])}`);
         else ol.forEach((b, i) => { if (!isDeepStrictEqual(b, nl[i])) errs.push(`JSON-LD ${b['@type']}\n     old: ${JSON.stringify(b).slice(0, 400)}\n     new: ${JSON.stringify(nl[i]).slice(0, 400)}`); });
         if (EMOJI.test(n.h1 || '')) errs.push(`emoji in h1: ${n.h1}`);

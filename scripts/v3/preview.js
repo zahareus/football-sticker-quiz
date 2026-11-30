@@ -5,12 +5,13 @@
 import { writeFileSync, mkdirSync, existsSync, readFileSync, readdirSync, unlinkSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { createSupabaseClient } from '../seo-helpers.js';
-import { renderStickerV3, renderClubPagesV3 } from './pages.js';
+import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
+import { renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCityPagesV3 } from './pages.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'preview-v3');
-const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1].split(',').map(Number).filter(Boolean) : []; };
+const argS = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1].split(',').filter(Boolean) : []; };
+const arg = k => argS(k).map(Number).filter(Boolean);
 const sb = createSupabaseClient();
 const wikiCache = JSON.parse(readFileSync(join(ROOT, 'scripts', 'wiki-cache.json'), 'utf-8'));
 
@@ -40,11 +41,7 @@ for (const id of arg('--clubs')) {
     const { data: club, error } = await sb.from('clubs').select('*').eq('id', id).single();
     if (error) { console.error(`club ${id}: ${error.message}`); continue; }
     const stickers = await all(() => sb.from('stickers').select('*').eq('club_id', id).order('id'));
-    const out = renderClubPagesV3({ club, wiki: wikiCache[id], stickers, ...(await countryData(club.country)) });
-    for (const { path, html } of out) { const [dir, file] = [dirname(path), path.split('/').pop().replace('.html', '')]; write(dir, file, html); }
-    // A club that shrank leaves pages past its new last one: delete them (they would serve stale content, not 404).
-    const sub = join(OUT, 'clubs', String(id));
-    if (existsSync(sub)) for (const f of readdirSync(sub)) { const n = parseInt(f); if (n > out.length) { unlinkSync(join(sub, f)); console.log(`  ✗ removed stale clubs/${id}/${f}`); } }
+    writePages(renderClubPagesV3({ club, wiki: wikiCache[id], stickers, ...(await countryData(club.country)) }));
 }
 
 for (const id of arg('--stickers')) {
@@ -59,4 +56,33 @@ for (const id of arg('--stickers')) {
     if (missing.length) (await all(() => sb.from('clubs').select('id, name, country').in('id', missing))).forEach(c => clubsById.set(c.id, c));
     const cityPage = sticker.city_slug && existsSync(join(ROOT, 'cities', `${sticker.city_slug}.html`)) ? sticker.city_slug : null;
     write('stickers', id, renderStickerV3({ sticker, club, wiki: wikiCache[club.id], clubStickers, cityStickers, countryStickers, clubsById, cityPage }));
+}
+
+// A collection that shrank leaves pages past its new last one: delete them (they would serve stale content, not 404).
+function writePages(out) {
+    for (const { path, html } of out) write(dirname(path), path.split('/').pop().replace('.html', ''), html);
+    const sub = join(OUT, out[0].path.replace('.html', ''));
+    if (existsSync(sub)) for (const f of readdirSync(sub)) if (parseInt(f) > out.length) { unlinkSync(join(sub, f)); console.log(`  ✗ removed stale ${f}`); }
+}
+
+// Countries: same queries as regenerate-country-pages.js (row order feeds its "best image" pick).
+if (argS('--countries').length) {
+    const { data: clubs } = await sb.from('clubs').select('*').order('name');
+    const all = await fetchAllPaginated(sb, 'stickers', 'id, club_id, image_url, rating, games, location');
+    const counts = {}; all.forEach(s => { counts[s.club_id] = (counts[s.club_id] || 0) + 1; });
+    for (const code of argS('--countries').map(c => c.toUpperCase())) {
+        const cc = clubs.filter(c => c.country.toUpperCase() === code), ids = new Set(cc.map(c => c.id));
+        writePages(renderCountryPagesV3({ code, clubs: cc, stickers: all.filter(s => ids.has(s.club_id)), stickerCountsByClub: counts }));
+    }
+}
+
+// Cities: same queries and grouping as generate-city-pages.js (first part of `location`; clubsMap in fetch order).
+if (argS('--cities').length) {
+    const stickers = await all(() => sb.from('stickers').select('id, club_id, image_url, location, latitude, longitude, found').not('location', 'is', null));
+    const clubsMap = {}; (await all(() => sb.from('clubs').select('id, name, country, city'))).forEach(c => { clubsMap[c.id] = c; });
+    const cityWiki = JSON.parse(readFileSync(join(ROOT, 'scripts', 'city-wiki-cache.json'), 'utf-8'));
+    for (const name of argS('--cities')) {
+        const group = stickers.filter(s => s.location.split(',')[0].trim() === name);
+        writePages(renderCityPagesV3({ name, slug: cityToSlug(name), stickers: group, clubsMap, wiki: cityWiki[name] }));
+    }
 }
