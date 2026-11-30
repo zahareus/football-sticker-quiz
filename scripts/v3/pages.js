@@ -273,8 +273,10 @@ export function renderClubV3(ctx) {
             line: `Club, ${plural(byClub.get(c.id).length, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest'
         })));
 
+    // Numbered pages are for search engines and no-JS readers. The feed script (not built yet) hides this nav
+    // and shows the "More stickers load as you scroll" line instead, so visitors see the mockup, not a pager.
     const pager = pages > 1
-        ? `<p class="loader">More stickers load as you scroll</p><nav class="pager" aria-label="Pages">${Array.from({ length: pages }, (_, i) => i + 1)
+        ? `<nav class="pager" data-pager aria-label="Pages">${Array.from({ length: pages }, (_, i) => i + 1)
             .map(n => n === page ? `<span aria-current="page">${n}</span>` : `<a href="/clubs/${club.id}${n === 1 ? '' : '/' + n}.html">${n}</a>`).join('')}</nav>`
         : '';
 
