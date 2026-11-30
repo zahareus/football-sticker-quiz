@@ -49,7 +49,7 @@ const ICON = {
 
 // Body text only: NFC folds combining accents (o + U+0301 → ó) into glyphs the font subset has. Head stays byte-equal to the old pages.
 const nfc = s => String(s ?? '').normalize('NFC');
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const plural = (n, word) => `${n.toLocaleString('en-GB')} ${word}${n === 1 ? '' : 's'}`; // body only; head keeps the old raw numbers
 const flagSpan = code => `<span class="flag" aria-hidden="true">${getCountryFlag(code)}</span>`;
 const shareButton = url => `<a class="btn btn--icon" href="${escapeHtml(url)}" data-action="share" aria-label="Share">${ICON.share}</a>`;
 const cityName = location => (location || '').split(',')[0].trim();
@@ -65,6 +65,7 @@ function crumbs(items) { // [{text, url?, flag?}], last one is the current page
 // ponytail: 300px thumbs only. The 1200w file is ~130 KB vs ~8 KB, 24 tiles a page; tiles are ~310px on a computer,
 // so retina is slightly soft. Upgrade path: a 600w variant in optimize-images.js, then srcset 300w/600w.
 function squareImg(imageUrl, alt) {
+    if (!imageUrl) return '<span class="cover" aria-hidden="true"></span>'; // no photo: grey cell, captions stay (DESIGN 7b)
     return `<img src="${getThumbnailUrl(imageUrl)}" alt="${escapeHtml(alt)}" width="300" height="300" loading="lazy" decoding="async">`;
 }
 
@@ -78,7 +79,7 @@ export function stickerTile(s, club) {
 
 // Collection card: 3:2 collage of the three newest stickers + the collection icon.
 function collectionCard({ url, title, line, stickers, icon, flag }) {
-    const img = (s, cls = '') => s ? `<img${cls} src="${getThumbnailUrl(s.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async">` : '<i></i>';
+    const img = (s, cls = '') => s?.image_url ? `<img${cls} src="${getThumbnailUrl(s.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async">` : '<i></i>';
     const [a, b, c] = stickers;
     const badge = icon === 'flag' ? `<span class="col-flag" aria-hidden="true">${getCountryFlag(flag)}</span>` : `<span class="col-flag col-crest" aria-hidden="true">${ICON[icon]}</span>`;
     return `<li><a class="cc" href="${escapeHtml(url)}"><span class="cover cover--col">${img(a)}<span class="col-s">${img(b)}${img(c)}</span>${badge}</span><span class="t1">${title}</span><span class="t2">${escapeHtml(line)}</span></a></li>`;
@@ -86,8 +87,14 @@ function collectionCard({ url, title, line, stickers, icon, flag }) {
 
 const addTile = href => `<li><a class="tile" href="${escapeHtml(href)}"><span class="cover cover--empty">${ICON.plus}</span><span class="t1">Add a sticker</span><span class="t2">Found one? Add it here</span></a></li>`;
 
-function listRow({ url, ico, name, line, followKey }) {
-    return `<li><a class="prow" href="${escapeHtml(url)}">${ico}<span><b>${name}</b><small>${escapeHtml(line)}</small></span></a><a class="btn btn--sm" href="/me.html" data-action="follow" data-key="${escapeHtml(followKey)}">Follow</a></li>`;
+function listRow({ url, ico, name, label, line, followKey }) { // label: plain name, so several "Follow" links stay distinguishable
+    return `<li><a class="prow" href="${escapeHtml(url)}">${ico}<span><b>${name}</b><small>${escapeHtml(line)}</small></span></a><a class="btn btn--sm" href="/me.html" data-action="follow" data-key="${escapeHtml(followKey)}" aria-label="Follow ${escapeHtml(label)}">Follow</a></li>`;
+}
+
+// First, last, current ± 1; null marks a gap. 56 pages → 1 … 4 5 6 … 56 instead of eight rows of numbers.
+export function pagerNumbers(page, pages) {
+    const keep = [...new Set([1, page - 1, page, page + 1, pages])].filter(n => n >= 1 && n <= pages).sort((a, b) => a - b);
+    return keep.flatMap((n, i) => (i && n - keep[i - 1] > 1 ? [null, n] : [n]));
 }
 
 // Longest prefix of whole sentences within maxLen (DESIGN 7b: cut at a sentence, at generation time).
@@ -153,14 +160,14 @@ export function renderStickerV3(ctx) {
 
     const rows = [listRow({
         url: clubUrl, ico: club.icon_url ? `<img src="${escapeHtml(club.icon_url)}" alt="">` : `<span class="ico">${ICON.crest}</span>`,
-        name: flagSpan(club.country) + escapeHtml(nfc(clubNameClean)), line: `Club, ${plural(ctx.clubStickers.length, 'sticker')}`, followKey: `club:${club.id}`
+        name: flagSpan(club.country) + escapeHtml(nfc(clubNameClean)), label: nfc(clubNameClean), line: `Club, ${plural(ctx.clubStickers.length, 'sticker')}`, followKey: `club:${club.id}`
     })];
     if (city && ctx.cityPage) rows.push(listRow({
-        url: `/cities/${ctx.cityPage}.html`, ico: `<span class="ico">${ICON.pin}</span>`, name: escapeHtml(nfc(city)),
+        url: `/cities/${ctx.cityPage}.html`, ico: `<span class="ico">${ICON.pin}</span>`, name: escapeHtml(nfc(city)), label: nfc(city),
         line: `City, ${plural(ctx.cityStickers.length + 1, 'sticker')}`, followKey: `city:${ctx.cityPage}`
     }));
     rows.push(listRow({
-        url: countryUrl, ico: `<span class="ico" aria-hidden="true">${getCountryFlag(club.country)}</span>`, name: escapeHtml(countryName),
+        url: countryUrl, ico: `<span class="ico" aria-hidden="true">${getCountryFlag(club.country)}</span>`, name: escapeHtml(countryName), label: countryName,
         line: `Country, ${plural(ctx.countryStickers.length, 'sticker')}`, followKey: `country:${club.country.toUpperCase()}`
     }));
 
@@ -276,8 +283,8 @@ export function renderClubV3(ctx) {
     // Numbered pages are for search engines and no-JS readers. The feed script (not built yet) hides this nav
     // and shows the "More stickers load as you scroll" line instead, so visitors see the mockup, not a pager.
     const pager = pages > 1
-        ? `<nav class="pager" data-pager aria-label="Pages">${Array.from({ length: pages }, (_, i) => i + 1)
-            .map(n => n === page ? `<span aria-current="page">${n}</span>` : `<a href="/clubs/${club.id}${n === 1 ? '' : '/' + n}.html">${n}</a>`).join('')}</nav>`
+        ? `<nav class="pager" data-pager aria-label="Pages">${pagerNumbers(page, pages)
+            .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="/clubs/${club.id}${n === 1 ? '' : '/' + n}.html">${n}</a>`).join('')}</nav>`
         : '';
 
     return replacePlaceholders(loadPage('club.html'), common({
