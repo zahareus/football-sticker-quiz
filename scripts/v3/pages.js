@@ -483,6 +483,72 @@ export function renderCityV3(ctx) {
 }
 export const renderCityPagesV3 = ctx => allPages(renderCityV3, ctx, ctx.stickers.length, `cities/${ctx.slug}`);
 
+// ─── home ────────────────────────────────────────────────────────────────────
+
+/**
+ * ctx: { stickers (approved; id, club_id, image_url, location, latitude, longitude, clubs: { name, country }),
+ *        clubs (all clubs), cityPages (Set of slugs that have /cities/<slug>.html) }
+ * Head = templates/index-page.html + generateIndexPage counts (generate-static-pages.js L1099-1200) @ 90bc2512b, minus
+ * FAQPage (v3 home has no questions block; Google wants schema to match visible content) and with the SearchAction
+ * moved from catalogue.html?search= (becomes a redirect) to /search.html?q=.
+ */
+export function renderHomeV3({ stickers, clubs, cityPages }) {
+    const countries = new Set(stickers.map(s => s.clubs?.country?.toUpperCase()).filter(Boolean));
+    const clubsWithStickers = new Set(stickers.map(s => s.club_id)).size;
+    const newest = stickers.slice().sort((a, b) => b.id - a.id);
+    const clubOf = s => s.clubs ? { ...s.clubs, id: s.club_id } : null;
+
+    // Rotation: a new random five per visit (js/v3-home.js) out of the 40 newest; the first five are the no-JS frame.
+    const rot = newest.filter(s => s.image_url).slice(0, 40).map(s => ({
+        id: s.id, img: toLocalImg(getDetailImageUrl(s.image_url)), club: s.clubs ? nfc(stripEmoji(s.clubs.name)) : 'Club unknown',
+        flag: s.clubs ? getCountryFlag(s.clubs.country) : '', city: nfc(cityName(s.location)) }));
+    const first = rot[0];
+    const rotFirst = first
+        ? `<img class="on" src="${first.img}" alt="" width="1200" height="1200" fetchpriority="high"><a class="rot-cap" href="/stickers/${first.id}.html"><b><span class="flag" aria-hidden="true">${first.flag}</span>${escapeHtml(first.club)}</b>${first.city ? `<span class="sm">Found in ${escapeHtml(first.city)}</span>` : ''}</a>`
+        : '';
+
+    // Cities: centroid of every city that has a page; the 24 biggest are links when there is no map.
+    const groups = new Map();
+    for (const s of stickers) {
+        const name = cityName(s.location); if (!name) continue;
+        const slug = cityToSlug(name); if (!cityPages.has(slug)) continue;
+        const g = groups.get(slug) || { n: nfc(name), s: slug, c: 0, la: 0, lo: 0, k: 0, img: null };
+        g.c++; if (s.latitude != null && s.longitude != null) { g.la += s.latitude; g.lo += s.longitude; g.k++; }
+        if (!g.img && s.image_url) g.img = getThumbnailUrl(s.image_url);
+        groups.set(slug, g);
+    }
+    const cities = [...groups.values()].sort((a, b) => b.c - a.c);
+    const points = cities.filter(g => g.k).map(g => ({ n: g.n, s: g.s, c: g.c, la: +(g.la / g.k).toFixed(4), lo: +(g.lo / g.k).toFixed(4), img: g.img }));
+    const citiesBlock = cities.length ? `<section aria-labelledby="h-map"><div class="head"><h2 id="h-map">Cities</h2><a href="/collections/">See all</a></div>
+<div class="mapblock mapblock--find"><div class="map" id="map" data-cities="${escapeHtml(JSON.stringify(points))}" role="img" aria-label="Map with the cities where stickers were found"><ul class="map-list">${cities.slice(0, 24).map(g => `<li><a href="/cities/${g.s}.html">${escapeHtml(g.n)}</a></li>`).join('')}</ul></div>
+<form class="mapfind" role="search" action="/search.html"><label class="visually-hidden" for="ms">Find a city</label><input id="ms" name="q" type="search" placeholder="Find a city" autocomplete="off" list="ms-cities"><datalist id="ms-cities">${cities.map(g => `<option value="${escapeHtml(g.n)}">`).join('')}</datalist><button class="btn" type="submit">Show</button></form></div></section>` : '';
+
+    // Clubs: the six biggest clubs, as in the mockup (newest would turn the row into one upload batch).
+    const byClub = new Map();
+    for (const s of newest) { if (!byClub.has(s.club_id)) byClub.set(s.club_id, []); byClub.get(s.club_id).push(s); }
+    const counts = new Map(); stickers.forEach(s => counts.set(s.club_id, (counts.get(s.club_id) || 0) + 1));
+    const clubCards = [...byClub.keys()].sort((x, y) => counts.get(y) - counts.get(x) || x - y).slice(0, 6).map(id => { const c = clubOf(byClub.get(id)[0]);
+        return collectionCard({ url: `/clubs/${id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(stripEmoji(c.name))), line: `Club, ${plural(counts.get(id), 'sticker')}`, stickers: byClub.get(id), icon: 'crest' }); });
+
+    const website = {
+        "@context": "https://schema.org", "@type": "WebSite", "name": "StickerHunt", "alternateName": "Football Sticker Database",
+        "description": "The world's football sticker database. Identify football clubs from fan-spotted stickers, play quizzes, explore sticker culture by city and country.",
+        "url": "https://stickerhunt.club/",
+        "potentialAction": { "@type": "SearchAction", "target": "https://stickerhunt.club/search.html?q={search_term_string}", "query-input": "required name=search_term_string" }
+    };
+    return replacePlaceholders(loadPage('home.html'), {
+        CSS_VERSION,
+        TOTAL_STICKERS: stickers.length.toLocaleString('en-US'), TOTAL_CLUBS: clubs.length.toLocaleString('en-US'), TOTAL_COUNTRIES: countries.size,
+        WEBSITE_SCHEMA: `<script type="application/ld+json">\n    ${jsonLdPayload(website, '    ')}\n    </script>`,
+        LCP_PRELOAD: first ? `<link rel="preload" as="image" href="${first.img}" fetchpriority="high">` : '',
+        HERO_LINE: `${stickers.length.toLocaleString('en-GB')} fan stickers from ${clubsWithStickers.toLocaleString('en-GB')} clubs in ${countries.size} countries, photographed where they were stuck.`,
+        ROT_JSON: escapeHtml(JSON.stringify(rot)), ROT_FIRST: rotFirst,
+        CITIES: citiesBlock,
+        CLUBS: clubCards.length ? `<section aria-labelledby="h-clubs"><div class="head"><h2 id="h-clubs">Clubs</h2><a href="/collections/">See all</a></div><ul class="grid grid--c grid--row">${clubCards.join('')}</ul></section>` : '',
+        FRESH_TILES: newest.slice(0, PAGE_SIZE).map(s => stickerTile(s, clubOf(s))).join(''),
+    });
+}
+
 export const clubPageCount = n => 1 + Math.ceil(Math.max(0, n - (PAGE_SIZE - 1)) / PAGE_SIZE);
 
 /** Every page of a club: [{ path: 'clubs/<id>.html' | 'clubs/<id>/<n>.html', html }]. Writers also delete clubs/<id>/<n>.html above the last page. */
