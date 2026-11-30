@@ -138,6 +138,8 @@ main > .crumbs + section, main > .crumbs + article { margin-top: var(--space-lg)
 /* collection icon in a head: crest, flag, city mark */
 .cover--icon { display: flex; align-items: center; justify-content: center; border: 0; background: var(--color-paper-3); color: var(--color-ink-2); font-size: clamp(3rem, 6vw, 6rem); line-height: 1; }
 .cover--icon svg { width: 38%; height: auto; }
+.cover--icon img { object-fit: contain; padding: 14%; } /* crests: breathing room, never cropped */
+.prow img.crest { object-fit: contain; padding: 5px; }
 
 /* collection head: icon square left, kind / name / grey line / description / actions right */
 .chead { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: var(--space-md) var(--g); max-width: 64rem; }
@@ -333,7 +335,7 @@ main > .my { margin-top: var(--space-lg); }
 main > .tabs + section { margin-top: var(--space-lg); }
 .badge { position: absolute; top: var(--space-xs); left: var(--space-xs); z-index: 2; }
 .cover--author { display: flex; align-items: center; justify-content: center; border: 0; background: var(--color-paper-3); font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700; }
-.cover--author img { border-radius: 50%; }
+.cover--author img { border-radius: 0; } /* the avatar fills the square; lists keep the round .ini */
 @media (max-width: 40rem) { .tabs { gap: var(--space-md); } }
 .cover--author > span { font-size: clamp(2.5rem, 6vw, 5rem); }
 .part + .list-label { margin-top: var(--space-lg); }

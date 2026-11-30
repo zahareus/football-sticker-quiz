@@ -160,7 +160,7 @@ export function renderStickerV3(ctx) {
         : sticker.location ? `Found in ${sticker.location.trim()}` : found ? `Found in ${found}` : '';
 
     const rows = [listRow({
-        url: clubUrl, ico: club.icon_url ? `<img src="${escapeHtml(club.icon_url)}" alt="">` : `<span class="ico">${ICON.crest}</span>`,
+        url: clubUrl, ico: club.icon_url ? `<img class="crest" src="${escapeHtml(club.icon_url)}" alt="">` : `<span class="ico">${ICON.crest}</span>`,
         name: flagSpan(club.country) + escapeHtml(nfc(clubNameClean)), label: nfc(clubNameClean), line: `Club, ${plural(ctx.clubStickers.length, 'sticker')}`, followKey: `club:${club.id}`
     })];
     if (city && ctx.cityPage) rows.push(listRow({
