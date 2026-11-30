@@ -320,7 +320,7 @@ export function renderClubV3(ctx) {
         COUNT_LINE: plural(stickerCount, 'sticker'),
         ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
         EXTRA: page === 1 && related.length > 1
-            ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${countryUrl}">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>`
+            ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="/countries/${club.country.toUpperCase()}/clubs.html">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>`
             : '',
         ADD_TILE: page === 1 ? addTile(`/add.html?club=${club.id}`) : '',
         STICKER_TILES: shown.map(s => stickerTile(s, club)).join(''),
@@ -387,11 +387,40 @@ export function renderCountryV3(ctx) {
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: countryName }] : [{ text: countryName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
         HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${getCountryFlag(code)}</span>`,
         NAME: escapeHtml(countryName), COUNT_LINE: plural(totalStickers, 'sticker'), ABOUT: '',
-        // ponytail: no "See all" — there is no page that lists every club of a country yet (/collections/ filter later).
-        EXTRA: page === 1 && related.length ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>` : '',
+        EXTRA: page === 1 && related.length ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${base}/clubs.html">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>` : '',
         ADD_TILE: page === 1 ? addTile(`/add.html?country=${code}`) : '',
         STICKER_TILES: shown.map(s => stickerTile(s, clubsById.get(s.club_id))).join(''),
         PAGER: pager,
+    }));
+}
+// ─── all clubs of a country (/countries/<CODE>/clubs.html) ──────────────────
+// Keeps a crawlable link to every club of the country, which the old country page had and the v3 one does not.
+// Biggest clubs first, then by name; clubs with no stickers stay (an automatic collection with 0 stickers remains).
+export function renderCountryClubsV3({ code, clubs, stickers }) {
+    code = code.toUpperCase();
+    const countryName = getCountryName(code);
+    const byClub = new Map(clubs.map(c => [c.id, []]));
+    for (const s of stickers.slice().sort((a, b) => b.id - a.id)) byClub.get(s.club_id)?.push(s);
+    const list = clubs.map(c => ({ ...c, clean: stripEmoji(c.name), n: byClub.get(c.id).length }))
+        .sort((a, b) => b.n - a.n || a.clean.localeCompare(b.clean, 'en'));
+    const url = `/countries/${code}/clubs.html`, canonicalUrl = BASE_URL + url;
+    const titleRaw = `${countryName} Football Clubs — ${plural(list.length, 'Club')} | StickerHunt`;
+    const descriptionRaw = `All ${list.length} football clubs from ${countryName} with stickers found on the street, from the most collected to the rarest. Browse them at StickerHunt.`;
+    const top = list.find(c => c.n);
+    const schema = {
+        "@context": "https://schema.org", "@type": "ItemList", "name": `Football clubs from ${countryName}`, "url": canonicalUrl, "numberOfItems": list.length,
+        "itemListElement": list.map((c, i) => ({ "@type": "ListItem", "position": i + 1, "name": c.clean, "url": `${BASE_URL}/clubs/${c.id}.html` }))
+    };
+    return replacePlaceholders(loadPage('list.html'), common({
+        FOOT_SCRIPTS: '', PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
+        OG_IMAGE: top ? cleanTrailingQuery(getOptimizedImageUrl(byClub.get(top.id)[0].image_url)) : 'https://stickerhunt.club/metash.png',
+        MULTILINGUAL_META: '', LCP_PRELOAD: '',
+        SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload(schema, '    ')}\n    </script>`,
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: `/countries/${code}.html` }, { text: 'Clubs', url }]),
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: `/countries/${code}.html` }, { text: 'Clubs' }]),
+        NAME: `Clubs in ${escapeHtml(countryName)}`, COUNT_LINE: plural(list.length, 'club'),
+        CARDS: list.map(c => collectionCard({ url: `/clubs/${c.id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(c.clean)),
+            line: `Club, ${plural(c.n, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest' })).join(''),
     }));
 }
 export const renderCountryPagesV3 = ctx => allPages(renderCountryV3, ctx, ctx.stickers.length, `countries/${ctx.code.toUpperCase()}`);

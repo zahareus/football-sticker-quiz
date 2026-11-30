@@ -35,7 +35,7 @@ async function serve(page) { await page.route('http://sh.local/**', route => {
     if (r.length) { bad++; console.log('BAD', u, w, r.slice(0, 6).join(' | ')); }
     if (w === 390 || w === 1440) {
       const h = await p.evaluate(() => document.documentElement.scrollHeight);
-      await p.setViewportSize({ width: w, height: h });
+      await p.setViewportSize({ width: w, height: Math.min(h, 7000) }); // Chrome refuses captures much taller than this at 2x
       await p.waitForLoadState('networkidle');
       await p.evaluate(async () => { await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; }))); });
       await p.waitForTimeout(300);

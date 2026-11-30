@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync, existsSync, readFileSync, readdirSync, unlink
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
-import { renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCityPagesV3 } from './pages.js';
+import { renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3 } from './pages.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'preview-v3');
@@ -72,7 +72,9 @@ if (argS('--countries').length) {
     const counts = {}; all.forEach(s => { counts[s.club_id] = (counts[s.club_id] || 0) + 1; });
     for (const code of argS('--countries').map(c => c.toUpperCase())) {
         const cc = clubs.filter(c => c.country.toUpperCase() === code), ids = new Set(cc.map(c => c.id));
-        writePages(renderCountryPagesV3({ code, clubs: cc, stickers: all.filter(s => ids.has(s.club_id)), stickerCountsByClub: counts }));
+        const ctx = { code, clubs: cc, stickers: all.filter(s => ids.has(s.club_id)), stickerCountsByClub: counts };
+        writePages(renderCountryPagesV3(ctx));
+        write(`countries/${code}`, 'clubs', renderCountryClubsV3(ctx));
     }
 }
 
