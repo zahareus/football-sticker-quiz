@@ -54,6 +54,14 @@ async function countryData(country) {
     return { countryClubs, countryStickers };
 }
 
+// Preview only: V3_PREVIEW_ICONS=<json {clubId: {icon_url}}> shows crests that are uploaded but not yet in clubs.icon_url
+// (writing clubs fires the regeneration webhook on main, so the 50 Wikipedia crests are written at launch).
+const PREVIEW_ICONS = process.env.V3_PREVIEW_ICONS ? JSON.parse(readFileSync(process.env.V3_PREVIEW_ICONS, 'utf-8')) : null;
+function previewIcon(club) {
+    if (PREVIEW_ICONS && club && !club.icon_url && PREVIEW_ICONS[club.id]) club.icon_url = PREVIEW_ICONS[club.id].icon_url;
+    return club;
+}
+
 // "Hunted by": the sticker's author. Few distinct authors, so one lookup each per process.
 const authors = new Map();
 async function authorOf(sticker) {
@@ -71,7 +79,7 @@ export async function buildSticker(id, out = ROOT, { wiki = null } = {}) { // wi
     const { data: sticker, error } = await ok(sb.from('stickers').select('*, clubs(*)').eq('id', id)).maybeSingle();
     if (error) throw error;
     if (!sticker) { console.log(`  · sticker ${id}: not approved or gone, page not written`); return null; }
-    const club = sticker.clubs;
+    const club = previewIcon(sticker.clubs);
     if (!club) { // club_id NULL: "Which club is this?"
         const unknownStickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).is('club_id', null).order('id'));
         write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club: null, author: await authorOf(sticker), unknownStickers }));
@@ -95,6 +103,7 @@ export async function buildClubs(ids, out = ROOT) {
     for (const id of ids) {
         const { data: club, error } = await sb.from('clubs').select('*').eq('id', id).maybeSingle();
         if (error) throw error;
+        previewIcon(club);
         if (!club) { console.log(`  · club ${id}: gone, skipped`); continue; }
         const stickers = await all(() => ok(sb.from('stickers').select('*')).eq('club_id', id).order('id'));
         writePages(out, renderClubPagesV3({ club, wiki: wiki[id], stickers, ...(await countryData(club.country)) }), `clubs/${id}`);
