@@ -308,3 +308,16 @@ main > .my { margin-top: var(--space-lg); }
 .nb { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: var(--radius-pill, 999px); background: var(--color-ink); color: var(--color-paper); font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
 .part li.unread { background: var(--color-paper-2); border-radius: var(--radius-control); padding-inline: var(--space-xs); border-top-color: transparent; }
 .part li.unread + li { border-top-color: transparent; }
+/* add a sticker: step 1 the page is the drop field, step 2 photo next to the form */
+.task { max-width: 960px; margin-top: var(--space-lg); }
+.more, .linkish { font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
+.linkish { padding: 0; border: 0; background: none; color: var(--color-ink); font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }
+.dropall { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md) var(--g) var(--g); background: var(--color-paper); }
+.dropall-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-md); }
+.dropall-top h1 { font-size: var(--text-xl); }
+.dropall-field { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-sm); padding: var(--space-lg); border: 2px dashed var(--color-ink-2); border-radius: var(--radius-card); text-align: center; cursor: pointer; }
+.dropall-field b { font-size: var(--text-xl); }
+.dropall-field.is-over { background: var(--color-paper-2); border-color: var(--color-ink); }
+.add1 { display: grid; gap: var(--space-lg); margin-top: var(--space-lg); }
+.add1-ph img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); background: var(--color-paper-3); }
+@media (min-width: 48rem) { .add1 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }

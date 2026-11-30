@@ -78,7 +78,7 @@
   SH.rpc = function (name, args, act) {
     if (act) args = Object.assign({ p_act_as: SH.actAs() }, args);
     return SH.db().then(function (c) { return c.rpc(name, args || {}); }).then(function (r) {
-      if (r.error) { var e = new Error(r.error.message); e.code = r.error.code; e.status = r.status; throw e; }
+      if (r.error) { var e = new Error(r.error.message); e.code = r.error.code; e.details = r.error.details; e.status = r.status; throw e; }
       return r.data;
     });
   };
