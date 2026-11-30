@@ -16,6 +16,11 @@
   ],
   "redirects": [
     {
+      "source": "/cities/elx-elche.html",
+      "destination": "/cities/elche.html",
+      "permanent": true
+    },
+    {
       "source": "/catalogue.html",
       "has": [
         {
