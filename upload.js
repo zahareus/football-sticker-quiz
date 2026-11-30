@@ -408,7 +408,9 @@ async function handleSubmit(event) {
 
     try {
         // 1. Upload file to Storage
-        const fileName = `${Date.now()}_${selectedFile.name.replace(/\s+/g, '_')}`;
+        // submit_sticker accepts only [^?#] in the URL: keep names to safe characters
+        const fileName = `${Date.now()}_${selectedFile.name.replace(/[^\w.\-]/g, '_')}`;
+        const photoHash = await sha256Hex(selectedFile);
         const storagePath = `club_${selectedClub.id}/${fileName}`;
 
         showStatus('Uploading image...', 'info');
@@ -425,31 +427,24 @@ async function handleSubmit(event) {
 
         // 3. Insert sticker record
         showStatus('Saving to database...', 'info');
-        const insertData = {
-            club_id: selectedClub.id,
-            difficulty: selectedDifficulty,
-            image_url: imageUrl
-        };
-
-        // Add optional fields from EXIF
-        if (extractedMetadata.locationName) {
-            insertData.location = extractedMetadata.locationName;
-        }
-        if (extractedMetadata.latitude !== null && extractedMetadata.longitude !== null) {
-            insertData.latitude = extractedMetadata.latitude;
-            insertData.longitude = extractedMetadata.longitude;
-        }
-        if (extractedMetadata.photoDate) {
-            insertData.found = extractedMetadata.photoDate;
-        }
-
-        const { data: sticker, error: insertError } = await supabaseClient
-            .from('stickers')
-            .insert(insertData)
-            .select()
-            .single();
+        const hasCoords = extractedMetadata.latitude !== null && extractedMetadata.longitude !== null;
+        const { data: sticker, error: insertError } = await supabaseClient.rpc('submit_sticker', {
+            p_club_id: selectedClub.id,
+            p_image_url: imageUrl,
+            p_difficulty: selectedDifficulty,
+            p_location: extractedMetadata.locationName || null,
+            p_latitude: hasCoords ? extractedMetadata.latitude : null,
+            p_longitude: hasCoords ? extractedMetadata.longitude : null,
+            p_found: extractedMetadata.photoDate || null,
+            p_photo_hash: photoHash
+        });
 
         if (insertError) {
+            // 23505 = this photo is already on the site (DETAIL "sticker <id>")
+            const dup = insertError.code === '23505' && /sticker (\d+)/.exec(insertError.details || '');
+            if (dup) {
+                throw new Error(`This photo is already on the site: https://stickerhunt.club/stickers/${dup[1]}.html`);
+            }
             throw new Error('Database error: ' + insertError.message);
         }
 
@@ -506,6 +501,12 @@ async function handleSubmit(event) {
         showStatus('Error: ' + error.message, 'error');
         elements.submitBtn.disabled = false;
     }
+}
+
+// sha256 of the ORIGINAL file, hex — submit_sticker rejects a photo already on the site
+async function sha256Hex(file) {
+    const buf = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function triggerWebhook(sticker, postToMedia = true) {

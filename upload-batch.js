@@ -556,7 +556,9 @@ async function uploadOne(row) {
     // Computed ONCE, outside the retry loop: a fresh Date.now() per attempt would
     // leave the first attempt's file orphaned in the bucket with no row pointing
     // at it. The path is stable, so a retry either lands or hits its own leftover.
-    const fileName = `${Date.now()}_${row.file.name.replace(/\s+/g, '_')}`;
+    // submit_sticker accepts only [^?#] in the URL: keep names to safe characters
+    const fileName = `${Date.now()}_${row.file.name.replace(/[^\w.\-]/g, '_')}`;
+    const photoHash = await sha256Hex(row.file);
     const storagePath = `club_${row.club.id}/${fileName}`;
 
     // 1. Storage
@@ -585,31 +587,44 @@ async function uploadOne(row) {
     const imageUrl = `${SharedUtils.CONFIG.SUPABASE_URL}/storage/v1/object/public/stickers/${storagePath}`;
 
     // 3. Insert
-    const insertData = { club_id: row.club.id, difficulty: row.difficulty, image_url: imageUrl };
-    if (row.meta.locationName) insertData.location = row.meta.locationName;
-    if (row.meta.latitude !== null && row.meta.longitude !== null) {
-        insertData.latitude = row.meta.latitude;
-        insertData.longitude = row.meta.longitude;
-    }
-    if (row.meta.photoDate) insertData.found = row.meta.photoDate;
+    const hasCoords = row.meta.latitude !== null && row.meta.longitude !== null;
+    const params = {
+        p_club_id: row.club.id,
+        p_image_url: imageUrl,
+        p_difficulty: row.difficulty,
+        p_location: row.meta.locationName || null,
+        p_latitude: hasCoords ? row.meta.latitude : null,
+        p_longitude: hasCoords ? row.meta.longitude : null,
+        p_found: row.meta.photoDate || null,
+        p_photo_hash: photoHash
+    };
 
     let sticker = null, insertError = null;
     for (let attempt = 1; attempt <= 3; attempt++) {
-        const res = await supabaseClient.from('stickers').insert(insertData).select().single();
+        // submit_sticker is idempotent on image_url: if the insert landed and only
+        // the reply was lost, the retry returns the same sticker, not a duplicate.
+        const res = await supabaseClient.rpc('submit_sticker', params);
         sticker = res.data; insertError = res.error;
         if (!insertError) break;
         if (!isTransient(insertError) || attempt === 3) break;
-        // The insert may have landed with only the reply lost, so look before
-        // inserting again — image_url is unique per upload and is the natural key.
-        const existing = await supabaseClient
-            .from('stickers').select('*').eq('image_url', imageUrl).maybeSingle();
-        if (existing.data) { sticker = existing.data; insertError = null; break; }
         row.retried = true;
         console.warn(`DB insert attempt ${attempt} failed for "${row.file.name}", retrying:`, insertError.message);
         await sleep([2000, 5000][attempt - 1] * (0.7 + Math.random() * 0.6));
     }
-    if (insertError) throw new Error('DB: ' + insertError.message);
+    if (insertError) {
+        // ponytail: on a duplicate photo the file is already in Storage and stays there
+        // unreferenced (rare: only re-uploads of the same file); pre-check the hash if it piles up
+        const dup = insertError.code === '23505' && /sticker (\d+)/.exec(insertError.details || '');
+        if (dup) throw new Error(`already on the site as sticker #${dup[1]}`);
+        throw new Error('DB: ' + insertError.message);
+    }
     return sticker;
+}
+
+// sha256 of the ORIGINAL file, hex — submit_sticker rejects a photo already on the site
+async function sha256Hex(file) {
+    const buf = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
+    return Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function triggerBatchWebhook(stickerIds, clubIds, countries) {
