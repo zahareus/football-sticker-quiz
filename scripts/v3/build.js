@@ -54,7 +54,7 @@ async function countryData(country) {
 }
 
 /** Sticker page. Returns the sticker row (null if it is not approved / gone) so callers can build related pages. */
-export async function buildSticker(id, out = ROOT) {
+export async function buildSticker(id, out = ROOT, { wiki = null } = {}) { // wiki: in-memory cache from the caller (STICKER_PAGE_ONLY does not save it)
     const { data: sticker, error } = await ok(sb.from('stickers').select('*, clubs(*)').eq('id', id)).maybeSingle();
     if (error) throw error;
     if (!sticker) { console.log(`  · sticker ${id}: not approved or gone, page not written`); return null; }
@@ -72,9 +72,11 @@ export async function buildSticker(id, out = ROOT) {
     const missing = [...new Set(cityStickers.map(s => s.club_id))].filter(c => c && !clubsById.has(c));
     if (missing.length) (await all(() => sb.from('clubs').select('id, name, country').in('id', missing))).forEach(c => clubsById.set(c.id, c));
     const cityPage = sticker.city_slug && existsSync(join(ROOT, 'cities', `${sticker.city_slug}.html`)) ? sticker.city_slug : null;
-    write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club, wiki: wikiCache()[club.id], clubStickers, cityStickers, countryStickers, clubsById, cityPage }));
+    write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club, wiki: (wiki || wikiCache())[club.id], clubStickers, cityStickers, countryStickers, clubsById, cityPage }));
     return sticker;
 }
+
+export const allClubIds = async () => (await all(() => sb.from('clubs').select('id').order('id'))).map(c => c.id);
 
 export async function buildClubs(ids, out = ROOT) {
     const wiki = wikiCache();

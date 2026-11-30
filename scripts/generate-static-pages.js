@@ -1509,12 +1509,12 @@ async function generateAllPages() {
         if (isHomepageOnly) {
             console.log('\n⏭️  --homepage-only mode: skipping sticker/club/country pages');
             // Jump straight to homepage + catalogue + sitemaps
-            console.log('\n🏠 Generating index page...');
-            await generateIndexPage(stickers, clubs);
-            console.log('  ✓ Generated index.html with homepage sections');
-
-            console.log('\n📚 Generating catalogue page (static SSR)...');
-            await generateCataloguePage(stickers, clubs);
+            // v3: home + /identify/ come from scripts/v3 (SPEC §4). catalogue.html is no longer written: it redirects to /collections/.
+            const { buildHome, buildIdentify } = await import('./v3/build.js');
+            console.log('\n🏠 Generating index page (v3)...');
+            await buildHome();
+            console.log('\n❓ Generating /identify/ (v3)...');
+            await buildIdentify();
 
             console.log('\n📋 Generating sitemaps...');
             await generateSitemaps(stickers, clubs, Object.keys(clubsByCountry));
@@ -1522,7 +1522,7 @@ async function generateAllPages() {
             console.log('\n✅ Homepage-only generation complete!');
             console.log('   Generated files:');
             console.log(`   ${join(PROJECT_ROOT, 'index.html')}`);
-            console.log(`   ${join(PROJECT_ROOT, 'catalogue.html')}`);
+            console.log(`   ${join(PROJECT_ROOT, 'identify/')}`);
             return;
         }
 

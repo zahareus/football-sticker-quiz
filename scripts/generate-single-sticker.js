@@ -1056,231 +1056,30 @@ async function generateCountryPage(countryCode, clubs, stickerCountsByClub, coun
 /**
  * Main function
  */
+// v3 (SPEC §4): pages come from scripts/v3/build.js. Kept here: the CLI, wiki fetch for a club new to the cache, and
+// STICKER_PAGE_ONLY (bulk runs: sticker page only, wiki cache not written — parallel runs would race on the file).
+// v3 has no prev/next navigation, so the old "update the previous sticker's page" step is gone.
 async function generatePagesForSticker() {
     try {
-        // 1. Fetch the specific sticker with club info
-        console.log(`📦 Fetching sticker #${stickerId} from Supabase...`);
-
-        const { data: sticker, error: stickerError } = await supabase
-            .from('stickers')
-            .select('*, clubs(*)')
-            .eq('id', stickerId)
-            .single();
-
-        if (stickerError || !sticker) {
-            throw new Error(`Sticker #${stickerId} not found: ${stickerError?.message || 'No data'}`);
+        const { data: sticker, error } = await supabase
+            .from('stickers').select('id, status, clubs(*)').eq('id', stickerId).maybeSingle();
+        if (error) throw error;
+        if (!sticker) throw new Error(`Sticker #${stickerId} not found`);
+        if (sticker.status !== 'approved') { // pending/rejected: no public page (the approve step dispatches it again)
+            console.log(`  · sticker #${stickerId} is ${sticker.status}: no page`);
+            return;
         }
+        const club = sticker.clubs; // null = club unknown ("Which club is this?")
+        if (club) await ensureWikiData(club);
 
-        const club = sticker.clubs;
-        if (!club) {
-            throw new Error(`Club not found for sticker #${stickerId}`);
+        const { buildSticker, buildClubs, buildCountries } = await import('./v3/build.js');
+        await buildSticker(stickerId, undefined, { wiki: wikiCache });
+        if (!process.env.STICKER_PAGE_ONLY && club) {
+            saveWikiCacheIfDirty(); // before the club page reads wiki-cache.json
+            await buildClubs([club.id]);
+            await buildCountries([club.country.toUpperCase()]);
         }
-
-        console.log(`  ✓ Found sticker #${stickerId} for club: ${club.name}`);
-
-        // 1b. Auto-fetch wiki data if club has wiki URL but not in cache
-        await ensureWikiData(club);
-
-        // 2. Get prev/next sticker IDs for navigation
-        const { data: prevSticker } = await supabase
-            .from('stickers')
-            .select('id')
-            .lt('id', stickerId)
-            .order('id', { ascending: false })
-            .limit(1)
-            .single();
-
-        const { data: nextSticker } = await supabase
-            .from('stickers')
-            .select('id')
-            .gt('id', stickerId)
-            .order('id', { ascending: true })
-            .limit(1)
-            .single();
-
-        const prevStickerId = prevSticker?.id || null;
-        const nextStickerId = nextSticker?.id || null;
-
-        console.log(`  ✓ Navigation: prev=#${prevStickerId || 'none'}, next=#${nextStickerId || 'none'}`);
-
-        // 3. Fetch all stickers from the same city (for map + nearby section)
-        let nearbyStickers = [];
-        if (sticker.location) {
-            const { data: cityStickers } = await supabase
-                .from('stickers')
-                .select('id, latitude, longitude, image_url, location, clubs(name)')
-                .eq('location', sticker.location)
-                .neq('id', stickerId);
-
-            if (cityStickers) {
-                nearbyStickers = cityStickers.map(s => ({
-                    id: s.id,
-                    latitude: s.latitude,
-                    longitude: s.longitude,
-                    image_url: s.image_url,
-                    clubName: s.clubs?.name || 'Unknown Club',
-                    distance: 0
-                }));
-            }
-        }
-
-        // 4. Fetch all stickers for this club (needed for sticker page + club page)
-        const { data: clubStickers } = await supabase
-            .from('stickers')
-            .select('*')
-            .eq('club_id', club.id)
-            .order('id', { ascending: true });
-
-        // Pre-fetch data used by sticker + club + country pages (moved up so
-        // sticker page can render "Similar from country" without an extra
-        // DB roundtrip later).
-        const { data: countryClubs } = await supabase
-            .from('clubs')
-            .select('id, name, country, city, web, media')
-            .eq('country', club.country)
-            .order('name');
-        const allCountryStickers = await fetchAllPaginated(supabase, 'stickers', 'id, club_id, image_url, rating, games');
-        const otherClubCounts = {};
-        allCountryStickers.forEach(s => { otherClubCounts[s.club_id] = (otherClubCounts[s.club_id] || 0) + 1; });
-        const countryClubIdsSet = new Set((countryClubs || []).map(c => c.id));
-        const countryClubByIdMap = new Map((countryClubs || []).map(c => [c.id, c]));
-        const countryStickersForSimilar = (allCountryStickers || []).filter(s => countryClubIdsSet.has(s.club_id));
-        countryStickersForSimilar.forEach(s => { if (!s.clubs && countryClubByIdMap.has(s.club_id)) s.clubs = countryClubByIdMap.get(s.club_id); });
-
-        // 5. Generate sticker page
-        console.log('\n🔨 Generating sticker page...');
-        const stickerPath = await generateStickerPage(sticker, club, prevStickerId, nextStickerId, nearbyStickers, clubStickers || [], countryStickersForSimilar);
-        console.log(`  ✓ Generated: ${stickerPath}`);
-
-        const countryCode = club.country.toUpperCase();
-
-        // Related-page regeneration (club page, country page, previous-sticker
-        // nav, wiki cache) is skipped in STICKER_PAGE_ONLY mode so a full
-        // sticker regen can run in parallel without racing on shared files
-        // (clubs/*.html, countries/*.html, wiki-cache.json). Clubs and
-        // countries are regenerated separately by their own single-process
-        // generators (regenerate-club-pages.js / regenerate-country-pages.js).
-        if (!process.env.STICKER_PAGE_ONLY) {
-        // 6. Generate club page
-        console.log('\n🔨 Generating club page...');
-
-        const clubPath = await generateClubPage(club, clubStickers || [], countryClubs || [], otherClubCounts);
-        console.log(`  ✓ Generated: ${clubPath}`);
-
-        // 6. Generate country page
-        console.log('\n🔨 Generating country page...');
-
-        // Build clubs map and filter stickers for this country
-        const allClubsMap = {};
-        (countryClubs || []).forEach(c => { allClubsMap[c.id] = c; });
-        const countryClubIds = new Set((countryClubs || []).map(c => c.id));
-        const countryStickers = allCountryStickers.filter(s => countryClubIds.has(s.club_id));
-
-        const countryPath = await generateCountryPage(countryCode, countryClubs || [], otherClubCounts, countryStickers, allClubsMap);
-        console.log(`  ✓ Generated: ${countryPath}`);
-
-        // 7. Update previous sticker's navigation (if exists)
-        if (prevStickerId) {
-            console.log('\n🔄 Updating previous sticker navigation...');
-            const { data: prevStickerData } = await supabase
-                .from('stickers')
-                .select('*, clubs(*)')
-                .eq('id', prevStickerId)
-                .single();
-
-            if (prevStickerData) {
-                // Get the prev of prev
-                const { data: prevPrevSticker } = await supabase
-                    .from('stickers')
-                    .select('id')
-                    .lt('id', prevStickerId)
-                    .order('id', { ascending: false })
-                    .limit(1)
-                    .single();
-
-                // Fetch prev sticker's city stickers for map + nearby
-                let prevNearby = [];
-                if (prevStickerData.location) {
-                    const { data: prevCityStickers } = await supabase
-                        .from('stickers')
-                        .select('id, latitude, longitude, image_url, location, clubs(name)')
-                        .eq('location', prevStickerData.location)
-                        .neq('id', prevStickerId);
-                    if (prevCityStickers) {
-                        prevNearby = prevCityStickers.map(s => ({
-                            id: s.id, latitude: s.latitude, longitude: s.longitude,
-                            image_url: s.image_url, clubName: s.clubs?.name || 'Unknown Club', distance: 0
-                        }));
-                    }
-                }
-
-                // Fetch prev sticker's club stickers for more-from-club
-                const { data: prevClubStickers } = await supabase
-                    .from('stickers')
-                    .select('*')
-                    .eq('club_id', prevStickerData.club_id)
-                    .order('id', { ascending: true });
-
-                // Country stickers for Similar-from-country (audit 2026-08-15:
-                // this 7th arg was missing, so every upload silently stripped
-                // the block from the previous sticker's page). Reuse the
-                // current batch's set when countries match, else fetch.
-                let prevCountryStickers = countryStickersForSimilar;
-                if (prevStickerData.clubs?.country !== club.country) {
-                    const { data } = await supabase
-                        .from('stickers')
-                        .select('*, clubs!inner(*)')
-                        .eq('clubs.country', prevStickerData.clubs?.country ?? '');
-                    prevCountryStickers = data || [];
-                }
-
-                await generateStickerPage(
-                    prevStickerData,
-                    prevStickerData.clubs,
-                    prevPrevSticker?.id || null,
-                    stickerId,
-                    prevNearby,
-                    prevClubStickers || [],
-                    prevCountryStickers
-                );
-                console.log(`  ✓ Updated: stickers/${prevStickerId}.html`);
-            }
-        }
-
-        // Save wiki cache if updated
-        saveWikiCacheIfDirty();
-        } // end !STICKER_PAGE_ONLY
-
-        // Summary
-        console.log('\n✅ Generation complete!');
-        console.log(`\n📁 Generated files:`);
-        console.log(`   - /stickers/${stickerId}.html`);
-        console.log(`   - /clubs/${club.id}.html`);
-        console.log(`   - /countries/${countryCode}.html`);
-        if (prevStickerId) {
-            console.log(`   - /stickers/${prevStickerId}.html (navigation updated)`);
-        }
-
-        // Output sticker URL for webhook
-        const stickerUrl = `${BASE_URL}/stickers/${stickerId}.html`;
-        console.log(`\n🔗 Sticker URL: ${stickerUrl}`);
-
-        // Return data for CI/CD integration
-        return {
-            success: true,
-            sticker_id: stickerId,
-            sticker_url: stickerUrl,
-            club_id: club.id,
-            club_name: club.name,
-            country_code: countryCode,
-            files_generated: [
-                `stickers/${stickerId}.html`,
-                `clubs/${club.id}.html`,
-                `countries/${countryCode}.html`,
-                ...(prevStickerId ? [`stickers/${prevStickerId}.html`] : [])
-            ]
-        };
-
+        console.log(`\n✅ Generation complete: ${BASE_URL}/stickers/${stickerId}.html`);
     } catch (error) {
         console.error('❌ Error:', error.message);
         process.exit(1);

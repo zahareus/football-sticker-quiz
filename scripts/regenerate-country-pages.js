@@ -188,78 +188,13 @@ async function generateCountryPage(countryCode, clubs, stickerCountsByClub, coun
     return outputPath;
 }
 
+// v3 (SPEC §4): every country page (+ numbered pages and countries/<CODE>/clubs.html) comes from scripts/v3/build.js.
 async function main() {
-    console.log('🚀 Regenerating all country pages...\n');
-
+    console.log('🚀 Regenerating all country pages (v3)...\n');
     try {
-        // Fetch all clubs
-        console.log('📦 Fetching clubs from Supabase...');
-        const { data: clubs, error: clubsError } = await supabase
-            .from('clubs')
-            .select('*')
-            .order('name');
-
-        if (clubsError) throw new Error(`Error fetching clubs: ${clubsError.message}`);
-        console.log(`  ✓ Fetched ${clubs.length} clubs`);
-
-        // Build clubs map for gallery
-        const allClubsMap = {};
-        clubs.forEach(c => { allClubsMap[c.id] = c; });
-
-        // Fetch all stickers with rating data
-        console.log('📦 Fetching stickers (with ratings)...');
-        const allStickers = await fetchAllPaginated(supabase, 'stickers', 'id, club_id, image_url, rating, games');
-        console.log(`  ✓ Fetched ${allStickers.length} stickers`);
-
-        // Count stickers per club
-        const stickerCountsByClub = {};
-        allStickers.forEach(s => {
-            stickerCountsByClub[s.club_id] = (stickerCountsByClub[s.club_id] || 0) + 1;
-        });
-
-        // Group clubs and stickers by country
-        const clubsByCountry = {};
-        const stickersByCountry = {};
-        clubs.forEach(club => {
-            const country = club.country.toUpperCase();
-            if (!clubsByCountry[country]) clubsByCountry[country] = [];
-            clubsByCountry[country].push(club);
-        });
-        allStickers.forEach(s => {
-            const club = allClubsMap[s.club_id];
-            if (!club) return;
-            const country = club.country.toUpperCase();
-            if (!stickersByCountry[country]) stickersByCountry[country] = [];
-            stickersByCountry[country].push(s);
-        });
-
-        const countries = Object.keys(clubsByCountry);
-        console.log(`  ✓ Found ${countries.length} countries\n`);
-
-        // Generate country pages
-        console.log('🔨 Generating country pages...');
-        let success = 0;
-        let errors = 0;
-
-        for (const countryCode of countries) {
-            try {
-                const countryClubs = clubsByCountry[countryCode];
-                const countryStickers = stickersByCountry[countryCode] || [];
-                await generateCountryPage(countryCode, countryClubs, stickerCountsByClub, countryStickers, allClubsMap);
-                success++;
-                console.log(`  ✓ ${getCountryName(countryCode)} (${countryClubs.length} clubs, ${countryStickers.length} stickers)`);
-            } catch (error) {
-                console.error(`  ✗ Error for ${countryCode}: ${error.message}`);
-                errors++;
-            }
-        }
-
+        const { buildCountries } = await import('./v3/build.js');
+        await buildCountries(process.argv[2] ? process.argv[2].split(',') : null);
         console.log('\n✅ Done!');
-        console.log(`   Generated: ${success} country pages`);
-        if (errors > 0) {
-            console.log(`   Errors: ${errors}`);
-        }
-
     } catch (error) {
         console.error('❌ Error:', error.message);
         process.exit(1);

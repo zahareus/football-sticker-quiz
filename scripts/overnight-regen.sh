@@ -83,7 +83,7 @@ while IFS= read -r id; do
         log ">>> Block $BLOCK_NUM start: stickers #$FIRST..#$LASTID (${#block_ids[@]} items)"
 
         for bid in "${block_ids[@]}"; do
-            if node scripts/generate-single-sticker.js "$bid" > /dev/null 2>&1; then
+            if STICKER_PAGE_ONLY=1 node scripts/generate-single-sticker.js "$bid" > /dev/null 2>&1; then
                 PROCESSED=$((PROCESSED+1))
             else
                 FAILED=$((FAILED+1))
@@ -124,7 +124,7 @@ if [ "${#block_ids[@]}" -gt 0 ]; then
     LASTID=${block_ids[$((${#block_ids[@]}-1))]}
     log ">>> Tail block $BLOCK_NUM: stickers #$FIRST..#$LASTID (${#block_ids[@]} items)"
     for bid in "${block_ids[@]}"; do
-        if node scripts/generate-single-sticker.js "$bid" > /dev/null 2>&1; then
+        if STICKER_PAGE_ONLY=1 node scripts/generate-single-sticker.js "$bid" > /dev/null 2>&1; then
             PROCESSED=$((PROCESSED+1))
         else
             FAILED=$((FAILED+1))
@@ -158,7 +158,16 @@ else
     log "    CITY GEN FAILED (see /tmp/regen-cities.log)"
 fi
 
-git add index.html cities/ sitemap*.xml >>/dev/null 2>&1
+# v3: sticker blocks run with STICKER_PAGE_ONLY, so every club and country page is built once here.
+if node scripts/regenerate-club-pages.js all > /tmp/regen-clubs.log 2>&1; then
+    log "    club + country pages generated"
+else
+    log "    CLUB/COUNTRY GEN FAILED (see /tmp/regen-clubs.log)"
+fi
+# the sitemap mirrors numbered pages on disk: rebuild it after clubs/countries/cities exist
+node scripts/generate-sitemaps.js > /tmp/regen-sitemaps.log 2>&1 || log "    SITEMAPS FAILED (see /tmp/regen-sitemaps.log)"
+
+git add index.html cities/ clubs/ countries/ identify/ sitemap*.xml >>/dev/null 2>&1
 if ! git diff --cached --quiet; then
     git commit -m "perf: regen index + cities + sitemaps with new CLS/font templates" >>"$LOG" 2>&1
     git push origin main >>"$LOG" 2>&1 && log "    pushed final"
