@@ -1,0 +1,81 @@
+// v3 /s.html?id=… on top of js/v3-app.js (SH): one own sticker that is not on the site — In review / Not accepted.
+// Read through my_sticker (author or owner only); the photo of a waiting sticker is in the private bucket → signed URL.
+// Anyone else gets "This page is not here" (DESIGN 7b: never reveal that the page exists). Approved → its real page.
+(function () {
+  if (!window.SH) return;
+  var art = document.getElementById('s'), wait = document.getElementById('s-wait');
+  var id = +new URLSearchParams(location.search).get('id');
+  var PENDING = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/stickers-pending/';
+  var notHere = function () { wait.textContent = 'This page is not here'; };
+  var hasToken = false; try { hasToken = !!localStorage.getItem('sb-rbmeslzlbsolkxnvesqb-auth-token'); } catch (e) {}
+  if (!id || !hasToken) return notHere();
+  var gone = setTimeout(function () { if (!SH.me) notHere(); }, 8000);
+
+  document.addEventListener('sh:me', function () {
+    clearTimeout(gone);
+    SH.rpc('my_sticker', { p_id: id }, true).then(function (rows) {
+      var s = rows && rows[0];
+      if (!s) return notHere();
+      if (s.status === 'approved') { location.replace('/stickers/' + s.id + '.html'); return; }
+      var path = s.image_url.indexOf(PENDING) === 0 ? decodeURIComponent(s.image_url.slice(PENDING.length)) : null;
+      (path ? SH.db().then(function (c) { return c.storage.from('stickers-pending').createSignedUrl(path, 3600); })
+            .then(function (r) { return r.data && r.data.signedUrl; }) : Promise.resolve(s.image_url))
+        .catch(function () { return ''; })
+        .then(function (src) { draw(s, src, path); });
+    }).catch(function (err) { if (!SH.lost(err, art)) wait.textContent = 'Could not load. Try again'; });
+  });
+
+  function draw(s, src, path) {
+    wait.parentNode.remove();
+    var club = SH.noFlag(s.club_name || 'Club unknown'); // no flag emoji in h1 (CLS, iron rule 4)
+    var view = SH.el('div', 'view'), img = SH.el('img');
+    img.alt = club + ' sticker'; img.width = img.height = 1200; if (src) img.src = src;
+    view.appendChild(img);
+    var side = SH.el('div', 'pin-side'), act = SH.el('div', 'pin-act');
+    var review = s.status === 'pending';
+    act.appendChild(SH.el('span', review ? 'tag' : 'tag tag--do', review ? 'In review' : 'Not accepted'));
+    act.appendChild(SH.el('span', 'sm muted', 'Only you can see it'));
+    var t = SH.el('div', 'pin-t'), h = SH.el('h1');
+    h.appendChild(document.createTextNode(club)); t.appendChild(h);
+    var when = s.found ? new Date(s.found + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : '';
+    var line = s.location && when ? 'Found in ' + s.location + ', in ' + when : s.location ? 'Found in ' + s.location : when ? 'Found in ' + when : '';
+    if (line) t.appendChild(SH.el('p', null, line));
+    side.appendChild(act); side.appendChild(t);
+
+    var foot = SH.el('div', 'pin-foot' + (review ? '' : ' pin-foot--do'));
+    if (review) {
+      var w = SH.el('button', 'linkish', 'Withdraw this sticker'); w.type = 'button';
+      var armed = false;
+      w.addEventListener('click', function () {
+        if (!armed) { armed = true; w.textContent = 'Withdraw for good'; return; } // second press of the same button, no new dialog
+        w.disabled = true;
+        SH.rpc('withdraw_sticker', { p_id: s.id }, true).then(function (p) {
+          return SH.db().then(function (c) { return c.storage.from('stickers-pending').remove([p || path]); }).catch(function () {});
+        }).then(function () {
+          art.textContent = '';
+          var d = SH.el('div', 'task'); d.appendChild(SH.el('h1', null, 'Withdrawn'));
+          var a = SH.el('a', 'btn btn--primary', 'Add a sticker'); a.href = '/add.html';
+          var p = SH.el('p'); p.appendChild(a); d.appendChild(p); art.replaceWith(d);
+        }, function (err) {
+          w.disabled = false; armed = false; w.textContent = 'Withdraw this sticker';
+          if (!SH.lost(err, w)) foot.appendChild(SH.el('p', 'err', err.code === 'P0002' ? 'It is no longer waiting: reload the page' : 'Not withdrawn. Try again'));
+        });
+      });
+      foot.appendChild(w);
+    } else {
+      if (s.reject_reason) foot.appendChild(SH.el('p', null, s.reject_reason));
+      var again = SH.el('a', 'btn btn--primary', 'Send a new photo'); again.href = '/add.html';
+      foot.appendChild(again);
+    }
+    side.appendChild(foot);
+    art.appendChild(view); art.appendChild(side); art.hidden = false;
+
+    if (review && /[?&]sent=1/.test(location.search)) {
+      history.replaceState(null, '', '/s.html?id=' + s.id);
+      var d = SH.dialog('Sent for review');
+      d.body.appendChild(SH.el('p', null, 'We usually check a sticker within a day or two. Until then only you can see this page. The result comes to your notifications.'));
+      var more = SH.el('a', 'btn btn--primary btn--wide', 'Add another sticker'); more.href = '/add.html';
+      d.body.appendChild(more);
+    }
+  }
+})();

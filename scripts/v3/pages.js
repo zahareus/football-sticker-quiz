@@ -774,6 +774,12 @@ const APP_PAGES = {
 <div class="task"><p class="muted" id="add-wait">Loading…</p><noscript><p>Adding a sticker needs JavaScript.</p></noscript></div>`,
         scripts: '<script defer src="/js/v3-add.js"></script>',
     },
+    // One own sticker that is not on the site (yet): In review / Not accepted. Only its author (and the owner) can read it.
+    's.html': {
+        title: 'Your sticker | StickerHunt',
+        body: `<article class="pin" id="s" hidden></article><div class="task"><p class="muted" id="s-wait">Loading…</p><noscript><p>This page needs JavaScript.</p></noscript></div>`,
+        scripts: '<script defer src="/js/v3-s.js"></script>',
+    },
 };
 export function renderAppPagesV3() {
     return Object.entries(APP_PAGES).map(([path, p]) => ({ path, html: replacePlaceholders(loadPage('app.html'), common({

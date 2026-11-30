@@ -433,6 +433,7 @@
     notes.forEach(function (n) {
       var t = (TEXT[n.kind] || TEXT.new_stickers)(n), li = SH.el('li' , n.read_at ? '' : 'unread');
       var href = HREF[n.target_type], row = SH.el(href ? 'a' : 'span', 'prow'), txt = SH.el('span');
+      if (n.kind === 'sticker_rejected') href = '/s.html?id=%'; // a rejected sticker has no public page
       if (href) row.href = href.replace('%', encodeURIComponent(n.target_key));
       txt.appendChild(SH.el('b', null, t[0])); txt.appendChild(SH.el('small', null, t[1]));
       row.appendChild(txt); li.appendChild(row); ul.appendChild(li);

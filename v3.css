@@ -321,3 +321,7 @@ main > .my { margin-top: var(--space-lg); }
 .add1 { display: grid; gap: var(--space-lg); margin-top: var(--space-lg); }
 .add1-ph img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); background: var(--color-paper-3); }
 @media (min-width: 48rem) { .add1 { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+.tag { display: inline-flex; align-items: center; min-height: 24px; padding: 0 var(--space-xs); border: var(--rule-hair) solid var(--color-ink-2); border-radius: 999px; font-size: var(--text-xs); font-weight: 600; color: var(--color-ink-2); background: var(--color-paper); white-space: nowrap; }
+.tag--do { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-paper); }
+.pin-act .tag + .sm { align-self: center; }
+.pin-foot--do { flex-direction: column; align-items: flex-start; }
