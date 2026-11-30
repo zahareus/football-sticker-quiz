@@ -10,7 +10,8 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
 import {
-    renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3, renderIdentifyPagesV3
+    renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3, renderIdentifyPagesV3,
+    renderAppPagesV3,
 } from './pages.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -129,4 +130,8 @@ export async function buildHome(out = ROOT) {
 export async function buildIdentify(out = ROOT) {
     const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).is('club_id', null).order('id'));
     writePages(out, renderIdentifyPagesV3({ stickers }), 'identify');
+}
+
+export function buildAppPages(out = ROOT) {
+    for (const p of renderAppPagesV3()) write(out, p.path, p.html);
 }

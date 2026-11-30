@@ -1510,11 +1510,12 @@ async function generateAllPages() {
             console.log('\n⏭️  --homepage-only mode: skipping sticker/club/country pages');
             // Jump straight to homepage + catalogue + sitemaps
             // v3: home + /identify/ come from scripts/v3 (SPEC §4). catalogue.html is no longer written: it redirects to /collections/.
-            const { buildHome, buildIdentify } = await import('./v3/build.js');
+            const { buildHome, buildIdentify, buildAppPages } = await import('./v3/build.js');
             console.log('\n🏠 Generating index page (v3)...');
             await buildHome();
             console.log('\n❓ Generating /identify/ (v3)...');
             await buildIdentify();
+            buildAppPages(); // browser-drawn pages (add.html…): shell only, no data
             // Blog: hidden until the first posts (Victor 30.11) — no link, not generated. Turn on: uncomment + footer link.
             // execFileSync('node', [join(__dirname, 'generate-blog.js')], { stdio: 'inherit' });
 

@@ -762,3 +762,23 @@ export function renderClubPagesV3(ctx) {
 }
 
 export { cityToSlug };
+
+/**
+ * Pages drawn in the browser (SPEC §2: noindex, no data in HTML). The shell is the same top bar, footer and CSS;
+ * the page's own script does the rest. Written by build.js buildAppPages(), not by any per-row workflow.
+ */
+const APP_PAGES = {
+    'add.html': {
+        title: 'Add a sticker | StickerHunt',
+        body: `<section class="task" id="add" hidden><h1>Add a sticker</h1><p class="intro">One sticker per photo. We read the place and the date from the photo; you can correct them.</p></section>
+<div class="task"><p class="muted" id="add-wait">Loading…</p><noscript><p>Adding a sticker needs JavaScript.</p></noscript></div>`,
+        scripts: '<script defer src="/js/v3-add.js"></script>',
+    },
+};
+export function renderAppPagesV3() {
+    return Object.entries(APP_PAGES).map(([path, p]) => ({ path, html: replacePlaceholders(loadPage('app.html'), common({
+        PAGE_TITLE: escapeHtml(p.title), META_DESCRIPTION: '', CANONICAL_URL: `${BASE_URL}/${path}`, OG_IMAGE: 'https://stickerhunt.club/metash.png',
+        MULTILINGUAL_META: '', LCP_PRELOAD: '', NOINDEX_TAG: '<meta name="robots" content="noindex, follow">',
+        BODY: p.body, SCRIPTS: p.scripts,
+    })) }));
+}
