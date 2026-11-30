@@ -382,3 +382,7 @@ main > section.tight { margin-top: var(--space-xl); }
   .rowi--q .rowi-a .btn { flex: none; }
   .rowi--q .rowi-f { grid-column: 2 / 4; }
 }
+/* "Acting as" strip (2.5г): on every page while the owner acts as a virtual author */
+.actas { background: var(--color-ink); color: var(--color-paper); font-size: var(--text-sm); }
+.actas-in { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); min-height: 44px; }
+.actas .btn { border-color: var(--color-paper); color: var(--color-paper); background: transparent; }

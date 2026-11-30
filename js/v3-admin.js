@@ -58,18 +58,20 @@
     var clubName = {}; clubs.list.forEach(function (c) { clubName[c.id] = c.name; });
     var hd = el('section', 'task'), h1 = el('h1', null, 'Review queue'); hd.appendChild(h1); root.appendChild(hd);
     // two tabs on one page: #auto = Automatic collections (SPEC §2: admin.html, tabs Queue / Automatic collections)
-    var tabs = el('div', 'tabs'), qs = [], autoBox = el('section', 'task');
-    tabs.setAttribute('role', 'tablist'); hd.appendChild(tabs); autoBox.hidden = true;
-    [['', 'Review queue'], ['#auto', 'Automatic collections']].forEach(function (t) {
+    var tabs = el('div', 'tabs'), qs = [], autoBox = el('section', 'task'), vaBox = el('section', 'task');
+    tabs.setAttribute('role', 'tablist'); hd.appendChild(tabs); autoBox.hidden = vaBox.hidden = true;
+    var TABS = [['', 'Review queue'], ['#auto', 'Automatic collections'], ['#authors', 'Virtual authors']];
+    TABS.forEach(function (t) {
       var b = btn(null, t[1]); b.setAttribute('role', 'tab'); tabs.appendChild(b);
       b.addEventListener('click', function () { history.replaceState(null, '', '/admin.html' + t[0]); show(); });
     });
     function show() {
-      var auto = location.hash === '#auto';
-      tabs.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-selected', String(!!i === auto)); });
-      h1.textContent = auto ? 'Automatic collections' : 'Review queue';
-      qs.forEach(function (x) { x.hidden = auto; }); autoBox.hidden = !auto;
-      if (auto && !autoBox.childElementCount) autos(autoBox);
+      var i = Math.max(0, TABS.map(function (t) { return t[0]; }).indexOf(location.hash));
+      tabs.querySelectorAll('button').forEach(function (b, j) { b.setAttribute('aria-selected', String(i === j)); });
+      h1.textContent = TABS[i][1];
+      qs.forEach(function (x) { x.hidden = i !== 0; }); autoBox.hidden = i !== 1; vaBox.hidden = i !== 2;
+      if (i === 1 && !autoBox.childElementCount) autos(autoBox);
+      if (i === 2 && !vaBox.childElementCount) authors(vaBox);
     }
 
     // ── Uploads ──
@@ -86,7 +88,7 @@
 
     // ── Reports ──
     var rep = section('Reports', 'q-rep');
-    qs = sections; root.appendChild(autoBox); show();
+    qs = sections; root.appendChild(autoBox); root.appendChild(vaBox); show();
     if (!reports.length) rep.appendChild(el('p', 'muted', 'Nothing waiting'));
     else Promise.all([
       SH.get('stickers?select=id,image_url,location,club_id&id=in.(' + reports.map(function (x) { return x.sticker_id; }).join(',') + ')').catch(function () { return []; }),
@@ -127,6 +129,50 @@
       });
     }
     box.appendChild(chips); box.appendChild(ul); fill(none);
+  }
+
+  // Virtual authors (VIRTUAL-AUTHORS.md): list (virtual_authors_list), New author (Edge Function create-virtual-author),
+  // Act as (SH.setActAs). Editing one = Act as, then Edit profile on /me.html (update_profile takes p_act_as).
+  function authors(box) {
+    var ul = el('ul', 'part'), acting = SH.actAs();
+    box.appendChild(el('p', 'muted', 'People on the site who are not real accounts. Act as one to add stickers, collections or edit the profile in their name.'));
+    var form = el('form', 'stack'); form.noValidate = true;
+    var field = function (fid, label, x) { var w = el('div', 'field'), l = el('label', null, label); l.htmlFor = x.id = fid; w.appendChild(l); w.appendChild(x); return w; };
+    var nm = el('input'); nm.maxLength = 40; nm.placeholder = 'For example Lisbon Walker';
+    var hn = el('input'); hn.maxLength = 30; hn.placeholder = 'lisbon_walker'; hn.autocomplete = 'off';
+    var cc = el('input'); cc.maxLength = 3; cc.placeholder = 'PRT (optional)';
+    nm.addEventListener('input', function () { if (!hn.dataset.typed) hn.value = nm.value.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 30); });
+    hn.addEventListener('input', function () { hn.dataset.typed = '1'; });
+    var go = el('button', 'btn btn--primary', 'Create the author'); go.type = 'submit';
+    var said = el('p', 'sm');
+    [el('h2', null, 'New author'), field('va-n', 'Name', nm), field('va-h', 'Handle (a-z, 0-9, _)', hn), field('va-c', 'Country code', cc), go, said].forEach(function (x) { form.appendChild(x); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault(); said.className = 'sm'; said.textContent = '';
+      go.disabled = true; go.textContent = 'Creating…';
+      SH.db().then(function (c) { return c.auth.getSession(); }).then(function (r) {
+        return fetch(SH.SB + '/functions/v1/create-virtual-author', { method: 'POST',
+          headers: { apikey: SH.KEY, Authorization: 'Bearer ' + (r.data.session && r.data.session.access_token), 'Content-Type': 'application/json' },
+          body: JSON.stringify({ display_name: nm.value, handle: hn.value, country: cc.value || null }) });
+      }).then(function (res) { return res.json().then(function (j) { if (!res.ok) { var er = new Error(j.error || res.status); er.status = res.status; throw er; } return j; }); })
+        .then(function (a) { nm.value = hn.value = cc.value = ''; delete hn.dataset.typed; said.textContent = 'Created ' + a.display_name; var none = ul.querySelector('li.muted'); if (none) none.remove(); ul.prepend(item({ id: a.id, display_name: a.display_name, handle: a.handle, country: a.country, stickers: 0 })); },
+          function (er) { if (!SH.lost(er, go)) { said.className = 'err'; said.textContent = 'Not created: ' + er.message; } })
+        .then(function () { go.disabled = false; go.textContent = 'Create the author'; });
+    });
+    function item(a) {
+      var li = el('li'), link = el('a', 'prow'); link.href = '/u.html?id=' + a.id;
+      var ico = el('span', 'ico', (a.display_name || '?').slice(0, 1).toUpperCase()); ico.setAttribute('aria-hidden', 'true');
+      var t = el('span'); t.appendChild(el('b', null, a.display_name || a.handle));
+      t.appendChild(el('small', null, '@' + a.handle + (a.country ? ', ' + a.country : '') + ', ' + a.stickers + ' sticker' + (a.stickers === 1 ? '' : 's')));
+      link.appendChild(ico); link.appendChild(t); li.appendChild(link);
+      var b = btn('btn btn--sm', acting === a.id ? 'Stop acting' : 'Act as');
+      b.addEventListener('click', function () { SH.setActAs(acting === a.id ? null : { id: a.id, name: a.display_name || a.handle }); });
+      li.appendChild(b); return li;
+    }
+    box.appendChild(ul); box.appendChild(form);
+    SH.rpc('virtual_authors_list').then(function (rows) {
+      if (!rows.length) ul.appendChild(el('li', 'muted', 'No virtual authors yet'));
+      rows.forEach(function (a) { ul.appendChild(item(a)); });
+    }, function (er) { if (!SH.lost(er, go)) ul.appendChild(el('li', 'err', 'Could not load. Try again')); });
   }
 
   // Approvals go out in one call a few seconds after the last press: GitHub keeps one queued page run, so

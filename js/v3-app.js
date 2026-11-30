@@ -72,9 +72,15 @@
   };
   SH.me = null; // { id, name, avatar } once signed in
 
-  // Writes go through RPCs that take the author from current_actor(p_act_as). The "Act as" switch comes with the
-  // admin package (virtual authors); until then p_act_as is always null = the signed-in person.
-  SH.actAs = function () { return null; };
+  // Writes go through RPCs that take the author from current_actor(p_act_as). "Act as" (admin.html, Virtual authors)
+  // stores {id, name} here; the server accepts it only from an owner and only for a virtual author (009), so a stale
+  // value can make a write fail, never land on someone real. Checked against is_owner on every page (sh:me below).
+  var ACT = 'sh-act-as';
+  SH.actingAs = function () { try { var v = JSON.parse(store(localStorage, ACT) || 'null'); return v && /^[0-9a-f-]{36}$/i.test(v.id) ? v : null; } catch (e) { return null; } };
+  SH.actAs = function () { var v = SH.actingAs(); return v ? v.id : null; };
+  // another tab switched (or stopped): this one reloads, so no tab writes as someone its strip does not show
+  window.addEventListener('storage', function (e) { if (e.key === ACT) location.reload(); });
+  SH.setActAs = function (v) { store(localStorage, ACT, v ? JSON.stringify({ id: v.id, name: v.name }) : null); location.reload(); };
   SH.rpc = function (name, args, act) {
     if (act) args = Object.assign({ p_act_as: SH.actAs() }, args);
     return SH.db().then(function (c) { return c.rpc(name, args || {}); }).then(function (r) {
@@ -574,6 +580,21 @@
     });
     document.addEventListener('click', function (e) { if (!form.contains(e.target)) close(); });
     form.addEventListener('submit', function (e) { if (!input.value.trim()) e.preventDefault(); });
+  })();
+
+  // "Acting as <name> · Stop" on every page while set: every action goes to that author (VIRTUAL-AUTHORS.md §1)
+  (function () {
+    if (!store(localStorage, TOKEN)) { store(localStorage, ACT, null); return; } // signed out: no acting as anyone
+    var v = SH.actingAs(); if (!v) return;
+    var bar = SH.el('div', 'actas'), inner = SH.el('div', 'container actas-in'), t = SH.el('span');
+    t.appendChild(document.createTextNode('Acting as ')); t.appendChild(SH.el('b', null, v.name || 'a virtual author'));
+    var stop = SH.el('button', 'btn btn--sm', 'Stop'); stop.type = 'button';
+    stop.addEventListener('click', function () { SH.setActAs(null); });
+    inner.appendChild(t); inner.appendChild(stop); bar.appendChild(inner);
+    var top = document.querySelector('header.top'); if (top) top.after(bar);
+    document.addEventListener('sh:me', function () { // not an owner (another person on this browser): drop it
+      SH.rpc('is_owner').then(function (yes) { if (!yes) SH.setActAs(null); }).catch(function () {});
+    });
   })();
 
   // Owner tools on club pages (js/v3-owner.js): fetched only when the database says this person is the owner.

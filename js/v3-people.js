@@ -205,7 +205,7 @@
     }).catch(function () {});
     var nameF = field('pn', 'Name', name), err = el('p', 'err'); err.hidden = true; nameF.appendChild(err);
     var go = el('button', 'btn btn--primary btn--wide', 'Save'); go.type = 'submit';
-    var out = btn('Sign out', 'btn--wide', function () { SH.db().then(function (c) { return c.auth.signOut(); }).then(function () { location.href = '/'; }); });
+    var out = btn('Sign out', 'btn--wide', function () { SH.db().then(function (c) { try { localStorage.removeItem('sh-act-as'); } catch (e) {} return c.auth.signOut(); }).then(function () { location.href = '/'; }); });
     [nameF, field('pc', 'Country', cc), go, out].forEach(function (x) { form.appendChild(x); });
     form.addEventListener('submit', function (e) {
       e.preventDefault(); err.hidden = true;
