@@ -248,16 +248,22 @@ export function renderClubV3(ctx) {
     const cityPartRaw = club.city ? ` from ${cityOnly(club.city)},` : ' from';
     const pageTitleRaw = `${clubNameClean} Stickers — ${stickerCount} ${stickerWord.charAt(0).toUpperCase() + stickerWord.slice(1)} | StickerHunt`;
     const metaDescriptionRaw = `${clubNameClean} —${cityPartRaw} ${countryName}. ${stickerCount} football ${stickerWord} found on streets. Can you identify them? Browse the collection at StickerHunt.`;
-    const canonicalUrl = `${BASE_URL}/clubs/${club.id}.html`;
     const topStickers = selectTopRatedStickers(stickers, 3);
     const ogImage = topStickers.length > 0 ? cleanTrailingQuery(getOptimizedImageUrl(topStickers[0].image_url)) : 'https://stickerhunt.club/metash.png';
     const countryUrl = `/countries/${club.country.toUpperCase()}.html`;
 
     // ── body ──
+    // Page 1: the add tile + 23 newest; page n ≥ 2: the next 24, no add tile, no Related (no duplicate blocks).
     const newest = stickers.slice().sort((a, b) => b.id - a.id);
-    const perPage = PAGE_SIZE - 1; // the add tile takes one cell
-    const pages = Math.max(1, Math.ceil(newest.length / perPage));
-    const shown = newest.slice((page - 1) * perPage, page * perPage);
+    const pages = clubPageCount(newest.length);
+    const from = page === 1 ? 0 : PAGE_SIZE - 1 + (page - 2) * PAGE_SIZE;
+    const shown = newest.slice(from, page === 1 ? PAGE_SIZE - 1 : from + PAGE_SIZE);
+    const pageUrl = n => `/clubs/${club.id}${n === 1 ? '' : '/' + n}.html`;
+    // Page 1 head = old generator, byte for byte. Pages ≥ 2: self-canonical, indexable, "Page n of m" in title and description.
+    const canonicalUrl = BASE_URL + pageUrl(page);
+    const pageSuffix = page === 1 ? '' : ` Page ${page} of ${pages}.`;
+    const titleRaw = page === 1 ? pageTitleRaw : pageTitleRaw.replace(' | StickerHunt', `, Page ${page} of ${pages} | StickerHunt`);
+    const descriptionRaw = metaDescriptionRaw + pageSuffix;
     // Wikipedia intros open with pronunciation in brackets: "Feyenoord ([ˈfɛiənoːrt]) is…". Drop any (…) that holds [IPA].
     const about = trimToSentences((club.description || wiki?.intro || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
 
@@ -284,29 +290,42 @@ export function renderClubV3(ctx) {
     // and shows the "More stickers load as you scroll" line instead, so visitors see the mockup, not a pager.
     const pager = pages > 1
         ? `<nav class="pager" data-pager aria-label="Pages">${pagerNumbers(page, pages)
-            .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="/clubs/${club.id}${n === 1 ? '' : '/' + n}.html">${n}</a>`).join('')}</nav>`
+            .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="${pageUrl(n)}">${n}</a>`).join('')}</nav>`
         : '';
 
     return replacePlaceholders(loadPage('club.html'), common({
-        PAGE_TITLE: escapeHtml(pageTitleRaw), META_DESCRIPTION: escapeHtml(metaDescriptionRaw), CANONICAL_URL: canonicalUrl,
+        PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
         OG_IMAGE: ogImage,
-        MULTILINGUAL_META: generateMultilingualMeta({ type: 'club', countryCode: club.country, vars: { club: clubNameClean, count: stickerCount, country: countryName } }),
-        SCHEMA_JSON_LD: clubSchemaJsonLd(club, stickers, canonicalUrl, metaDescriptionRaw, pageTitleRaw, wiki),
-        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: countryUrl }, { text: club.name, url: `/clubs/${club.id}.html` }]),
+        MULTILINGUAL_META: page === 1 ? generateMultilingualMeta({ type: 'club', countryCode: club.country, vars: { club: clubNameClean, count: stickerCount, country: countryName } }) : '',
+        SCHEMA_JSON_LD: clubSchemaJsonLd(club, stickers, canonicalUrl, descriptionRaw, titleRaw, wiki),
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: countryUrl }, { text: club.name, url: `/clubs/${club.id}.html` },
+            ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
         LCP_PRELOAD: '',
-        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: countryUrl }, { text: clubNameClean, flag: club.country }]),
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: countryUrl },
+            ...(page === 1 ? [{ text: clubNameClean, flag: club.country }] : [{ text: clubNameClean, url: pageUrl(1), flag: club.country }, { text: `Page ${page}` }])]),
         HEAD_ICON: club.icon_url
             ? `<span class="cover cover--icon"><img src="${escapeHtml(club.icon_url)}" alt=""></span>`
             : `<span class="cover cover--icon" aria-hidden="true">${ICON.crest}</span>`,
         CLUB_ID: club.id, CLUB_NAME: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
         COUNT_LINE: plural(stickerCount, 'sticker'),
         ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
-        RELATED: related.length > 1
+        RELATED: page === 1 && related.length > 1
             ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${countryUrl}">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>`
             : '',
-        ADD_TILE: addTile(`/add.html?club=${club.id}`),
+        ADD_TILE: page === 1 ? addTile(`/add.html?club=${club.id}`) : '',
         STICKER_TILES: shown.map(s => stickerTile(s, club)).join(''),
         PAGER: pager,
+    }));
+}
+
+export const clubPageCount = n => 1 + Math.ceil(Math.max(0, n - (PAGE_SIZE - 1)) / PAGE_SIZE);
+
+/** Every page of a club: [{ path: 'clubs/<id>.html' | 'clubs/<id>/<n>.html', html }]. Writers also delete clubs/<id>/<n>.html above the last page. */
+export function renderClubPagesV3(ctx) {
+    const pages = clubPageCount(ctx.stickers.length);
+    return Array.from({ length: pages }, (_, i) => ({
+        path: i === 0 ? `clubs/${ctx.club.id}.html` : `clubs/${ctx.club.id}/${i + 1}.html`,
+        html: renderClubV3({ ...ctx, page: i + 1 }),
     }));
 }
 

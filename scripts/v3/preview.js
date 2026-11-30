@@ -2,11 +2,11 @@
  * Render v3 pages from live data into preview-v3/ (gitignored). Read-only: public anon key, no RPC writes.
  *   node scripts/v3/preview.js --clubs 12,34 --stickers 3736,4828
  */
-import { writeFileSync, mkdirSync, existsSync, readFileSync } from 'fs';
+import { writeFileSync, mkdirSync, existsSync, readFileSync, readdirSync, unlinkSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient } from '../seo-helpers.js';
-import { renderStickerV3, renderClubV3 } from './pages.js';
+import { renderStickerV3, renderClubPagesV3 } from './pages.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'preview-v3');
@@ -40,7 +40,11 @@ for (const id of arg('--clubs')) {
     const { data: club, error } = await sb.from('clubs').select('*').eq('id', id).single();
     if (error) { console.error(`club ${id}: ${error.message}`); continue; }
     const stickers = await all(() => sb.from('stickers').select('*').eq('club_id', id).order('id'));
-    write('clubs', id, renderClubV3({ club, wiki: wikiCache[id], stickers, ...(await countryData(club.country)) }));
+    const out = renderClubPagesV3({ club, wiki: wikiCache[id], stickers, ...(await countryData(club.country)) });
+    for (const { path, html } of out) { const [dir, file] = [dirname(path), path.split('/').pop().replace('.html', '')]; write(dir, file, html); }
+    // A club that shrank leaves pages past its new last one: delete them (they would serve stale content, not 404).
+    const sub = join(OUT, 'clubs', String(id));
+    if (existsSync(sub)) for (const f of readdirSync(sub)) { const n = parseInt(f); if (n > out.length) { unlinkSync(join(sub, f)); console.log(`  ✗ removed stale clubs/${id}/${f}`); } }
 }
 
 for (const id of arg('--stickers')) {
