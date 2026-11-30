@@ -21,6 +21,9 @@ async function serve(page) { await page.route('http://sh.local/**', route => {
     const r = await p.evaluate(() => {
       const out = [], vis = e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden';
       if (document.documentElement.scrollWidth > innerWidth) out.push('overflow ' + document.documentElement.scrollWidth);
+      // html/body use overflow-x: clip, so page scrollWidth hides text running past the edge: check text blocks too.
+      document.querySelectorAll('main p, main h1, main h2, main li, main a, main b, main small').forEach(e => { const cs = getComputedStyle(e);
+        if (vis(e) && cs.textOverflow !== 'ellipsis' && cs.webkitLineClamp === 'none' && e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) out.push(`text overflows <${e.tagName.toLowerCase()}> "${e.textContent.trim().slice(0, 24)}"`); });
       document.querySelectorAll('img').forEach(i => { if (!i.naturalWidth) out.push('broken ' + i.src.split('/').pop()); });
       if (![...document.fonts].some(f => f.family.includes('Epilogue') && f.status === 'loaded')) out.push('epilogue not loaded');
       const lastBottom = e => { let m = 0; e.querySelectorAll('*').forEach(c => { if (vis(c) && (!c.children.length || ['IMG', 'A'].includes(c.tagName))) m = Math.max(m, c.getBoundingClientRect().bottom); }); return Math.round(m || e.getBoundingClientRect().bottom); };
