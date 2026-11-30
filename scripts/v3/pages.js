@@ -573,7 +573,7 @@ export function renderIdentifyV3(ctx) {
 export const renderIdentifyPagesV3 = ctx => allPages(renderIdentifyV3, ctx, ctx.stickers.length, 'identify')
     .map((p, i) => i === 0 ? { ...p, path: 'identify/index.html' } : p);
 
-// ─── quizzes (/quizzes/) ─────────────────────────────────────────────────────
+// ─── quizzes (/quizzes/) — DEFERRED (Victor 30.11): not generated, not linked; quiz.html stays as is ─
 
 /**
  * ctx: { stickers: [a, b] (approved, with a photo: the two card pictures) }
