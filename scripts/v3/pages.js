@@ -19,7 +19,7 @@ import {
     getCountryName, getCountryFlag, getOptimizedImageUrl, getThumbnailUrl, getDetailImageUrl,
     cleanTrailingQuery, toLocalImg, toLocalImgAbs, stripEmoji, escapeHtml, replacePlaceholders,
     generateBreadcrumbSchema, cityOnly, stickerNoindexTag, selectTopRatedStickers,
-    generateMultilingualAltText, stickerPageTitle, generateMultilingualMeta, jsonLdPayload, cityToSlug
+    generateMultilingualAltText, stickerPageTitle, countryPageTitle, generateMultilingualMeta, jsonLdPayload, cityToSlug
 } from '../seo-helpers.js';
 
 const BASE_URL = 'https://stickerhunt.club';
@@ -205,6 +205,26 @@ export function renderStickerV3(ctx) {
     }));
 }
 
+// ─── feed with numbered pages (clubs, countries, cities) ─────────────────────
+// Page 1: the add tile + 23 newest; page n ≥ 2: the next 24. URLs: <base>.html, <base>/<n>.html.
+// Numbered pages are for search engines and no-JS readers. The feed script (not built yet) hides the pager
+// and shows "More stickers load as you scroll" instead, so visitors see the mockup, not a pager.
+function feed(stickers, page, base) {
+    const newest = stickers.slice().sort((a, b) => b.id - a.id);
+    const pages = clubPageCount(newest.length);
+    const from = page === 1 ? 0 : PAGE_SIZE - 1 + (page - 2) * PAGE_SIZE;
+    const shown = newest.slice(from, page === 1 ? PAGE_SIZE - 1 : from + PAGE_SIZE);
+    const pageUrl = n => `${base}${n === 1 ? '' : '/' + n}.html`;
+    const pager = pages > 1
+        ? `<nav class="pager" data-pager aria-label="Pages">${pagerNumbers(page, pages)
+            .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="${pageUrl(n)}">${n}</a>`).join('')}</nav>`
+        : '';
+    return { newest, pages, shown, pageUrl, pager };
+}
+const paged = (titleRaw, descriptionRaw, page, pages) => page === 1
+    ? [titleRaw, descriptionRaw]
+    : [titleRaw.replace(' | StickerHunt', `, Page ${page} of ${pages} | StickerHunt`), `${descriptionRaw} Page ${page} of ${pages}.`];
+
 // ─── club page ───────────────────────────────────────────────────────────────
 
 function clubSchemaJsonLd(club, stickers, canonicalUrl, metaDescription, pageTitle, wiki) { // = generateSchemaJsonLd
@@ -254,11 +274,7 @@ export function renderClubV3(ctx) {
 
     // ── body ──
     // Page 1: the add tile + 23 newest; page n ≥ 2: the next 24, no add tile, no Related (no duplicate blocks).
-    const newest = stickers.slice().sort((a, b) => b.id - a.id);
-    const pages = clubPageCount(newest.length);
-    const from = page === 1 ? 0 : PAGE_SIZE - 1 + (page - 2) * PAGE_SIZE;
-    const shown = newest.slice(from, page === 1 ? PAGE_SIZE - 1 : from + PAGE_SIZE);
-    const pageUrl = n => `/clubs/${club.id}${n === 1 ? '' : '/' + n}.html`;
+    const { pages, shown, pageUrl, pager } = feed(stickers, page, `/clubs/${club.id}`);
     // Page 1 head = old generator, byte for byte. Pages ≥ 2: self-canonical, indexable, "Page n of m" in title and description.
     const canonicalUrl = BASE_URL + pageUrl(page);
     const pageSuffix = page === 1 ? '' : ` Page ${page} of ${pages}.`;
@@ -286,14 +302,8 @@ export function renderClubV3(ctx) {
             line: `Club, ${plural(byClub.get(c.id).length, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest'
         })));
 
-    // Numbered pages are for search engines and no-JS readers. The feed script (not built yet) hides this nav
-    // and shows the "More stickers load as you scroll" line instead, so visitors see the mockup, not a pager.
-    const pager = pages > 1
-        ? `<nav class="pager" data-pager aria-label="Pages">${pagerNumbers(page, pages)
-            .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="${pageUrl(n)}">${n}</a>`).join('')}</nav>`
-        : '';
-
-    return replacePlaceholders(loadPage('club.html'), common({
+    return replacePlaceholders(loadPage('collection.html'), common({
+        KIND: 'Club', FOLLOW_KEY: `club:${club.id}`, FOOT_SCRIPTS: '',
         PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
         OG_IMAGE: ogImage,
         MULTILINGUAL_META: page === 1 ? generateMultilingualMeta({ type: 'club', countryCode: club.country, vars: { club: clubNameClean, count: stickerCount, country: countryName } }) : '',
@@ -306,10 +316,10 @@ export function renderClubV3(ctx) {
         HEAD_ICON: club.icon_url
             ? `<span class="cover cover--icon"><img src="${escapeHtml(club.icon_url)}" alt=""></span>`
             : `<span class="cover cover--icon" aria-hidden="true">${ICON.crest}</span>`,
-        CLUB_ID: club.id, CLUB_NAME: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
+        NAME: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
         COUNT_LINE: plural(stickerCount, 'sticker'),
         ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
-        RELATED: page === 1 && related.length > 1
+        EXTRA: page === 1 && related.length > 1
             ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${countryUrl}">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>`
             : '',
         ADD_TILE: page === 1 ? addTile(`/add.html?club=${club.id}`) : '',
@@ -317,6 +327,132 @@ export function renderClubV3(ctx) {
         PAGER: pager,
     }));
 }
+
+/** Every page of a collection: [{ path, html }]. Writers also delete <base>/<n>.html above the last page. */
+function allPages(render, ctx, count, base) {
+    const pages = clubPageCount(count);
+    return Array.from({ length: pages }, (_, i) => ({ path: i === 0 ? `${base}.html` : `${base}/${i + 1}.html`, html: render({ ...ctx, page: i + 1 }) }));
+}
+
+// ─── country page ────────────────────────────────────────────────────────────
+
+/**
+ * ctx: { code, clubs (all clubs of the country), stickers (country stickers: id, club_id, image_url, rating, games,
+ *        location — in the order fetchAllPaginated returns them), stickerCountsByClub, page }
+ * Head copied from regenerate-country-pages.js @ 90bc2512b (generateCountryPage L31-187).
+ */
+export function renderCountryV3(ctx) {
+    const { clubs, stickers, stickerCountsByClub } = ctx;
+    const code = ctx.code.toUpperCase(), page = ctx.page || 1;
+    // ── head: copied ──
+    const countryName = getCountryName(code);
+    const totalStickers = clubs.reduce((sum, club) => sum + (stickerCountsByClub[club.id] || 0), 0);
+    const pageTitle = countryPageTitle(countryName, clubs.length);
+    const metaDescription = `Browse ${totalStickers} football stickers from ${clubs.length} clubs in ${countryName}. Find stickers from ${countryName} clubs in the StickerHunt database.`;
+    const clubsEnriched = clubs.map(club => {
+        const count = stickerCountsByClub[club.id] || 0;
+        let bestImg = null, bestRating = 0;
+        stickers.filter(s => s.club_id === club.id).forEach(s => { if ((s.rating || 0) > bestRating) { bestRating = s.rating || 0; bestImg = s.image_url; } });
+        return { ...club, stickerCount: count, bestImg, cleanName: stripEmoji(club.name) };
+    }).sort((a, b) => a.cleanName.localeCompare(b.cleanName, 'en'));
+    const topClubs = [...clubsEnriched].filter(c => c.stickerCount > 0 && c.bestImg).sort((a, b) => b.stickerCount - a.stickerCount).slice(0, 8);
+    const ogImage = topClubs.length > 0 && topClubs[0].bestImg ? cleanTrailingQuery(getOptimizedImageUrl(topClubs[0].bestImg)) : 'https://stickerhunt.club/metash.png';
+    const base = `/countries/${code}`;
+    const { shown, pages, pageUrl, pager } = feed(stickers, page, base);
+    const [titleRaw, descriptionRaw] = paged(pageTitle, metaDescription, page, pages);
+    const canonicalUrl = BASE_URL + pageUrl(page);
+    const schema = {
+        "@context": "https://schema.org", "@type": "ItemList",
+        "name": `Football clubs from ${countryName}`, "description": descriptionRaw,
+        "url": canonicalUrl, "numberOfItems": clubs.length,
+        "itemListElement": clubsEnriched.map((club, i) => ({ "@type": "ListItem", "position": i + 1, "name": club.cleanName, "url": `${BASE_URL}/clubs/${club.id}.html` }))
+    };
+
+    // ── body ──
+    const clubsById = new Map(clubs.map(c => [c.id, c]));
+    const byClub = new Map();
+    for (const s of stickers.slice().sort((a, b) => b.id - a.id)) { if (!byClub.has(s.club_id)) byClub.set(s.club_id, []); byClub.get(s.club_id).push(s); }
+    const related = clubsEnriched.filter(c => byClub.has(c.id))
+        .sort((a, b) => byClub.get(b.id).length - byClub.get(a.id).length || a.id - b.id).slice(0, 6)
+        .map(c => collectionCard({ url: `/clubs/${c.id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(c.cleanName)),
+            line: `Club, ${plural(byClub.get(c.id).length, 'sticker')}`, stickers: byClub.get(c.id), icon: 'crest' }));
+
+    return replacePlaceholders(loadPage('collection.html'), common({
+        KIND: 'Country', FOLLOW_KEY: `country:${code}`, FOOT_SCRIPTS: '',
+        PAGE_TITLE: titleRaw, META_DESCRIPTION: descriptionRaw, CANONICAL_URL: canonicalUrl, OG_IMAGE: ogImage,
+        MULTILINGUAL_META: page === 1 ? generateMultilingualMeta({ type: 'country', countryCode: code, vars: { country: countryName, clubCount: clubs.length, total: totalStickers } }) : '',
+        SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload(schema, '    ')}\n    </script>`,
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: `${base}.html` }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
+        LCP_PRELOAD: '',
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: countryName }] : [{ text: countryName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
+        HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${getCountryFlag(code)}</span>`,
+        NAME: escapeHtml(countryName), COUNT_LINE: plural(totalStickers, 'sticker'), ABOUT: '',
+        // ponytail: no "See all" — there is no page that lists every club of a country yet (/collections/ filter later).
+        EXTRA: page === 1 && related.length ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>` : '',
+        ADD_TILE: page === 1 ? addTile(`/add.html?country=${code}`) : '',
+        STICKER_TILES: shown.map(s => stickerTile(s, clubsById.get(s.club_id))).join(''),
+        PAGER: pager,
+    }));
+}
+export const renderCountryPagesV3 = ctx => allPages(renderCountryV3, ctx, ctx.stickers.length, `countries/${ctx.code.toUpperCase()}`);
+
+// ─── city page ───────────────────────────────────────────────────────────────
+
+/**
+ * ctx: { name, slug, stickers (location starts with the city: id, club_id, image_url, location, latitude, longitude, found),
+ *        clubsMap (every club, in fetch order), wiki (city-wiki-cache entry), page }
+ * Head copied from generate-city-pages.js @ 90bc2512b (main L524-593), including its quirk of taking the multilingual
+ * country from the first club in clubsMap (marked there as such; fix it in both places or neither, parity checks it).
+ */
+export function renderCityV3(ctx) {
+    const { name: cityName, slug, stickers, clubsMap, wiki } = ctx;
+    const page = ctx.page || 1;
+    // ── head: copied ──
+    const stickerCount = stickers.length;
+    const clubs = [...new Set(stickers.map(s => s.club_id))].map(id => clubsMap[id]).filter(Boolean);
+    const locationCountries = stickers.map(s => s.location?.split(',')[1]?.trim()).filter(Boolean);
+    const resolvedCountry = (locationCountries.length > 0 ? locationCountries[0] : null) || wiki?.country;
+    const stickerWord = stickerCount !== 1 ? 'Stickers' : 'Sticker';
+    const pageTitle = `${cityName} Football Stickers — ${stickerCount} ${stickerWord} Found | StickerHunt`;
+    const metaDescription = `${stickerCount} football stickers from ${clubs.length} clubs found on streets of ${cityName}${resolvedCountry ? `, ${resolvedCountry}` : ''}. Browse the collection and see where they were found.`;
+    const top = selectTopRatedStickers(stickers, 1);
+    const ogImage = top.length > 0 ? getOptimizedImageUrl(top[0].image_url) : 'https://stickerhunt.club/metash.png';
+    const firstClub = Object.values(clubsMap)[0];
+    const base = `/cities/${slug}`;
+    const { shown, pages, pageUrl, pager } = feed(stickers, page, base);
+    const [titleRaw, descriptionRaw] = paged(pageTitle, metaDescription, page, pages);
+    const canonicalUrl = BASE_URL + pageUrl(page);
+    const withCoords = stickers.filter(s => s.latitude != null && s.longitude != null).length;
+
+    // ── body ──
+    const about = trimToSentences((wiki?.intro || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
+    const map = withCoords
+        ? `<section class="mapblock" aria-label="Map"><div class="map" id="map" data-city="${escapeHtml(slug)}" role="img" aria-label="Map of ${escapeHtml(cityName)} with the places where stickers were found"><p class="map-off">Map unavailable</p></div><a class="btn" href="/map.html">Show the full map</a></section>`
+        : '';
+
+    return replacePlaceholders(loadPage('collection.html'), common({
+        KIND: 'City', FOLLOW_KEY: `city:${slug}`,
+        FOOT_SCRIPTS: page === 1 && withCoords
+            ? '<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">\n<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>\n<script defer src="/js/v3-city-map.js"></script>'
+            : '',
+        PAGE_TITLE: titleRaw, META_DESCRIPTION: descriptionRaw, CANONICAL_URL: canonicalUrl, OG_IMAGE: cleanTrailingQuery(ogImage),
+        MULTILINGUAL_META: page === 1 ? generateMultilingualMeta({ type: 'city', countryCode: firstClub?.country || null, vars: { city: cityName, count: stickerCount } }) : '',
+        // Old city-page.html interpolated these into raw JSON (a quote in a name broke it); same fields, built safely.
+        SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload({ "@context": "https://schema.org", "@type": "CollectionPage", "name": titleRaw, "description": descriptionRaw, "url": canonicalUrl,
+            "about": { "@type": "Place", "name": cityName }, "isPartOf": { "@type": "WebSite", "name": "StickerHunt", "url": "https://stickerhunt.club" } }, '    ')}\n    </script>`,
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Collections', url: '/collections/' }, { text: cityName, url: `${base}.html` }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
+        LCP_PRELOAD: '',
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: 'Collections', url: '/collections/' }, ...(page === 1 ? [{ text: cityName }] : [{ text: cityName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
+        HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${ICON.pin}</span>`,
+        NAME: escapeHtml(nfc(cityName)), COUNT_LINE: plural(stickerCount, 'sticker'),
+        ABOUT: about ? `<div class="chead-body"><p class="about">${escapeHtml(nfc(about))}</p></div>` : '',
+        EXTRA: page === 1 ? map : '',
+        ADD_TILE: page === 1 ? addTile(`/add.html?city=${encodeURIComponent(slug)}`) : '',
+        STICKER_TILES: shown.map(s => stickerTile(s, clubsMap[s.club_id])).join(''),
+        PAGER: pager,
+    }));
+}
+export const renderCityPagesV3 = ctx => allPages(renderCityV3, ctx, ctx.stickers.length, `cities/${ctx.slug}`);
 
 export const clubPageCount = n => 1 + Math.ceil(Math.max(0, n - (PAGE_SIZE - 1)) / PAGE_SIZE);
 

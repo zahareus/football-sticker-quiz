@@ -198,3 +198,10 @@ main > .crumbs + section, main > .crumbs + article { margin-top: var(--space-lg)
 .pager a { text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
 .pager a:hover { background: var(--color-paper-2); }
 .pager [aria-current] { background: var(--color-ink); color: var(--color-paper); font-weight: 600; }
+
+/* city map: one extra block under the head; markers load in the browser (js/v3-city-map.js) */
+.mapblock { position: relative; isolation: isolate; }
+.map { position: relative; z-index: 1; height: 260px; border-radius: var(--radius-card); border: var(--rule-hair) solid var(--color-rule); background: var(--color-paper-2); overflow: hidden; }
+.map-off { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--color-muted); font-size: var(--text-sm); }
+.mapblock .btn { position: absolute; left: var(--space-md); bottom: var(--space-md); z-index: 2; }
+@media (min-width: 60rem) { .map { height: 380px; } }
