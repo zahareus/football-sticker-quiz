@@ -161,6 +161,160 @@
     }).catch(function () { /* library or network down: the page stays as it is for a visitor */ });
   }
 
+  // ── Follow: data-key="club:<id>|city:<slug>|country:<CODE>|collection:<id>" ──
+  var split = function (k) { var i = k.indexOf(':'), t = k.slice(0, i), v = k.slice(i + 1); return [t, /^(club|collection)$/.test(t) ? String(+v) : v]; };
+  var followed = {};
+  function markFollow(a) {
+    var on = !!followed[split(a.dataset.key).join(':')];
+    a.textContent = on ? 'Following' : 'Follow';
+    a.classList.toggle('is-done', on);
+  }
+  document.querySelectorAll('[data-action="follow"]').forEach(function (a) {
+    var k = split(a.dataset.key || ':');
+    if (k[0] === 'collection' && k[1] === 'NaN') a.remove(); // /identify/ is not a followable collection (follow_key → NULL)
+  });
+  document.addEventListener('sh:me', function () {
+    var bs = document.querySelectorAll('[data-action="follow"]'); if (!bs.length) return;
+    SH.rpc('my_follows', {}, true).then(function (rows) {
+      rows.forEach(function (r) { followed[r.target_type + ':' + r.target_key] = 1; });
+      bs.forEach(markFollow);
+    }).catch(function () {});
+  });
+  SH.handlers.follow = function (a, pd) {
+    SH.needMe(a, function () {
+      var k = split(a.dataset.key), id = k.join(':');
+      var on = pd && pd.replay ? true : !followed[id]; // after sign-in the intent is "follow", never a toggle
+      if (on === !!followed[id]) return markFollow(a);
+      if (on) followed[id] = 1; else delete followed[id];
+      markFollow(a);
+      SH.rpc(on ? 'follow' : 'unfollow', { p_type: k[0], p_key: k[1] }, true).catch(function (err) {
+        if (on) delete followed[id]; else followed[id] = 1;
+        markFollow(a);
+        if (!SH.lost(err, a)) a.textContent = 'Try again';
+      });
+    });
+  };
+
+  // ── Save (sticker page): one click into the last collection, the chooser the first time or when already saved ──
+  var mine = null, savedIn = {};
+  var lastKey = function () { return 'sh-last-coll:' + SH.actor(); };
+  function loadMine(sid) {
+    return SH.db().then(function (c) {
+      return c.from('collections').select('id,name,icon_emoji,is_private,collection_items(count)')
+        .eq('owner_id', SH.actor()).order('created_at', { ascending: false });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      mine = r.data;
+      if (!mine.length) return;
+      return SH.db().then(function (c) {
+        return c.from('collection_items').select('collection_id').eq('sticker_id', sid).in('collection_id', mine.map(function (m) { return m.id; }));
+      }).then(function (r2) { savedIn = {}; (r2.data || []).forEach(function (x) { savedIn[x.collection_id] = 1; }); });
+    });
+  }
+  function markSave(a) {
+    var n = Object.keys(savedIn).length;
+    a.textContent = n ? 'Saved' : 'Save';
+    a.classList.toggle('is-done', !!n);
+  }
+  document.addEventListener('sh:me', function () {
+    var a = document.querySelector('[data-action="save"]');
+    if (a) loadMine(a.dataset.id).then(function () { markSave(a); }).catch(function () {});
+  });
+  function saveTo(a, cid, on) {
+    var sid = +a.dataset.id;
+    if (on) savedIn[cid] = 1; else delete savedIn[cid];
+    markSave(a);
+    if (on) store(localStorage, lastKey(), String(cid));
+    return SH.rpc(on ? 'save_sticker' : 'unsave_sticker', { p_collection_id: cid, p_sticker_id: sid }, true).catch(function (err) {
+      if (on) delete savedIn[cid]; else savedIn[cid] = 1;
+      markSave(a);
+      if (err.code === 'P0002') store(localStorage, lastKey(), null); // collection gone
+      if (!SH.lost(err, a)) a.textContent = 'Not saved. Try again';
+      throw err;
+    });
+  }
+  SH.handlers.save = function (a) {
+    SH.needMe(a, function () {
+      (mine ? Promise.resolve() : loadMine(a.dataset.id)).then(function () {
+        markSave(a);
+        var last = +store(localStorage, lastKey());
+        var ok = mine.some(function (m) { return m.id === last; });
+        if (ok && !Object.keys(savedIn).length) return saveTo(a, last, true).catch(function () {});
+        chooser(a);
+      }).catch(function (err) { SH.lost(err, a); });
+    });
+  };
+
+  var ICONS = ['⚽', '🧭', '🏟️', '🚋', '🧳', '📍', '🔥', '🦁', '🗺️', '⭐', '🎯', '🧩'];
+  function chooser(a) {
+    var d = SH.dialog('Save');
+    var f = SH.el('div', 'field'), i = SH.el('input'), l = SH.el('label', 'visually-hidden', 'Find a collection');
+    i.type = 'search'; i.placeholder = 'Find a collection'; l.htmlFor = i.id = 'pcs';
+    f.appendChild(l); f.appendChild(i);
+    var ul = SH.el('ul', 'part');
+    mine.forEach(function (m) {
+      var li = SH.el('li'), row = SH.el('span', 'prow'), txt = SH.el('span');
+      row.appendChild(SH.el('span', 'ico', m.icon_emoji || '⚽'));
+      var cnt = (m.collection_items[0] || {}).count || 0;
+      txt.appendChild(SH.el('b', null, m.name));
+      txt.appendChild(SH.el('small', null, cnt + (cnt === 1 ? ' sticker' : ' stickers') + (m.is_private ? ', private' : '')));
+      row.appendChild(txt);
+      var b = SH.el('button', 'btn btn--sm'); b.type = 'button';
+      var paint = function () { b.textContent = savedIn[m.id] ? 'Saved' : 'Save'; b.classList.toggle('is-done', !!savedIn[m.id]); };
+      paint();
+      b.addEventListener('click', function () { saveTo(a, m.id, !savedIn[m.id]).then(paint, paint); paint(); });
+      li.dataset.name = m.name.toLowerCase();
+      li.appendChild(row); li.appendChild(b); ul.appendChild(li);
+    });
+    i.addEventListener('input', function () {
+      var q = i.value.trim().toLowerCase();
+      ul.querySelectorAll('li').forEach(function (li) { li.hidden = q && li.dataset.name.indexOf(q) < 0; });
+    });
+    var nb = SH.el('button', 'btn btn--wide', 'Create a collection'); nb.type = 'button';
+    nb.addEventListener('click', function () { d.close(); create(a); });
+    if (mine.length > 5) d.body.appendChild(f);
+    if (mine.length) d.body.appendChild(ul);
+    d.body.appendChild(nb);
+  }
+
+  function create(a) {
+    var d = SH.dialog('Create a collection');
+    var form = SH.el('form', 'stack'); form.noValidate = true;
+    var icon = ICONS[Math.floor(Math.random() * ICONS.length)];
+    var row = SH.el('div', 'icon-row'), big = SH.el('span', 'icon-big', icon);
+    var pick = SH.el('button', 'btn btn--sm', 'Pick another'); pick.type = 'button';
+    pick.addEventListener('click', function () { icon = ICONS[(ICONS.indexOf(icon) + 1) % ICONS.length]; big.textContent = icon; });
+    big.setAttribute('aria-hidden', 'true'); row.appendChild(big); row.appendChild(pick);
+    var field = function (id, label, el) { var f = SH.el('div', 'field'), l = SH.el('label', null, label); l.htmlFor = el.id = id; f.appendChild(l); f.appendChild(el); return f; };
+    var name = SH.el('input'); name.maxLength = 60; name.placeholder = 'For example Away days';
+    var desc = SH.el('textarea'); desc.maxLength = 300; desc.placeholder = 'What is this collection about';
+    var nameF = field('ncn', 'Name', name), err = SH.el('p', 'err'); err.hidden = true; nameF.appendChild(err);
+    var chk = SH.el('label', 'check'), box = SH.el('input'); box.type = 'checkbox';
+    chk.appendChild(box); chk.appendChild(document.createTextNode(' Keep this collection private. Only you can see it'));
+    var go = SH.el('button', 'btn btn--primary btn--wide', 'Create and save the sticker'); go.type = 'submit';
+    var fail = SH.el('p', 'err'); fail.hidden = true;
+    [row, nameF, field('ncd', 'Description (optional)', desc), chk, fail, go].forEach(function (x) { form.appendChild(x); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var n = name.value.trim();
+      if (!n) { err.textContent = 'Give the collection a name'; err.hidden = false; name.focus(); return; }
+      err.hidden = true; fail.hidden = true; go.disabled = true; go.textContent = 'Creating…';
+      SH.rpc('create_collection', { p_name: n, p_description: desc.value.trim() || null, p_icon_emoji: icon, p_is_private: box.checked }, true)
+        .then(function (cid) {
+          mine.unshift({ id: cid, name: n, icon_emoji: icon, is_private: box.checked, collection_items: [{ count: 0 }] });
+          return saveTo(a, cid, true);
+        })
+        .then(function () { d.close(); })
+        .catch(function (er) {
+          if (SH.lost(er, a)) { d.close(); return; }
+          go.disabled = false; go.textContent = 'Create and save the sticker';
+          fail.textContent = 'Could not create it. Try again'; fail.hidden = false;
+        });
+    });
+    d.body.appendChild(form);
+    name.focus();
+  }
+
   // Every action button is a plain link in the HTML (it works without JS); here it becomes an action.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-action],[data-auth]');

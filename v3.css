@@ -299,3 +299,8 @@ main > .my { margin-top: var(--space-lg); }
 .btn--google { gap: 12px; background: #fff; border-color: #747775; color: #1f1f1f; font-weight: 500; }
 .btn--google:hover { background: #f8f9fa; }
 .btn--google svg { width: 20px; height: 20px; flex: none; }
+.stack { display: flex; flex-direction: column; gap: var(--space-md); }
+.check { display: flex; align-items: center; gap: var(--space-xs); min-height: 44px; font-size: var(--text-sm); }
+.check input { width: 18px; height: 18px; accent-color: var(--color-ink); }
+.icon-row { display: flex; align-items: center; gap: var(--space-sm); }
+.icon-big { display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--color-paper-2); font-size: 1.75rem; }
