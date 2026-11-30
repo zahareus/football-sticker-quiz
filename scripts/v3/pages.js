@@ -123,6 +123,7 @@ function common(extra) {
  *   cityPage: slug of an existing /cities/<slug>.html, or null
  */
 export function renderStickerV3(ctx) {
+    if (!ctx.club) return renderUnknownStickerV3(ctx); // club_id IS NULL: same URL, "Which club is this?" (SPEC §4)
     const { sticker, club, wiki } = ctx;
     // ── head: copied from generateStickerPage ──
     const countryName = getCountryName(club.country);
@@ -205,16 +206,69 @@ export function renderStickerV3(ctx) {
     }));
 }
 
+// ─── sticker without a club ("Club unknown") ─────────────────────────────────
+
+const foundText = s => {
+    const found = s.found ? new Date(s.found).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) : '';
+    const loc = (s.location || '').trim();
+    return loc && found ? `Found in ${loc}, in ${found}` : loc ? `Found in ${loc}` : found ? `Found in ${found}` : '';
+};
+
+/**
+ * ctx: { sticker, club: null, author: { display_name, handle } | null, unknownStickers (approved, club_id NULL, any order) }
+ * No old page to keep parity with. Robots follow the same blocklist rule as any sticker (a located sticker is never noindexed).
+ * "Clubs named so far" and the author's "Confirm" come from js/v3-identify.js: guesses change between regenerations.
+ */
+function renderUnknownStickerV3(ctx) {
+    const { sticker, author } = ctx;
+    const city = cityName(sticker.location);
+    const canonicalUrl = `${BASE_URL}/stickers/${sticker.id}.html`;
+    const titleRaw = `Which club is this? Sticker #${sticker.id} | StickerHunt`;
+    const descriptionRaw = `Unidentified football sticker #${sticker.id}${city ? ` found in ${city}` : ''}. Do you recognise the club? Name it on StickerHunt.`;
+    const alt = `An unidentified football sticker${city ? ` found in ${city}` : ''}, #${sticker.id}`;
+    const imageSchema = {
+        "@context": "https://schema.org", "@type": "ImageObject",
+        "name": `Unidentified sticker #${sticker.id}`, "description": descriptionRaw,
+        "contentUrl": toLocalImgAbs(getDetailImageUrl(sticker.image_url)),
+        "thumbnailUrl": toLocalImgAbs(getThumbnailUrl(sticker.image_url)),
+        "width": 1200, "height": 1200, "encodingFormat": "image/webp", "url": canonicalUrl,
+        "license": "https://stickerhunt.club/terms.html", "acquireLicensePage": "https://stickerhunt.club/about.html",
+        "creator": { "@type": "Organization", "name": "StickerHunt", "url": "https://stickerhunt.club" },
+        "copyrightHolder": { "@type": "Organization", "name": "StickerHunt" },
+        "creditText": "StickerHunt", "copyrightNotice": "© 2026 StickerHunt", "caption": alt, "representativeOfPage": true
+    };
+    let line = escapeHtml(nfc(foundText(sticker)));
+    if (author?.display_name) {
+        const who = escapeHtml(nfc(author.display_name));
+        const by = author.handle ? `<a href="/u.html?h=${encodeURIComponent(author.handle)}">${who}</a>` : who;
+        line = line ? `${line}. Added by ${by}.` : `Added by ${by}.`;
+    } else if (line) line += '.';
+    const also = ctx.unknownStickers.filter(s => s.id !== sticker.id && s.image_url).sort((a, b) => a.id - b.id).slice(0, 12); // waiting longest first, like /identify/
+    return replacePlaceholders(loadPage('sticker-unknown.html'), common({
+        PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
+        NOINDEX_TAG: stickerNoindexTag(sticker), MULTILINGUAL_META: '',
+        OG_IMAGE: cleanTrailingQuery(getOptimizedImageUrl(sticker.image_url)),
+        IMAGE_SCHEMA: `<script type="application/ld+json">\n    ${jsonLdPayload(imageSchema, '    ')}\n    </script>`,
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Help identify', url: '/identify/' }, { text: `Sticker #${sticker.id}`, url: `/stickers/${sticker.id}.html` }]),
+        LCP_PRELOAD: `<link rel="preload" as="image" href="${toLocalImg(getDetailImageUrl(sticker.image_url))}" fetchpriority="high">`,
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: 'Help identify', url: '/identify/' }, { text: `Sticker ${sticker.id}` }]),
+        IMAGE_URL_LOCAL: toLocalImg(getDetailImageUrl(sticker.image_url)), IMAGE_ALT: escapeHtml(alt),
+        STICKER_ID: sticker.id, AUTHOR_ID: escapeHtml(sticker.author_id || ''),
+        FOUND_LINE: line ? `<p>${line}</p>` : '',
+        ALSO_SECTION: also.length ? `<section aria-labelledby="s-more"><div class="head"><h2 id="s-more">Also unidentified</h2><a class="sm" href="/identify/">See all</a></div><ul class="grid">${also.map(s => stickerTile(s, null)).join('')}</ul></section>` : '',
+    }));
+}
+
 // ─── feed with numbered pages (clubs, countries, cities) ─────────────────────
 // Page 1: the add tile + 23 newest; page n ≥ 2: the next 24. URLs: <base>.html, <base>/<n>.html.
 // Numbered pages are for search engines and no-JS readers. The feed script (not built yet) hides the pager
 // and shows "More stickers load as you scroll" instead, so visitors see the mockup, not a pager.
-function feed(stickers, page, base) {
-    const newest = stickers.slice().sort((a, b) => b.id - a.id);
+function feed(stickers, page, base, { oldestFirst = false, firstUrl = null } = {}) {
+    const newest = stickers.slice().sort((a, b) => oldestFirst ? a.id - b.id : b.id - a.id);
     const pages = clubPageCount(newest.length);
     const from = page === 1 ? 0 : PAGE_SIZE - 1 + (page - 2) * PAGE_SIZE;
     const shown = newest.slice(from, page === 1 ? PAGE_SIZE - 1 : from + PAGE_SIZE);
-    const pageUrl = n => `${base}${n === 1 ? '' : '/' + n}.html`;
+    const pageUrl = n => n === 1 && firstUrl ? firstUrl : `${base}${n === 1 ? '' : '/' + n}.html`;
     const pager = pages > 1
         ? `<nav class="pager" data-pager aria-label="Pages">${pagerNumbers(page, pages)
             .map(n => n === null ? '<span aria-hidden="true">…</span>' : n === page ? `<span aria-current="page">${n}</span>` : `<a href="${pageUrl(n)}">${n}</a>`).join('')}</nav>`
@@ -482,6 +536,42 @@ export function renderCityV3(ctx) {
     }));
 }
 export const renderCityPagesV3 = ctx => allPages(renderCityV3, ctx, ctx.stickers.length, `cities/${ctx.slug}`);
+
+// ─── Help identify list (/identify/) ──────────────────────────────────────────
+
+/**
+ * ctx: { stickers (approved, club_id NULL: id, image_url, location), page }
+ * Waiting longest first. With no stickers the page stays: the header and one "Add a sticker" tile (SPEC §5, empty auto-collection).
+ */
+export function renderIdentifyV3(ctx) {
+    const { stickers } = ctx, page = ctx.page || 1;
+    const { shown, pages, pageUrl, pager } = feed(stickers, page, '/identify', { oldestFirst: true, firstUrl: '/identify/' });
+    const [titleRaw, descriptionRaw] = paged('Help identify football stickers | StickerHunt',
+        'Football stickers found on the street whose club nobody has named yet. Recognise a crest, a slogan or a date? Name the club.', page, pages);
+    const canonicalUrl = BASE_URL + pageUrl(page);
+    const top = stickers.find(s => s.image_url);
+    return replacePlaceholders(loadPage('collection.html'), common({
+        KIND: 'Collection', FOLLOW_KEY: 'collection:identify', FOOT_SCRIPTS: '',
+        PAGE_TITLE: escapeHtml(titleRaw), META_DESCRIPTION: escapeHtml(descriptionRaw), CANONICAL_URL: canonicalUrl,
+        OG_IMAGE: top ? cleanTrailingQuery(getOptimizedImageUrl(top.image_url)) : 'https://stickerhunt.club/metash.png',
+        MULTILINGUAL_META: '',
+        SCHEMA_JSON_LD: `<script type="application/ld+json">\n    ${jsonLdPayload({ "@context": "https://schema.org", "@type": "CollectionPage", "name": titleRaw, "description": descriptionRaw, "url": canonicalUrl,
+            "isPartOf": { "@type": "WebSite", "name": "StickerHunt", "url": "https://stickerhunt.club" } }, '    ')}\n    </script>`,
+        BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Help identify', url: '/identify/' }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
+        LCP_PRELOAD: '',
+        CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: 'Help identify' }] : [{ text: 'Help identify', url: '/identify/' }, { text: `Page ${page}` }])]),
+        HEAD_ICON: '<span class="cover cover--icon" aria-hidden="true">?</span>',
+        NAME: 'Help identify', COUNT_LINE: plural(stickers.length, 'sticker'),
+        ABOUT: page === 1 ? '<div class="chead-body"><p class="about">Stickers whose club nobody has named yet. Open one and name the club if you recognise a crest, a slogan or a date. A sticker leaves this collection when its club is confirmed and checked.</p></div>' : '',
+        EXTRA: '',
+        ADD_TILE: page === 1 ? addTile('/add.html?club=unknown') : '',
+        STICKER_TILES: shown.map(s => stickerTile(s, null)).join(''),
+        PAGER: pager,
+    }));
+}
+// /identify/ is a folder: page 1 → identify/index.html, page n → identify/<n>.html
+export const renderIdentifyPagesV3 = ctx => allPages(renderIdentifyV3, ctx, ctx.stickers.length, 'identify')
+    .map((p, i) => i === 0 ? { ...p, path: 'identify/index.html' } : p);
 
 // ─── home ────────────────────────────────────────────────────────────────────
 

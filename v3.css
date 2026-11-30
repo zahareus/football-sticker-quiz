@@ -239,3 +239,9 @@ main > .my { margin-top: var(--space-lg); }
 .map-list { position: absolute; inset: 0; z-index: 1; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: var(--space-2xs) var(--space-md); padding: 88px var(--space-md) var(--space-md); list-style: none; margin: 0; font-size: var(--text-sm); }
 .map-list a { display: inline-flex; min-height: 44px; align-items: center; }
 .map.is-on .map-list { display: none; }
+/* Help identify: guess field on the sticker page, "Clubs named so far" votes */
+.idf-form { display: flex; gap: var(--space-xs); }
+.idf-form .btn { min-height: 52px; min-width: 96px; }
+.votes { font-weight: 700; font-size: var(--text-sm); font-variant-numeric: tabular-nums; min-width: 2.5em; text-align: right; }
+.part li .prow + .votes { margin-left: auto; }
+.t2:empty::before { content: "\a0"; } /* no city and no club: the second caption line keeps its height, rows stay level */

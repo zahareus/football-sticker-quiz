@@ -3,7 +3,7 @@
 import { writeFileSync, mkdirSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
-import { renderClubV3, renderStickerV3 } from '../pages.js';
+import { renderClubV3, renderStickerV3, renderIdentifyPagesV3 } from '../pages.js';
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'preview-v3');
 const IMG = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/club_759/1785163844484_IMG_1371.jpeg';
 const st = (id, club_id, location, image_url = IMG) => ({ id, club_id, image_url, location, rating: 1500, games: 0 });
@@ -19,4 +19,11 @@ w('clubs', 99902, renderClubV3({ club: oneClub, wiki: null, stickers: [st(1, 999
 w('clubs', 99903, renderClubV3({ club: emptyClub, wiki: null, stickers: [], countryStickers: [], countryClubs: [emptyClub] }));
 w('stickers', 99904, renderStickerV3({ sticker: { ...st(99904, 99901, 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom'), found: '2025-07-28', city_slug: 'x' }, club: longClub, wiki,
   clubStickers: [st(99904, 99901, null)], cityStickers: country.slice(0, 2), countryStickers: country, clubsById: new Map(countryClubs.map(c => [c.id, c])), cityPage: 'x' }));
+// Club unknown: no location, no author (FK SET NULL), a long city, a long author name; 61 of them → 3 numbered pages.
+const unknown = Array.from({ length: 61 }, (_, i) => ({ ...st(400000 + i, null, i % 4 === 0 ? null : 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch, United Kingdom', i === 3 ? null : IMG) }));
+w('stickers', 99905, renderStickerV3({ sticker: { ...unknown[1], id: 99905, found: '2025-05-02', author_id: 'u1' }, club: null, author: { display_name: 'Maximilian-Alexander von Hohenzollern-Sigmaringen', handle: 'max_h' }, unknownStickers: unknown }));
+w('stickers', 99906, renderStickerV3({ sticker: { ...unknown[0], id: 99906 }, club: null, author: null, unknownStickers: [] }));
+for (const p of renderIdentifyPagesV3({ stickers: unknown })) { mkdirSync(join(OUT, dirname(p.path)), { recursive: true }); writeFileSync(join(OUT, p.path), p.html); }
+mkdirSync(join(OUT, 'identify-empty'), { recursive: true });
+writeFileSync(join(OUT, 'identify-empty', 'index.html'), renderIdentifyPagesV3({ stickers: [] })[0].html);
 console.log('worst-case fixtures rendered');
