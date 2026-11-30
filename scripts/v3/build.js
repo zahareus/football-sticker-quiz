@@ -54,6 +54,18 @@ async function countryData(country) {
     return { countryClubs, countryStickers };
 }
 
+// "Hunted by": the sticker's author. Few distinct authors, so one lookup each per process.
+const authors = new Map();
+async function authorOf(sticker) {
+    if (!sticker.author_id) return null;
+    if (!authors.has(sticker.author_id)) {
+        const { data, error } = await sb.from('profiles').select('id, display_name').eq('id', sticker.author_id).maybeSingle();
+        if (error) throw error;
+        authors.set(sticker.author_id, data);
+    }
+    return authors.get(sticker.author_id);
+}
+
 /** Sticker page. Returns the sticker row (null if it is not approved / gone) so callers can build related pages. */
 export async function buildSticker(id, out = ROOT, { wiki = null } = {}) { // wiki: in-memory cache from the caller (STICKER_PAGE_ONLY does not save it)
     const { data: sticker, error } = await ok(sb.from('stickers').select('*, clubs(*)').eq('id', id)).maybeSingle();
@@ -62,8 +74,7 @@ export async function buildSticker(id, out = ROOT, { wiki = null } = {}) { // wi
     const club = sticker.clubs;
     if (!club) { // club_id NULL: "Which club is this?"
         const unknownStickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).is('club_id', null).order('id'));
-        const { data: author } = sticker.author_id ? await sb.from('profiles').select('display_name, handle').eq('id', sticker.author_id).maybeSingle() : { data: null };
-        write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club: null, author, unknownStickers }));
+        write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club: null, author: await authorOf(sticker), unknownStickers }));
         return sticker;
     }
     const clubStickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).eq('club_id', club.id).order('id'));
@@ -73,7 +84,7 @@ export async function buildSticker(id, out = ROOT, { wiki = null } = {}) { // wi
     const missing = [...new Set(cityStickers.map(s => s.club_id))].filter(c => c && !clubsById.has(c));
     if (missing.length) (await all(() => sb.from('clubs').select('id, name, country').in('id', missing))).forEach(c => clubsById.set(c.id, c));
     const cityPage = sticker.city_slug && existsSync(join(ROOT, 'cities', `${sticker.city_slug}.html`)) ? sticker.city_slug : null;
-    write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club, wiki: (wiki || wikiCache())[club.id], clubStickers, cityStickers, countryStickers, clubsById, cityPage }));
+    write(out, `stickers/${id}.html`, renderStickerV3({ sticker, club, author: await authorOf(sticker), wiki: (wiki || wikiCache())[club.id], clubStickers, cityStickers, countryStickers, clubsById, cityPage }));
     return sticker;
 }
 

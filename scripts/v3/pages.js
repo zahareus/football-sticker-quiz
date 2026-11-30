@@ -200,10 +200,19 @@ export function renderStickerV3(ctx) {
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: countryUrl }, { text: clubNameClean, url: clubUrl, flag: club.country }, { text: `Sticker ${sticker.id}` }]),
         IMAGE_URL_LOCAL: toLocalImg(getDetailImageUrl(sticker.image_url)), IMAGE_ALT: escapeHtml(imageAltText),
         STICKER_ID: sticker.id, CLUB_HEADING: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
-        FOUND_LINE: foundLine ? `<p>${escapeHtml(nfc(foundLine))}</p>` : '',
+        FOUND_LINE: foundAndHunter(foundLine, ctx.author),
         COLLECTION_ROWS: rows.join(''),
         SIMILAR_TILES: similar.map(s => stickerTile(s, ctx.clubsById.get(s.club_id) || (s.club_id === club.id ? club : null))).join(''),
     }));
+}
+
+// "Found in Lisbon, in May 2025. Hunted by Tiago Lobo." (DESIGN.md §2: always "Hunted by")
+function foundAndHunter(foundLine, author) {
+    const found = foundLine ? escapeHtml(nfc(foundLine)) : '';
+    if (!author?.display_name) return found ? `<p>${found}</p>` : '';
+    const who = escapeHtml(nfc(author.display_name));
+    const by = author.id ? `<a href="/u.html?id=${encodeURIComponent(author.id)}">${who}</a>` : who;
+    return `<p>${found ? `${found}. ` : ''}Hunted by ${by}.</p>`;
 }
 
 // ─── sticker without a club ("Club unknown") ─────────────────────────────────
@@ -215,7 +224,7 @@ const foundText = s => {
 };
 
 /**
- * ctx: { sticker, club: null, author: { display_name, handle } | null, unknownStickers (approved, club_id NULL, any order) }
+ * ctx: { sticker, club: null, author: { id, display_name } | null, unknownStickers (approved, club_id NULL, any order) }
  * No old page to keep parity with. Robots follow the same blocklist rule as any sticker (a located sticker is never noindexed).
  * "Clubs named so far" and the author's "Confirm" come from js/v3-identify.js: guesses change between regenerations.
  */
@@ -240,8 +249,8 @@ function renderUnknownStickerV3(ctx) {
     let line = escapeHtml(nfc(foundText(sticker)));
     if (author?.display_name) {
         const who = escapeHtml(nfc(author.display_name));
-        const by = author.handle ? `<a href="/u.html?h=${encodeURIComponent(author.handle)}">${who}</a>` : who;
-        line = line ? `${line}. Added by ${by}.` : `Added by ${by}.`;
+        const by = author.id ? `<a href="/u.html?id=${encodeURIComponent(author.id)}">${who}</a>` : who;
+        line = line ? `${line}. Hunted by ${by}.` : `Hunted by ${by}.`;
     } else if (line) line += '.';
     const also = ctx.unknownStickers.filter(s => s.id !== sticker.id && s.image_url).sort((a, b) => a.id - b.id).slice(0, 12); // waiting longest first, like /identify/
     return replacePlaceholders(loadPage('sticker-unknown.html'), common({
