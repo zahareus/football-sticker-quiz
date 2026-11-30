@@ -28,7 +28,12 @@
     clearTimeout(gone);
     if (ask) { ask.remove(); ask = null; }
     SH.rpc('is_owner').then(function (own) {
-      owner = own; line(''); drop();
+      owner = own; line('');
+      if (!own) { // 027: member submissions closed for the 3.0 launch; owners (and Act as) still add
+        var p = SH.el('p', null, 'Adding stickers opens soon. Until then, follow your club to see new stickers first.');
+        wait.after(p); return;
+      }
+      drop();
     }).catch(function () { line('Could not load. Try again'); });
   });
 
