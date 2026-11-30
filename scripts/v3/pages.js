@@ -62,10 +62,10 @@ function crumbs(items) { // [{text, url?, flag?}], last one is the current page
     return `<nav class="crumbs" aria-label="Breadcrumb">${parts.join('<span aria-hidden="true">/</span>')}</nav>`;
 }
 
-// Responsive square: the 300px thumb for small tiles, the 1200px web image for retina / wide tiles.
-function squareImg(imageUrl, alt, { lazy = true } = {}) {
-    const thumb = getThumbnailUrl(imageUrl), web = toLocalImg(getDetailImageUrl(imageUrl));
-    return `<img src="${thumb}" srcset="${thumb} 300w, ${web} 1200w" sizes="(min-width: 60rem) 25vw, (min-width: 40rem) 33vw, 50vw" alt="${escapeHtml(alt)}" width="300" height="300"${lazy ? ' loading="lazy" decoding="async"' : ''}>`;
+// ponytail: 300px thumbs only. The 1200w file is ~130 KB vs ~8 KB, 24 tiles a page; tiles are ~310px on a computer,
+// so retina is slightly soft. Upgrade path: a 600w variant in optimize-images.js, then srcset 300w/600w.
+function squareImg(imageUrl, alt) {
+    return `<img src="${getThumbnailUrl(imageUrl)}" alt="${escapeHtml(alt)}" width="300" height="300" loading="lazy" decoding="async">`;
 }
 
 // Sticker tile: photo; row 1 club with flag (or "Club unknown"); row 2 city (country when the city is unknown).
@@ -94,10 +94,11 @@ function listRow({ url, ico, name, line, followKey }) {
 export function trimToSentences(text, maxLen = 320) {
     const t = (text || '').replace(/\s+/g, ' ').trim();
     if (t.length <= maxLen) return t;
-    const sentences = t.match(/[^.!?]+[.!?]+(\s|$)/g) || [];
+    // A boundary is end punctuation + space + a capital: "F.C. is" never splits, so no text is lost.
+    const sentences = t.split(/(?<=[.!?])\s+(?=[\p{Lu}"“(])/u);
     let out = '';
-    for (const s of sentences) { if ((out + s).length > maxLen) break; out += s; }
-    return out.trim() || t.slice(0, maxLen).replace(/\s+\S*$/, '') + '…';
+    for (const s of sentences) { if ((out ? out + ' ' + s : s).length > maxLen) break; out = out ? out + ' ' + s : s; }
+    return out || t.slice(0, maxLen).replace(/\s+\S*$/, '') + '…';
 }
 
 function common(extra) {
@@ -163,13 +164,19 @@ export function renderStickerV3(ctx) {
         line: `Country, ${plural(ctx.countryStickers.length, 'sticker')}`, followKey: `country:${club.country.toUpperCase()}`
     }));
 
-    // Similar: same club first, then same city, then the rest of the country; 12 tiles, no repeats.
+    // Similar (12): up to 4 from the club, 4 from the city, the rest from other clubs of the country (one per club),
+    // then topped up from anything left. Caps keep every sticker of a big club from linking to the same 12.
     const seen = new Set([sticker.id]), similar = [];
-    for (const s of [...ctx.clubStickers.slice().reverse(), ...ctx.cityStickers, ...ctx.countryStickers.slice().reverse()]) {
-        if (similar.length >= 12) break;
-        if (seen.has(s.id) || !s.image_url) continue;
-        seen.add(s.id); similar.push(s);
-    }
+    const take = (list, cap, ok = () => true) => { let n = 0; for (const s of list) {
+        if (similar.length >= 12 || n >= cap) return;
+        if (seen.has(s.id) || !s.image_url || !ok(s)) continue;
+        seen.add(s.id); similar.push(s); n++; } };
+    const clubNewest = ctx.clubStickers.slice().reverse(), countryNewest = ctx.countryStickers.slice().reverse();
+    const clubsUsed = new Set([club.id]);
+    take(clubNewest, 4);
+    take(ctx.cityStickers.slice().reverse(), 4, s => s.club_id !== club.id);
+    take(countryNewest, 12, s => !clubsUsed.has(s.club_id) && clubsUsed.add(s.club_id));
+    take([...clubNewest, ...countryNewest], 12);
 
     return replacePlaceholders(loadPage('sticker.html'), common({
         PAGE_TITLE: escapeHtml(pageTitleRaw), META_DESCRIPTION: escapeHtml(metaDescriptionRaw), CANONICAL_URL: canonicalUrl,
@@ -181,7 +188,7 @@ export function renderStickerV3(ctx) {
             { text: countryName, url: countryUrl }, { text: club.name, url: clubUrl },
             { text: `Sticker #${sticker.id}`, url: `/stickers/${sticker.id}.html` }
         ]),
-        LCP_IMAGE: toLocalImg(getDetailImageUrl(sticker.image_url)),
+        LCP_PRELOAD: `<link rel="preload" as="image" href="${toLocalImg(getDetailImageUrl(sticker.image_url))}" fetchpriority="high">`,
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: countryUrl }, { text: clubNameClean, url: clubUrl, flag: club.country }, { text: `Sticker ${sticker.id}` }]),
         IMAGE_URL_LOCAL: toLocalImg(getDetailImageUrl(sticker.image_url)), IMAGE_ALT: escapeHtml(imageAltText),
         STICKER_ID: sticker.id, CLUB_HEADING: escapeHtml(nfc(clubNameClean)), // no flag emoji in h1 (CLS, Iron Rule 4)
@@ -244,7 +251,8 @@ export function renderClubV3(ctx) {
     const perPage = PAGE_SIZE - 1; // the add tile takes one cell
     const pages = Math.max(1, Math.ceil(newest.length / perPage));
     const shown = newest.slice((page - 1) * perPage, page * perPage);
-    const about = trimToSentences(club.description || wiki?.intro || '');
+    // Wikipedia intros open with pronunciation in brackets: "Feyenoord ([ˈfɛiənoːrt]) is…". Drop any (…) that holds [IPA].
+    const about = trimToSentences((club.description || wiki?.intro || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
 
     // Related: the country, then the biggest clubs of the same country (one row: 2 on phones, 4 on computers).
     const byClub = new Map();
@@ -276,7 +284,7 @@ export function renderClubV3(ctx) {
         MULTILINGUAL_META: generateMultilingualMeta({ type: 'club', countryCode: club.country, vars: { club: clubNameClean, count: stickerCount, country: countryName } }),
         SCHEMA_JSON_LD: clubSchemaJsonLd(club, stickers, canonicalUrl, metaDescriptionRaw, pageTitleRaw, wiki),
         BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: countryName, url: countryUrl }, { text: club.name, url: `/clubs/${club.id}.html` }]),
-        LCP_IMAGE: shown[0] ? getThumbnailUrl(shown[0].image_url) : '/logo.webp',
+        LCP_PRELOAD: '',
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, { text: countryName, url: countryUrl }, { text: clubNameClean, flag: club.country }]),
         HEAD_ICON: club.icon_url
             ? `<span class="cover cover--icon"><img src="${escapeHtml(club.icon_url)}" alt=""></span>`
