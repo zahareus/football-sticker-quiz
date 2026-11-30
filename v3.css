@@ -366,3 +366,19 @@ main > section.tight { margin-top: var(--space-xl); }
 .sug .more { display: inline-block; margin-top: var(--space-md); }
 .find--page + .intro, .find--page + .chips { margin-top: var(--space-lg); }
 .find--page + .more { display: inline-block; margin-top: var(--space-md); }
+
+/* ── 2.5 admin: review queue rows (from ink2/v2.css) ── */
+.rows { display: flex; flex-direction: column; gap: var(--space-md); margin-top: var(--space-md); }
+.rowi { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: var(--space-sm) var(--space-md); padding: var(--space-md); background: var(--color-paper-2); border-radius: var(--radius-card); }
+.rowi > img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: var(--color-paper-3); }
+.rowi-h { display: flex; flex-direction: column; gap: var(--space-2xs); min-width: 0; }
+.rowi-a { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: var(--space-xs); align-items: center; }
+.rowi-a .btn { flex: 1 1 0; }
+.rowi-f { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); grid-column: 1 / -1; }
+.rowi-f .chips { margin-top: 0; }
+@media (min-width: 60rem) {
+  .rowi--q { grid-template-columns: 160px minmax(0, 1fr) auto; }
+  .rowi--q .rowi-a { grid-column: auto; flex-direction: column; justify-content: flex-start; align-items: stretch; min-width: 200px; }
+  .rowi--q .rowi-a .btn { flex: none; }
+  .rowi--q .rowi-f { grid-column: 2 / 4; }
+}

@@ -779,6 +779,12 @@ const APP_PAGES = {
     'me.html': { title: 'My StickerHunt | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
     'u.html': { title: 'Member | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
     'c.html': { title: 'Collection | StickerHunt', body: PEOPLE_BODY, scripts: '<script defer src="/js/v3-people.js"></script>' },
+    // Owner only (SPEC §2): review queue; anyone else sees "This page is not here". js/v3-admin.js
+    'admin.html': {
+        title: 'Review queue | StickerHunt',
+        body: `<div class="task"><p class="muted" id="ad-wait">Loading…</p><noscript><p>This page needs JavaScript.</p></noscript></div>`,
+        scripts: '<script defer src="/js/v3-admin.js"></script>',
+    },
     // Search results (SPEC §5): drawn from /search-index.json + public collections; js/v3-search.js
     'search.html': {
         title: 'Search | StickerHunt',

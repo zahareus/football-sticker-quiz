@@ -1,0 +1,159 @@
+// v3 /admin.html on top of js/v3-app.js (SH): the owner's review queue (SPEC §5 "Адмінка", package 2.5а).
+//   Uploads: Approve (Edge Function approve-sticker, batched) / Reject with a reason (reject_sticker)
+//   Reports: Dismiss (resolve_report). "Change the club" and "Confirmed clubs" come in 2.5б (server-side wrapper, 022 header).
+// Not the owner, or signed out → "This page is not here" (DESIGN 7b). The data itself is guarded by the RPCs (owners only).
+// Every DB string (reasons, comments, names) goes in via textContent.
+(function () {
+  if (!window.SH) return;
+  var el = SH.el, wait = document.getElementById('ad-wait'), root = wait.parentNode;
+  var PENDING = SH.SB + '/storage/v1/object/stickers-pending/';
+  var notHere = function () { wait.textContent = 'This page is not here'; };
+  var hasToken = false; try { hasToken = !!localStorage.getItem('sb-rbmeslzlbsolkxnvesqb-auth-token'); } catch (e) {}
+  if (!hasToken) return notHere();
+  var gone = setTimeout(function () { if (!SH.me) notHere(); }, 8000);
+  var REASON = { wrong_club: 'It is a different club', wrong_place_or_date: 'The place or the date is wrong',
+    not_football: 'It is not a football sticker', duplicate: 'The same sticker is already here', other: 'Something else' };
+  var READY = [['Two stickers in the photo', 'There are two stickers in the photo. Please send one sticker per photo.'],
+    ['Not a football sticker', 'This is not a football sticker.'],
+    ['Wrong club', 'The club does not match the sticker. Please send it again with the right club.'],
+    ['Photo unclear', 'The sticker is hard to see in this photo. Please send a sharper one.']];
+  var flagOf = function (s) { var m = String(s || '').match(/\p{Regional_Indicator}{2}/u); return m ? m[0] : ''; };
+  var dot = function (t) { return /[.!?»]$/.test(t) ? t : t + '.'; }; // "Lena M." does not get a second dot
+  var month = function (d) { return d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
+
+  document.addEventListener('sh:me', function () {
+    clearTimeout(gone);
+    SH.rpc('is_owner').then(function (yes) {
+      if (!yes) return notHere();
+      return Promise.all([SH.rpc('admin_queue'), SH.rpc('admin_reports'), SH.clubs()]).then(function (r) { draw(r[0], r[1], r[2]); });
+    }).catch(function (err) { if (!SH.lost(err, wait)) wait.textContent = 'Could not load. Try again'; });
+  });
+
+  function section(title, id) {
+    var s = el('section', 'task'), h = el('div', 'head'), h2 = el('h2', null, title); h2.id = id;
+    s.setAttribute('aria-labelledby', id); h.appendChild(h2); s.appendChild(h);
+    var rows = el('div', 'rows rows--flush'); s.appendChild(rows); root.appendChild(s); return rows;
+  }
+  function row(src, club, line) {
+    var r = el('div', 'rowi rowi--q'), img = el('img'); img.alt = ''; if (src) img.src = src; r.appendChild(img);
+    var h = el('div', 'rowi-h'), b = el('b'), f = flagOf(club);
+    if (f) { var fs = el('span', 'flag', f); fs.setAttribute('aria-hidden', 'true'); b.appendChild(fs); }
+    b.appendChild(document.createTextNode(club ? SH.noFlag(club) : 'Club unknown')); h.appendChild(b);
+    h.appendChild(el('span', 'sm muted', line)); r.appendChild(h);
+    var a = el('div', 'rowi-a'); r.appendChild(a);
+    return { r: r, h: h, a: a };
+  }
+  var btn = function (cls, t) { var b = el('button', cls, t); b.type = 'button'; return b; };
+  var names = function (ids) {
+    ids = ids.filter(Boolean).filter(function (x, i, a) { return a.indexOf(x) === i; });
+    if (!ids.length) return Promise.resolve({});
+    return SH.get('profiles?select=id,display_name&id=in.(' + ids.join(',') + ')').then(function (rows) {
+      var m = {}; rows.forEach(function (p) { m[p.id] = p.display_name || 'a member'; }); return m;
+    }, function () { return {}; });
+  };
+
+  function draw(queue, reports, clubs) {
+    wait.remove();
+    var clubName = {}; clubs.list.forEach(function (c) { clubName[c.id] = c.name; });
+    var hd = el('section', 'task'); hd.appendChild(el('h1', null, 'Review queue')); root.appendChild(hd);
+
+    // ── Uploads ──
+    var up = section('Uploads', 'q-up');
+    if (!queue.length) up.appendChild(el('p', 'muted', 'Nothing waiting'));
+    var paths = queue.map(function (s) { return s.image_url.indexOf(PENDING) === 0 ? decodeURIComponent(s.image_url.slice(PENDING.length)) : null; });
+    Promise.all([
+      names(queue.map(function (s) { return s.author_id; })),
+      paths.some(Boolean) ? SH.db().then(function (c) { return c.storage.from('stickers-pending').createSignedUrls(paths.filter(Boolean), 3600); })
+        .then(function (r) { var m = {}; (r.data || []).forEach(function (x) { m[x.path] = x.signedUrl; }); return m; }, function () { return {}; }) : {}
+    ]).then(function (r) {
+      queue.forEach(function (s, i) { up.appendChild(upload(s, paths[i] ? r[1][paths[i]] : SH.thumb(s.image_url), r[0][s.author_id] || 'a member', clubName[s.club_id])); });
+    });
+
+    // ── Reports ──
+    var rep = section('Reports', 'q-rep');
+    if (!reports.length) rep.appendChild(el('p', 'muted', 'Nothing waiting'));
+    else Promise.all([
+      SH.get('stickers?select=id,image_url,location,club_id&id=in.(' + reports.map(function (x) { return x.sticker_id; }).join(',') + ')').catch(function () { return []; }),
+      names(reports.map(function (x) { return x.user_id; }))
+    ]).then(function (r) {
+      var st = {}; r[0].forEach(function (s) { st[s.id] = s; });
+      reports.forEach(function (x) { rep.appendChild(report(x, st[x.sticker_id], r[1][x.user_id] || 'a member', clubName)); });
+    });
+  }
+
+  // Approvals go out in one call a few seconds after the last press: GitHub keeps one queued page run, so
+  // one dispatch per press would lose pages (approve-sticker header). Up to 10 ids per call (MAX_IDS there).
+  var batch = [], timer = 0;
+  function approveLater(id, done) {
+    batch.push({ id: id, done: done }); clearTimeout(timer); timer = setTimeout(sendBatch, batch.length >= 10 ? 0 : 4000);
+  }
+  function sendBatch() {
+    var now = batch.splice(0, 10); if (!now.length) return;
+    SH.db().then(function (c) { return c.auth.getSession(); }).then(function (r) {
+      var t = r.data.session && r.data.session.access_token;
+      return fetch(SH.SB + '/functions/v1/approve-sticker', { method: 'POST',
+        headers: { apikey: SH.KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sticker_ids: now.map(function (x) { return x.id; }) }) })
+        .then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || x.status); return j; }); });
+    }).then(function (res) {
+      now.forEach(function (x) {
+        var ok = res.approved.indexOf(x.id) >= 0;
+        x.done(ok ? (res.pages_not_generated.indexOf(x.id) >= 0 ? 'Approved. Its page was not generated: tell Claude the id ' + x.id : 'Approved') : 'Not approved: ' + (res.skipped[x.id] || 'unknown'), ok);
+      });
+    }, function (e) { now.forEach(function (x) { x.done('Not approved: ' + e.message, false); }); });
+    if (batch.length) timer = setTimeout(sendBatch, 0);
+  }
+  window.addEventListener('beforeunload', function (e) { if (batch.length) { e.preventDefault(); e.returnValue = ''; } });
+
+  function upload(s, src, author, club) {
+    var where = [s.location, month(s.found)].filter(Boolean).join(', ');
+    var o = row(src, club, (where ? where + '.' : 'Place not given.') + ' Sent by ' + dot(author));
+    var ok = btn('btn btn--strong', 'Approve'), no = btn('btn', 'Reject'), said = el('p', 'sm');
+    o.a.appendChild(ok); o.a.appendChild(no); o.h.appendChild(said);
+    var finish = function (t, good) { said.textContent = t; said.className = good ? 'sm' : 'err'; o.a.hidden = good; if (!good) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; } };
+    ok.addEventListener('click', function () { ok.disabled = no.disabled = true; ok.textContent = 'Approving…'; approveLater(s.id, finish); });
+    no.addEventListener('click', function () {
+      if (o.r.querySelector('.rowi-f')) return;
+      var f = el('div', 'rowi-f'), chips = el('div', 'chips'), field = el('div', 'field'), lab = el('label', null, 'Reason the member will read'), ta = el('textarea');
+      chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Ready reasons');
+      ta.id = 'why-' + s.id; lab.htmlFor = ta.id; ta.maxLength = 300;
+      READY.forEach(function (rr) {
+        var c = btn('chip', rr[0]); c.setAttribute('aria-pressed', 'false');
+        c.addEventListener('click', function () { chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', x === c ? 'true' : 'false'); }); ta.value = rr[1]; });
+        chips.appendChild(c);
+      });
+      field.appendChild(lab); field.appendChild(ta); f.appendChild(chips); f.appendChild(field); o.r.appendChild(f);
+      var cancel = btn('btn', 'Cancel'), send = btn('btn btn--strong', 'Send rejection');
+      o.a.textContent = ''; o.a.appendChild(cancel); o.a.appendChild(send); ta.focus();
+      cancel.addEventListener('click', function () { f.remove(); o.a.textContent = ''; o.a.appendChild(ok); o.a.appendChild(no); });
+      send.addEventListener('click', function () {
+        var why = ta.value.trim(); if (!why) { ta.focus(); return; }
+        send.disabled = true;
+        SH.rpc('reject_sticker', { p_sticker_id: s.id, p_reason: why }).then(function () { f.remove(); finish('Rejected. The member gets the reason', true); }, function (err) {
+          send.disabled = false;
+          if (!SH.lost(err, send)) said.textContent = err.code === 'P0002' ? 'It is no longer waiting: reload the page' : 'Not rejected. Try again';
+        });
+      });
+    });
+    return o.r;
+  }
+
+  function report(x, s, who, clubName) {
+    var what = REASON[x.reason] || x.reason;
+    if (x.suggested_club_id) what += ': ' + SH.noFlag(clubName[x.suggested_club_id] || 'club ' + x.suggested_club_id);
+    var o = row(s && SH.thumb(s.image_url), s && clubName[s.club_id], what + '.' + (x.comment ? ' «' + x.comment + '»' : '') + ' Sent by ' + dot(who));
+    if (s) { var a = el('a', 'more', 'Open the sticker'); a.href = '/stickers/' + s.id + '.html'; o.h.appendChild(a); }
+    var done = btn('btn btn--strong', 'Fixed'), dis = btn('btn', 'Dismiss'), said = el('p', 'sm');
+    o.a.appendChild(done); o.a.appendChild(dis); o.h.appendChild(said);
+    [[done, 'resolved', 'Marked fixed'], [dis, 'dismissed', 'Dismissed']].forEach(function (b) {
+      b[0].addEventListener('click', function () {
+        done.disabled = dis.disabled = true;
+        SH.rpc('resolve_report', { p_report_id: x.id, p_status: b[1] }).then(function () { said.textContent = b[2]; o.a.hidden = true; }, function (err) {
+          done.disabled = dis.disabled = false;
+          if (!SH.lost(err, b[0])) said.textContent = err.code === 'P0002' ? 'Already closed: reload the page' : 'Not saved. Try again';
+        });
+      });
+    });
+    return o.r;
+  }
+})();
