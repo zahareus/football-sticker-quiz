@@ -50,7 +50,7 @@
 
   // Messages under the field: one line, at most one action (DESIGN 7b).
   var form = box.querySelector('.idf-form'), input = form.querySelector('input'), btn = form.querySelector('button');
-  var msg = SH.el('p', 'sm'); msg.hidden = true; form.after(msg);
+  var msg = SH.el('p', 'sm'); msg.hidden = true; msg.setAttribute('aria-live', 'polite'); form.after(msg);
   var say = function (t, err) { msg.textContent = t; msg.className = err ? 'err' : 'sm'; msg.hidden = !t; };
   var REFUSED = { P0002: 'This sticker already has its club', '55000': 'The author has already confirmed a club', '42501': 'You cannot name a club for this sticker' };
   function fail(err, a) { if (!SH.lost(err, a)) say(REFUSED[err.code] || 'Not sent. Try again', true); }

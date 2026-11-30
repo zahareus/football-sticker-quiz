@@ -14,6 +14,7 @@
   SH.el = function (tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
+    if (cls === 'err') e.setAttribute('role', 'alert');
     if (text != null) e.textContent = text;
     return e;
   };
@@ -59,12 +60,13 @@
   // supabase-js only for people who signed in before or are signing in now: visitors and Google load nothing extra.
   // Same storage key as the old site, so a session from it carries over.
   var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+  var SRI = 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O'; // a changed CDN file is refused, not run
   var TOKEN = 'sb-rbmeslzlbsolkxnvesqb-auth-token', PENDING = 'sh-pending';
   var store = function (s, k, v) { try { return v === undefined ? s.getItem(k) : (v === null ? s.removeItem(k) : s.setItem(k, v)); } catch (e) { return null; } };
   var client = null;
   SH.db = function () {
     if (!client) client = new Promise(function (ok, fail) {
-      var s = document.createElement('script'); s.src = LIB; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
+      var s = document.createElement('script'); s.src = LIB; s.integrity = SRI; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
     }).then(function () { return window.supabase.createClient(SB, KEY, { auth: { flowType: 'pkce' } }); }); // pkce: only a one-time code ever sits in the URL
     return client;
   };
