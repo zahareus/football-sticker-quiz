@@ -404,6 +404,14 @@ function allPages(render, ctx, count, base) {
  *        location — in the order fetchAllPaginated returns them), stickerCountsByClub, page }
  * Head copied from regenerate-country-pages.js @ 90bc2512b (generateCountryPage L31-187).
  */
+// Country intro from Wikipedia, credited with a link to the article (CC BY-SA). Only https Wikipedia links.
+function countryAbout({ about, aboutSource }) {
+    const text = trimToSentences((about || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
+    if (!text) return '';
+    const src = /^https:\/\/en\.wikipedia\.org\/wiki\//.test(aboutSource || '') ? ` <a href="${escapeHtml(aboutSource)}" rel="noopener">From Wikipedia</a>` : '';
+    return `<div class="chead-body"><p class="about">${escapeHtml(nfc(text))}${src}</p></div>`;
+}
+
 export function renderCountryV3(ctx) {
     const { clubs, stickers, stickerCountsByClub } = ctx;
     const code = ctx.code.toUpperCase(), page = ctx.page || 1;
@@ -449,7 +457,7 @@ export function renderCountryV3(ctx) {
         LCP_PRELOAD: '',
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: countryName }] : [{ text: countryName, url: pageUrl(1) }, { text: `Page ${page}` }])]),
         HEAD_ICON: `<span class="cover cover--icon" aria-hidden="true">${getCountryFlag(code)}</span>`,
-        NAME: escapeHtml(countryName), COUNT_LINE: plural(totalStickers, 'sticker'), ABOUT: '',
+        NAME: escapeHtml(countryName), COUNT_LINE: plural(totalStickers, 'sticker'), ABOUT: page === 1 ? countryAbout(ctx) : '',
         EXTRA: page === 1 && related.length ? `<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="${base}/clubs.html">See all</a></div><ul class="grid grid--c grid--row">${related.join('')}</ul></section>` : '',
         ADD_TILE: page === 1 ? addTile(`/add.html?country=${code}`) : '',
         STICKER_TILES: shown.map(s => stickerTile(s, clubsById.get(s.club_id))).join(''),

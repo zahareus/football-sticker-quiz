@@ -98,7 +98,7 @@
   function profile(uid, mine) {
     Promise.all([
       rest('profiles?select=id,display_name,avatar_url,country&id=eq.' + uid),
-      rest('stickers?select=id,image_url,location,clubs(name)&author_id=eq.' + uid + '&order=id.desc&limit=200'),
+      rest('stickers?select=id,image_url,location,clubs(name)&author_id=eq.' + uid + '&order=id.desc&limit=1000'), // ponytail: one request; the biggest author has 431. Paginate if anyone nears 1000 (PostgREST max rows)
       rest('collections?select=id,name,icon_emoji,is_private,collection_items(added_at,stickers(image_url))&collection_items.order=added_at.desc&owner_id=eq.' + uid + '&order=created_at.desc'), // ponytail: all items to count them; people's collections are small
       mine ? SH.rpc('my_stickers', {}, true) : Promise.resolve([])
     ]).then(function (r) {
@@ -110,7 +110,7 @@
         var cover = el('span', 'cover cover--author'); cover.appendChild(avatar(p, ''));
         var kind = mine ? el('p', 'kind', 'My StickerHunt') : el('p', 'kind', 'Member');
         var n = stickers.length;
-        var line = (n >= 200 ? '200+ stickers' : plural(n, 'sticker')) + ' added, ' + plural(cols.length, 'collection');
+        var line = (n >= 1000 ? '1000+ stickers' : plural(n, 'sticker')) + ' added, ' + plural(cols.length, 'collection');
         var about = c[0] ? 'From ' + c[0].name + '.' : '';
         var acts = mine ? [btn('Edit profile', '', function () { edit(p); }), shareBtn()]
           : [SH.me && SH.me.id === uid ? null : (function () { var b = el('a', 'btn btn--primary', 'Follow'); b.href = '/me.html'; b.dataset.action = 'follow'; b.dataset.key = 'user:' + uid; return b; })(), shareBtn()].filter(Boolean);

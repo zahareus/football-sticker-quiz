@@ -108,9 +108,15 @@ export async function buildCountries(codes = null, out = ROOT) {
     const stickers = await fetchAllPaginated(sb, 'stickers', 'id, club_id, image_url, rating, games, location', ok);
     const counts = {}; stickers.forEach(s => { counts[s.club_id] = (counts[s.club_id] || 0) + 1; });
     const list = (codes || [...new Set(clubs.map(c => c.country.toUpperCase()))]).map(c => c.toUpperCase());
+    // About text = countries.description (Wikipedia intro, 30.11); its source page is credited under it (CC BY-SA)
+    const { data: rows, error: ce } = await sb.from('countries').select('code, description');
+    if (ce) throw ce;
+    const about = Object.fromEntries(rows.map(r => [r.code, r.description]));
+    const sources = JSON.parse(readFileSync(join(ROOT, 'scripts', 'v3', 'country-wiki-sources.json'), 'utf-8'));
     for (const code of list) {
         const cc = clubs.filter(c => c.country.toUpperCase() === code), ids = new Set(cc.map(c => c.id));
-        const ctx = { code, clubs: cc, stickers: stickers.filter(s => ids.has(s.club_id)), stickerCountsByClub: counts };
+        const ctx = { code, clubs: cc, stickers: stickers.filter(s => ids.has(s.club_id)), stickerCountsByClub: counts,
+            about: about[code] || '', aboutSource: sources[code]?.url || '' };
         writePages(out, renderCountryPagesV3(ctx), `countries/${code}`);
         write(out, `countries/${code}/clubs.html`, renderCountryClubsV3(ctx));
     }
