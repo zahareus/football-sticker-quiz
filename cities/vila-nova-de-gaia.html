@@ -161,6 +161,24 @@
             </div>
             <div class="sticker-gallery">
                 
+                <a href="/stickers/4754.html" class="sticker-preview-link">
+                    <img src="/img/club_794/1788083145178_IMG_4058_thumb.webp?v=2026-05-27"
+                         alt="CE Europa football sticker #4754 found in this city"
+                         data-sticker-id="4754"
+                         class="sticker-preview-image"
+                         width="200" height="200"
+                         loading="lazy"
+                         decoding="async">
+                </a>
+                <a href="/stickers/4726.html" class="sticker-preview-link">
+                    <img src="/img/club_1309/1788081814155_IMG_4082_thumb.webp?v=2026-05-27"
+                         alt="ASD FC SS Nola 1925 football sticker #4726 found in this city"
+                         data-sticker-id="4726"
+                         class="sticker-preview-image"
+                         width="200" height="200"
+                         loading="lazy"
+                         decoding="async">
+                </a>
                 <a href="/stickers/4725.html" class="sticker-preview-link">
                     <img src="/img/club_1308/1788081504226_IMG_4084_thumb.webp?v=2026-05-27"
                          alt="SC Eintracht Miersdorf Zeuthen 1912 e.V football sticker #4725 found in this city"
@@ -188,10 +206,10 @@
                          loading="lazy"
                          decoding="async">
                 </a>
-                <a href="/stickers/4754.html" class="sticker-preview-link">
-                    <img src="/img/club_794/1788083145178_IMG_4058_thumb.webp?v=2026-05-27"
-                         alt="CE Europa football sticker #4754 found in this city"
-                         data-sticker-id="4754"
+                <a href="/stickers/4745.html" class="sticker-preview-link">
+                    <img src="/img/club_499/1788081913961_IMG_4083_thumb.webp?v=2026-05-27"
+                         alt="GAK football sticker #4745 found in this city"
+                         data-sticker-id="4745"
                          class="sticker-preview-image"
                          width="200" height="200"
                          loading="lazy"
@@ -201,15 +219,6 @@
                     <img src="/img/club_880/1788083143249_IMG_4059_thumb.webp?v=2026-05-27"
                          alt="Hertha BSC football sticker #4753 found in this city"
                          data-sticker-id="4753"
-                         class="sticker-preview-image"
-                         width="200" height="200"
-                         loading="lazy"
-                         decoding="async">
-                </a>
-                <a href="/stickers/4726.html" class="sticker-preview-link">
-                    <img src="/img/club_1309/1788081814155_IMG_4082_thumb.webp?v=2026-05-27"
-                         alt="ASD FC SS Nola 1925 football sticker #4726 found in this city"
-                         data-sticker-id="4726"
                          class="sticker-preview-image"
                          width="200" height="200"
                          loading="lazy"
@@ -228,15 +237,6 @@
                     <img src="/img/club_1310/1788082184341_IMG_4075_thumb.webp?v=2026-05-27"
                          alt="AS Guilers football sticker #4746 found in this city"
                          data-sticker-id="4746"
-                         class="sticker-preview-image"
-                         width="200" height="200"
-                         loading="lazy"
-                         decoding="async">
-                </a>
-                <a href="/stickers/4745.html" class="sticker-preview-link">
-                    <img src="/img/club_499/1788081913961_IMG_4083_thumb.webp?v=2026-05-27"
-                         alt="GAK football sticker #4745 found in this city"
-                         data-sticker-id="4745"
                          class="sticker-preview-image"
                          width="200" height="200"
                          loading="lazy"
@@ -287,6 +287,20 @@
                 }).addTo(cityMap);
                 
                 (function() {
+                    const marker = L.marker([41.1331277777778, -8.61053888888889]).addTo(cityMap);
+                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>CE Europa</strong><a href="/stickers/4754.html" class="map-popup-link">View</a></div>');
+                    marker.on('mouseover', function() { this.openPopup(); });
+                    marker.on('click', function() { this.openPopup(); });
+                })();
+
+                (function() {
+                    const marker = L.marker([41.1350222222222, -8.614325]).addTo(cityMap);
+                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>ASD FC SS Nola 1925</strong><a href="/stickers/4726.html" class="map-popup-link">View</a></div>');
+                    marker.on('mouseover', function() { this.openPopup(); });
+                    marker.on('click', function() { this.openPopup(); });
+                })();
+
+                (function() {
                     const marker = L.marker([41.1346833333333, -8.61430555555556]).addTo(cityMap);
                     marker.bindPopup('<div class="nearby-sticker-popup"><strong>SC Eintracht Miersdorf Zeuthen 1912 e.V</strong><a href="/stickers/4725.html" class="map-popup-link">View</a></div>');
                     marker.on('mouseover', function() { this.openPopup(); });
@@ -308,8 +322,8 @@
                 })();
 
                 (function() {
-                    const marker = L.marker([41.1331277777778, -8.61053888888889]).addTo(cityMap);
-                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>CE Europa</strong><a href="/stickers/4754.html" class="map-popup-link">View</a></div>');
+                    const marker = L.marker([41.1347277777778, -8.6143]).addTo(cityMap);
+                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>GAK</strong><a href="/stickers/4745.html" class="map-popup-link">View</a></div>');
                     marker.on('mouseover', function() { this.openPopup(); });
                     marker.on('click', function() { this.openPopup(); });
                 })();
@@ -317,13 +331,6 @@
                 (function() {
                     const marker = L.marker([41.1331361111111, -8.61055]).addTo(cityMap);
                     marker.bindPopup('<div class="nearby-sticker-popup"><strong>Hertha BSC</strong><a href="/stickers/4753.html" class="map-popup-link">View</a></div>');
-                    marker.on('mouseover', function() { this.openPopup(); });
-                    marker.on('click', function() { this.openPopup(); });
-                })();
-
-                (function() {
-                    const marker = L.marker([41.1350222222222, -8.614325]).addTo(cityMap);
-                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>ASD FC SS Nola 1925</strong><a href="/stickers/4726.html" class="map-popup-link">View</a></div>');
                     marker.on('mouseover', function() { this.openPopup(); });
                     marker.on('click', function() { this.openPopup(); });
                 })();
@@ -341,24 +348,17 @@
                     marker.on('mouseover', function() { this.openPopup(); });
                     marker.on('click', function() { this.openPopup(); });
                 })();
-
-                (function() {
-                    const marker = L.marker([41.1347277777778, -8.6143]).addTo(cityMap);
-                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>GAK</strong><a href="/stickers/4745.html" class="map-popup-link">View</a></div>');
-                    marker.on('mouseover', function() { this.openPopup(); });
-                    marker.on('click', function() { this.openPopup(); });
-                })();
                 
                 const bounds = L.latLngBounds([
+                    [41.1331277777778, -8.61053888888889],
+                    [41.1350222222222, -8.614325],
                     [41.1346833333333, -8.61430555555556],
                     [41.1329972222222, -8.61186111111111],
                     [41.1348611111111, -8.607825],
-                    [41.1331277777778, -8.61053888888889],
+                    [41.1347277777778, -8.6143],
                     [41.1331361111111, -8.61055],
-                    [41.1350222222222, -8.614325],
                     [41.1350166666667, -8.61174166666667],
-                    [41.1351444444444, -8.61399444444444],
-                    [41.1347277777778, -8.6143]
+                    [41.1351444444444, -8.61399444444444]
                 ]);
                 cityMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
                 

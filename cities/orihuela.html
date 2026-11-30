@@ -153,19 +153,10 @@
             <div class="club-details-block">
                 <p class="club-info-item">📦 Clubs represented: 3 clubs from 3 countries</p>
 <p class="club-info-item">📅 First found: 3 May 2025 | Latest: 3 May 2025</p>
-<p class="club-info-item">🌍 Most common: <a href="/countries/NOR.html">Norway</a> (1), <a href="/countries/DEU.html">Germany</a> (1), <a href="/countries/ENG.html">England</a> (1)</p>
+<p class="club-info-item">🌍 Most common: <a href="/countries/DEU.html">Germany</a> (1), <a href="/countries/ENG.html">England</a> (1), <a href="/countries/NOR.html">Norway</a> (1)</p>
             </div>
             <div class="sticker-gallery">
                 
-                <a href="/stickers/4023.html" class="sticker-preview-link">
-                    <img src="/img/club_67/1785511759367_IMG_1829_thumb.webp?v=2026-05-27"
-                         alt="Stromsgodset Toppfotball football sticker #4023 found in this city"
-                         data-sticker-id="4023"
-                         class="sticker-preview-image"
-                         width="200" height="200"
-                         loading="lazy"
-                         decoding="async">
-                </a>
                 <a href="/stickers/4024.html" class="sticker-preview-link">
                     <img src="/img/club_968/1785511760247_IMG_1827_thumb.webp?v=2026-05-27"
                          alt="Vfl Osnabrück football sticker #4024 found in this city"
@@ -179,6 +170,15 @@
                     <img src="/img/club_1235/1785512498364_IMG_1825_thumb.webp?v=2026-05-27"
                          alt="Accrington Stanley F.C. football sticker #4031 found in this city"
                          data-sticker-id="4031"
+                         class="sticker-preview-image"
+                         width="200" height="200"
+                         loading="lazy"
+                         decoding="async">
+                </a>
+                <a href="/stickers/4023.html" class="sticker-preview-link">
+                    <img src="/img/club_67/1785511759367_IMG_1829_thumb.webp?v=2026-05-27"
+                         alt="Stromsgodset Toppfotball football sticker #4023 found in this city"
+                         data-sticker-id="4023"
                          class="sticker-preview-image"
                          width="200" height="200"
                          loading="lazy"
@@ -229,13 +229,6 @@
                 }).addTo(cityMap);
                 
                 (function() {
-                    const marker = L.marker([37.9139888888889, -0.728027777777778]).addTo(cityMap);
-                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>Stromsgodset Toppfotball</strong><a href="/stickers/4023.html" class="map-popup-link">View</a></div>');
-                    marker.on('mouseover', function() { this.openPopup(); });
-                    marker.on('click', function() { this.openPopup(); });
-                })();
-
-                (function() {
                     const marker = L.marker([37.9139527777778, -0.727730555555556]).addTo(cityMap);
                     marker.bindPopup('<div class="nearby-sticker-popup"><strong>Vfl Osnabrück</strong><a href="/stickers/4024.html" class="map-popup-link">View</a></div>');
                     marker.on('mouseover', function() { this.openPopup(); });
@@ -248,11 +241,18 @@
                     marker.on('mouseover', function() { this.openPopup(); });
                     marker.on('click', function() { this.openPopup(); });
                 })();
+
+                (function() {
+                    const marker = L.marker([37.9139888888889, -0.728027777777778]).addTo(cityMap);
+                    marker.bindPopup('<div class="nearby-sticker-popup"><strong>Stromsgodset Toppfotball</strong><a href="/stickers/4023.html" class="map-popup-link">View</a></div>');
+                    marker.on('mouseover', function() { this.openPopup(); });
+                    marker.on('click', function() { this.openPopup(); });
+                })();
                 
                 const bounds = L.latLngBounds([
-                    [37.9139888888889, -0.728027777777778],
                     [37.9139527777778, -0.727730555555556],
-                    [37.9110694444444, -0.722941666666667]
+                    [37.9110694444444, -0.722941666666667],
+                    [37.9139888888889, -0.728027777777778]
                 ]);
                 cityMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 15 });
                 
