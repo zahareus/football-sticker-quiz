@@ -6,7 +6,7 @@ import { writeFileSync, mkdirSync, existsSync, readFileSync, readdirSync, unlink
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
-import { renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3 } from './pages.js';
+import { renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3 } from './pages.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'preview-v3');
@@ -87,4 +87,14 @@ if (argS('--cities').length) {
         const group = stickers.filter(s => s.location.split(',')[0].trim() === name);
         writePages(renderCityPagesV3({ name, slug: cityToSlug(name), stickers: group, clubsMap, wiki: cityWiki[name] }));
     }
+}
+
+// Home: --home renders preview-v3/index.html from every approved sticker.
+if (process.argv.includes('--home')) {
+    const stickers = await all(() => sb.from('stickers').select('id, club_id, image_url, location, latitude, longitude, clubs(name, country)').order('id'));
+    const clubs = await all(() => sb.from('clubs').select('id').order('id'));
+    const cityPages = new Set(readdirSync(join(ROOT, 'cities')).filter(f => f.endsWith('.html')).map(f => f.replace('.html', '')));
+    const html = renderHomeV3({ stickers, clubs, cityPages });
+    mkdirSync(OUT, { recursive: true }); writeFileSync(join(OUT, 'index.html'), html, 'utf-8');
+    console.log(`  ✓ preview-v3/index.html (${(Buffer.byteLength(html) / 1024).toFixed(1)} KB)`);
 }

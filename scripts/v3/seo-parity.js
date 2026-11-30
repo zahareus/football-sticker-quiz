@@ -72,5 +72,16 @@ for (const dir of DIRS) {
         else console.log(`✓  ${dir}/${f}  ${info}`);
     }
 }
+// Home (HOME=1): v3 drops FAQPage (no questions block on the page) and moves the SearchAction to /search.html?q=.
+if (process.env.HOME_PAGE && existsSync(join(oldRoot, 'index.html')) && existsSync(join(newRoot, 'index.html'))) {
+    checked++;
+    const o = extract(readFileSync(join(oldRoot, 'index.html'), 'utf-8')), n = extract(readFileSync(join(newRoot, 'index.html'), 'utf-8'));
+    const ol = o.ld.filter(b => b['@type'] !== 'FAQPage').map(b => b['@type'] === 'WebSite' ? { ...b, potentialAction: { ...b.potentialAction, target: 'https://stickerhunt.club/search.html?q={search_term_string}' } } : b);
+    const errs = [];
+    if (o.title !== n.title) errs.push(`title: ${o.title} → ${n.title}`);
+    for (const k of new Set([...Object.keys(o.meta), ...Object.keys(n.meta)])) if (!isDeepStrictEqual(o.meta[k], n.meta[k])) errs.push(`${k}: ${JSON.stringify(o.meta[k])} → ${JSON.stringify(n.meta[k])}`);
+    if (!isDeepStrictEqual(ol, n.ld)) errs.push(`JSON-LD: ${JSON.stringify(ol).slice(0, 300)} → ${JSON.stringify(n.ld).slice(0, 300)}`);
+    if (errs.length) { fails++; console.log(`✗  index.html\n   - ${errs.join('\n   - ')}`); } else console.log(`✓  index.html  h1 "${o.h1}" → "${n.h1}" · internal links ${o.links} → ${n.links}`);
+}
 console.log(`\n${checked} compared, ${fails} with differences`);
 process.exit(fails || !checked ? 1 : 0);

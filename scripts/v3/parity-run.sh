@@ -16,7 +16,8 @@ cp "$REPO/scripts/.env" "$WT/scripts/.env"
   for id in ${STICKERS//,/ }; do STICKER_PAGE_ONLY=1 node generate-single-sticker.js "$id" > /dev/null; done
   [ -n "$COUNTRIES" ] && node regenerate-country-pages.js > /dev/null
   [ -n "$CITIES" ] && node generate-city-pages.js > /dev/null
+  [ -n "${HOME_PAGE:-}" ] && node generate-static-pages.js --homepage-only > /dev/null
   true )
-( cd "$REPO" && node scripts/v3/preview.js --clubs "$CLUBS" --stickers "$STICKERS" ${COUNTRIES:+--countries "$COUNTRIES"} ${CITIES:+--cities "$CITIES"} > /dev/null )
+( cd "$REPO" && node scripts/v3/preview.js --clubs "$CLUBS" --stickers "$STICKERS" ${COUNTRIES:+--countries "$COUNTRIES"} ${CITIES:+--cities "$CITIES"} ${HOME_PAGE:+--home} > /dev/null )
 SLUGS=$(cd "$REPO" && node -e "import('./scripts/seo-helpers.js').then(m => console.log(process.argv[1].split(',').filter(Boolean).map(m.cityToSlug).join(',')))" "$CITIES")
 ONLY="$CLUBS;$STICKERS;$COUNTRIES;$SLUGS" node "$REPO/scripts/v3/seo-parity.js" "$WT" "$REPO/preview-v3"
