@@ -1515,6 +1515,8 @@ async function generateAllPages() {
             await buildHome();
             console.log('\n❓ Generating /identify/ (v3)...');
             await buildIdentify();
+            console.log('\n📰 Generating /blog/...');
+            execFileSync('node', [join(__dirname, 'generate-blog.js')], { stdio: 'inherit' });
 
             console.log('\n📋 Generating sitemaps...');
             await generateSitemaps(stickers, clubs, Object.keys(clubsByCountry));

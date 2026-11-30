@@ -167,7 +167,9 @@ fi
 # the sitemap mirrors numbered pages on disk: rebuild it after clubs/countries/cities exist
 node scripts/generate-sitemaps.js > /tmp/regen-sitemaps.log 2>&1 || log "    SITEMAPS FAILED (see /tmp/regen-sitemaps.log)"
 
-git add index.html cities/ clubs/ countries/ identify/ sitemap*.xml >>/dev/null 2>&1
+for p in index.html cities/ clubs/ countries/ identify/ blog/ sitemap*.xml; do  # one at a time: a missing path stages nothing
+    [ -e "$p" ] && { git add "$p" || log "    git add $p FAILED"; }
+done
 if ! git diff --cached --quiet; then
     git commit -m "perf: regen index + cities + sitemaps with new CLS/font templates" >>"$LOG" 2>&1
     git push origin main >>"$LOG" 2>&1 && log "    pushed final"

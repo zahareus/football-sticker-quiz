@@ -23,7 +23,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = join(__dirname, '..', '..');
 
 // Directories of generated HTML to scan + root-level generated pages.
-const SCAN_DIRS = ['clubs', 'stickers', 'countries', 'cities'];
+const SCAN_DIRS = ['clubs', 'stickers', 'countries', 'cities', 'identify', 'blog']; // walked recursively: v3 numbered pages live in subfolders
 const ROOT_PAGES = ['index.html', 'catalogue.html', 'leaderboard.html'];
 
 // Matches {{ANYTHING}} — same shape replacePlaceholders() consumes.
@@ -45,8 +45,8 @@ function run() {
     for (const dir of SCAN_DIRS) {
         const abs = join(PROJECT_ROOT, dir);
         if (!existsSync(abs)) continue;
-        for (const name of readdirSync(abs)) {
-            if (!name.endsWith('.html')) continue;
+        for (const name of readdirSync(abs, { recursive: true })) {
+            if (!String(name).endsWith('.html')) continue;
             scanned++;
             scanFile(join(abs, name), `${dir}/${name}`, offenders);
         }

@@ -1064,9 +1064,10 @@ async function generatePagesForSticker() {
         const { data: sticker, error } = await supabase
             .from('stickers').select('id, status, clubs(*)').eq('id', stickerId).maybeSingle();
         if (error) throw error;
-        if (!sticker) throw new Error(`Sticker #${stickerId} not found`);
-        if (sticker.status !== 'approved') { // pending/rejected: no public page (the approve step dispatches it again)
-            console.log(`  · sticker #${stickerId} is ${sticker.status}: no page`);
+        // Not visible (deleted, or pending/rejected hidden by RLS from the anon key): no page, exit 0 —
+        // the workflow loop runs under bash -e and one such id must not drop the rest of the batch.
+        if (!sticker || sticker.status !== 'approved') {
+            console.warn(`  ⚠ sticker #${stickerId} is not an approved sticker (${sticker?.status || 'not visible'}): no page`);
             return;
         }
         const club = sticker.clubs; // null = club unknown ("Which club is this?")

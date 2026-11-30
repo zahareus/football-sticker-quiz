@@ -51,6 +51,7 @@ async function main() {
         try {
             execSync(`node "${join(__scriptsDir, 'generate-single-sticker.js')}" ${sticker.id}`, {
                 cwd: __scriptsDir,
+                env: { ...process.env, STICKER_PAGE_ONLY: '1' }, // v3: club + country pages are built once below, not per sticker
                 stdio: 'pipe',
                 timeout: 30000
             });

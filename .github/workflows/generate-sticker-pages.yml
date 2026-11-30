@@ -281,7 +281,10 @@ jobs:
           # failures on 2026-05-23: first push race-rejected, rebase OK, second
           # push fatal "could not read Username"). x-access-token survives rebase.
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
-          git add stickers/ clubs/ countries/ cities/ identify/ index.html catalogue.html scripts/wiki-cache.json sitemap*.xml
+          # one path at a time: a missing path makes `git add a b` stage nothing (exit 128) — e.g. identify/ or blog/ before their first build
+          for p in stickers/ clubs/ countries/ cities/ identify/ blog/ index.html catalogue.html scripts/wiki-cache.json sitemap*.xml; do
+            [ -e "$p" ] && git add "$p"
+          done
 
           # Create commit message (STICKER_IDS / CLUB_IDS come from env)
           if [ -n "$STICKER_IDS" ]; then
