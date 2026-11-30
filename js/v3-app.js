@@ -576,6 +576,16 @@
     form.addEventListener('submit', function (e) { if (!input.value.trim()) e.preventDefault(); });
   })();
 
+  // Owner tools on club pages (js/v3-owner.js): fetched only when the database says this person is the owner.
+  document.addEventListener('sh:me', function () {
+    if (SH.ownerTools || !document.querySelector('.chead-act [data-key^="club:"]')) return;
+    SH.ownerTools = true;
+    SH.rpc('is_owner').then(function (yes) {
+      if (!yes) return;
+      var s = document.createElement('script'); s.src = '/js/v3-owner.js'; s.defer = true; document.body.appendChild(s);
+    }).catch(function () {});
+  });
+
   // Every action button is a plain link in the HTML (it works without JS); here it becomes an action.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-action],[data-auth]');

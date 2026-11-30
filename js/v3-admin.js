@@ -29,8 +29,9 @@
     }).catch(function (err) { if (!SH.lost(err, wait)) wait.textContent = 'Could not load. Try again'; });
   });
 
+  var sections = [];
   function section(title, id) {
-    var s = el('section', 'task'), h = el('div', 'head'), h2 = el('h2', null, title); h2.id = id;
+    var s = el('section', 'task'), h = el('div', 'head'), h2 = el('h2', null, title); h2.id = id; sections.push(s);
     s.setAttribute('aria-labelledby', id); h.appendChild(h2); s.appendChild(h);
     var rows = el('div', 'rows rows--flush'); s.appendChild(rows); root.appendChild(s); return rows;
   }
@@ -55,7 +56,21 @@
   function draw(queue, reports, clubs) {
     wait.remove();
     var clubName = {}; clubs.list.forEach(function (c) { clubName[c.id] = c.name; });
-    var hd = el('section', 'task'); hd.appendChild(el('h1', null, 'Review queue')); root.appendChild(hd);
+    var hd = el('section', 'task'), h1 = el('h1', null, 'Review queue'); hd.appendChild(h1); root.appendChild(hd);
+    // two tabs on one page: #auto = Automatic collections (SPEC §2: admin.html, tabs Queue / Automatic collections)
+    var tabs = el('div', 'tabs'), qs = [], autoBox = el('section', 'task');
+    tabs.setAttribute('role', 'tablist'); hd.appendChild(tabs); autoBox.hidden = true;
+    [['', 'Review queue'], ['#auto', 'Automatic collections']].forEach(function (t) {
+      var b = btn(null, t[1]); b.setAttribute('role', 'tab'); tabs.appendChild(b);
+      b.addEventListener('click', function () { history.replaceState(null, '', '/admin.html' + t[0]); show(); });
+    });
+    function show() {
+      var auto = location.hash === '#auto';
+      tabs.querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-selected', String(!!i === auto)); });
+      h1.textContent = auto ? 'Automatic collections' : 'Review queue';
+      qs.forEach(function (x) { x.hidden = auto; }); autoBox.hidden = !auto;
+      if (auto && !autoBox.childElementCount) autos(autoBox);
+    }
 
     // ── Uploads ──
     var up = section('Uploads', 'q-up');
@@ -71,6 +86,7 @@
 
     // ── Reports ──
     var rep = section('Reports', 'q-rep');
+    qs = sections; root.appendChild(autoBox); show();
     if (!reports.length) rep.appendChild(el('p', 'muted', 'Nothing waiting'));
     else Promise.all([
       SH.get('stickers?select=id,image_url,location,club_id&id=in.(' + reports.map(function (x) { return x.sticker_id; }).join(',') + ')').catch(function () { return []; }),
@@ -79,6 +95,38 @@
       var st = {}; r[0].forEach(function (s) { st[s.id] = s; });
       reports.forEach(function (x) { rep.appendChild(report(x, st[x.sticker_id], r[1][x.user_id] || 'a member', clubName)); });
     });
+  }
+
+  // Automatic collections: every club, "No icon" first (SPEC §5); each row opens the club page, where the owner edits it.
+  // Countries and cities: their v3 pages do not show an icon or description yet, so they are not listed.
+  function autos(box) {
+    box.appendChild(el('p', 'muted', 'Loading…'));
+    SH.get('clubs?select=id,name,icon_url,description&order=name').then(function (list) { box.textContent = ''; autoList(box, list); },
+      function () { box.textContent = ''; box.appendChild(el('p', 'err', 'Could not load. Try again')); });
+  }
+  function autoList(box, list) {
+    var none = list.filter(function (c) { return !c.icon_url; });
+    var chips = el('div', 'chips'), ul = el('ul', 'part');
+    chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Filter');
+    [['No icon', none], ['All clubs', list]].forEach(function (o, i) {
+      var c = btn('chip', o[0]); c.setAttribute('aria-pressed', i ? 'false' : 'true'); c.appendChild(el('span', 'num', String(o[1].length)));
+      c.addEventListener('click', function () { chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); fill(o[1]); });
+      chips.appendChild(c);
+    });
+    function fill(rows) {
+      ul.textContent = '';
+      rows.forEach(function (c) {
+        var li = el('li'), a = el('a', 'prow'); a.href = '/clubs/' + c.id + '.html';
+        var ico = el('span', 'ico'); ico.setAttribute('aria-hidden', 'true');
+        if (c.icon_url) { var im = el('img'); im.src = c.icon_url; im.alt = ''; ico.appendChild(im); } else ico.innerHTML = SH.ICON.club; // static markup
+        var t = el('span'), b = el('b'), f = flagOf(c.name);
+        if (f) { var fs = el('span', 'flag', f); fs.setAttribute('aria-hidden', 'true'); b.appendChild(fs); }
+        b.appendChild(document.createTextNode(SH.noFlag(c.name))); t.appendChild(b);
+        t.appendChild(el('small', null, 'Club' + (c.icon_url ? '' : ', no icon') + (c.description ? '' : ', no description')));
+        a.appendChild(ico); a.appendChild(t); li.appendChild(a); ul.appendChild(li);
+      });
+    }
+    box.appendChild(chips); box.appendChild(ul); fill(none);
   }
 
   // Approvals go out in one call a few seconds after the last press: GitHub keeps one queued page run, so
