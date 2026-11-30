@@ -97,9 +97,9 @@ async function testClubPage() {
     checkSingleDescription(html, 'club');
     checkHasContent(html, 'CollectionPage', 'club', 'CollectionPage schema');
     checkHasContent(html, 'SportsTeam', 'club', 'SportsTeam schema');
-    checkHasContent(html, 'club-meta', 'club', 'club-meta bar (V2 layout)');
+    checkHasContent(html, 'class="chead"', 'club', 'collection header (v3 layout)');
     checkHasContent(html, 'BreadcrumbList', 'club', 'breadcrumb schema');
-    checkHasContent(html, 'street sticker', 'club', 'descriptive gallery alt text');
+    checkHasContent(html, ' sticker #', 'club', 'descriptive tile alt text (v3: "<club> sticker #<id>, <city>")');
     // OG image should NOT be metash.png
     assert(!html.includes('og:image" content="https://stickerhunt.club/metash.png"'), 'club: OG image is real sticker, not fallback');
 }
@@ -113,7 +113,7 @@ async function testAIEnrichedClubPage() {
     if (!html) return;
 
     checkNoUnreplacedPlaceholders(html, 'AI club');
-    checkHasContent(html, 'club-about', 'AI club', 'AI-generated club-about (V2 layout)');
+    checkHasContent(html, 'class="about"', 'AI club', 'club description from the wiki/AI cache (v3 layout)');
     checkSingleDescription(html, 'AI club');
 }
 
