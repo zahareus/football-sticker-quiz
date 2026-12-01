@@ -262,10 +262,17 @@
   function saveTo(a, cid, on) {
     var sid = +a.dataset.id;
     if (on) savedIn[cid] = 1; else delete savedIn[cid];
+    // the collection's count in the Save window follows at once (also for the one-tap save); a failed save puts it back
+    var m = (mine || []).filter(function (x) { return x.id === cid; })[0], bump = function (d) {
+      if (!m) return; if (!m.collection_items[0]) m.collection_items[0] = { count: 0 };
+      m.collection_items[0].count = Math.max(0, (m.collection_items[0].count || 0) + d);
+    };
+    bump(on ? 1 : -1);
     markSave(a);
     if (on) store(localStorage, lastKey(), String(cid));
     return SH.rpc(on ? 'save_sticker' : 'unsave_sticker', { p_collection_id: cid, p_sticker_id: sid }, true).catch(function (err) {
       if (on) delete savedIn[cid]; else savedIn[cid] = 1;
+      bump(on ? -1 : 1);
       markSave(a);
       if (err.code === 'P0002') store(localStorage, lastKey(), null); // collection gone
       if (!SH.lost(err, a)) a.textContent = 'Not saved. Try again';
@@ -294,12 +301,16 @@
     mine.forEach(function (m) {
       var li = SH.el('li'), row = SH.el('span', 'prow'), txt = SH.el('span');
       row.appendChild(SH.el('span', 'ico', m.icon_emoji || '⚽'));
-      var cnt = (m.collection_items[0] || {}).count || 0;
-      txt.appendChild(SH.el('b', null, m.name));
-      txt.appendChild(SH.el('small', null, cnt + (cnt === 1 ? ' sticker' : ' stickers') + (m.is_private ? ', private' : '')));
+      if (!m.collection_items[0]) m.collection_items[0] = { count: 0 };
+      var small = SH.el('small');
+      txt.appendChild(SH.el('b', null, m.name)); txt.appendChild(small);
       row.appendChild(txt);
       var b = SH.el('button', 'btn btn--sm'); b.type = 'button';
-      var paint = function () { b.textContent = savedIn[m.id] ? 'Saved' : 'Save'; b.classList.toggle('is-done', !!savedIn[m.id]); };
+      var paint = function () {
+        var cnt = m.collection_items[0].count || 0;
+        small.textContent = cnt + (cnt === 1 ? ' sticker' : ' stickers') + (m.is_private ? ', private' : '');
+        b.textContent = savedIn[m.id] ? 'Saved' : 'Save'; b.classList.toggle('is-done', !!savedIn[m.id]);
+      };
       paint();
       b.addEventListener('click', function () { saveTo(a, m.id, !savedIn[m.id]).then(paint, paint); paint(); });
       li.dataset.name = m.name.toLowerCase();
