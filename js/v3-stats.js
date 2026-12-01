@@ -28,13 +28,13 @@
       .forEach(function (x) { ul.appendChild(row(x, kind + ', ' + plural(x.n, 'sticker'))); });
   }
 
-  // ponytail: plain SVG line, no Chart.js and no hover tooltip; add a tooltip if people ask for exact dates
+  // Plain SVG line + a hover/touch marker (date, total), no Chart.js (Victor 01.12: wanted the point and date back)
   function draw(rows) {
     var undated = 0, days = {};
     rows.forEach(function (r) { if (r.found) { var d = r.found.slice(0, 10); days[d] = (days[d] || 0) + 1; } else undated++; });
     var keys = Object.keys(days).sort(), t = function (d) { return Date.parse(d); };
-    var t0 = t(keys[0]), span = t(keys[keys.length - 1]) - t0 || 1, total = rows.length, n = undated, pts = ['0,' + (100 - undated / total * 100).toFixed(2)];
-    keys.forEach(function (d) { n += days[d]; pts.push(((t(d) - t0) / span * 100).toFixed(2) + ',' + (100 - n / total * 100).toFixed(2)); });
+    var t0 = t(keys[0]), span = t(keys[keys.length - 1]) - t0 || 1, total = rows.length, n = undated, pts = ['0,' + (100 - undated / total * 100).toFixed(2)], marks = [];
+    keys.forEach(function (d) { n += days[d]; var x = (t(d) - t0) / span * 100, y = 100 - n / total * 100; marks.push({ x: x, y: y, d: d, n: n }); pts.push(x.toFixed(2) + ',' + y.toFixed(2)); });
     var line = 'M' + pts.join(' L');
     chart.innerHTML = '<div class="st-plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'
       + '<path d="' + line + ' L100,100 L0,100 Z" class="st-area"/><path d="' + line + '" class="st-line" vector-effect="non-scaling-stroke"/></svg></div>';
@@ -46,6 +46,20 @@
     var cap = SH.el('figcaption', null, 'Total stickers by the date each one was found. ' + plural(undated, 'sticker') + ' have no date and count from the start.');
     chart.appendChild(cap);
     var plot = chart.firstChild; plot.setAttribute('role', 'img');
+    var cur = SH.el('i', 'st-cur'), dot = SH.el('i', 'st-dot'), tip = SH.el('span', 'st-tip');
+    [cur, dot, tip].forEach(function (e) { e.hidden = true; e.setAttribute('aria-hidden', 'true'); plot.appendChild(e); });
+    var show = function (e) {
+      var r = plot.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, lo = 0, hi = marks.length - 1;
+      while (lo < hi) { var mid = (lo + hi) >> 1; if (marks[mid].x < x) lo = mid + 1; else hi = mid; } // first mark at or after x
+      if (lo > 0 && x - marks[lo - 1].x < marks[lo].x - x) lo--;
+      var m = marks[lo];
+      cur.style.left = dot.style.left = tip.style.left = m.x + '%'; dot.style.top = m.y + '%';
+      tip.textContent = new Date(m.d + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) + ' · ' + plural(m.n, 'sticker');
+      tip.classList.toggle('st-tip--l', m.x > 70); // near the right edge the label opens to the left
+      cur.hidden = dot.hidden = tip.hidden = false;
+    };
+    plot.addEventListener('pointermove', show); plot.addEventListener('pointerdown', show);
+    plot.addEventListener('pointerleave', function () { cur.hidden = dot.hidden = tip.hidden = true; });
     plot.setAttribute('aria-label', 'From ' + fmt(undated) + ' to ' + fmt(total) + ' stickers, ' + keys[0].slice(0, 4) + ' to ' + keys[keys.length - 1].slice(0, 4));
   }
 
