@@ -232,6 +232,52 @@
     }).catch(function () { /* library or network down: the page stays as it is for a visitor */ });
   }
 
+  // ── Endless feed (DESIGN §5): the sticker grid of home "Fresh" and of club / country / city pages loads the next
+  // stickers as it scrolls; the numbered pages stay in the HTML for crawlers and no-JS. Every feed is newest first
+  // (id desc), so "id below the lowest shown" continues any page, 2+ included, with no offsets and no duplicates.
+  (function () {
+    var home = document.querySelector('section[aria-labelledby="h-new"] ul.grid');
+    var pager = document.querySelector('[data-pager]');
+    var ul = home || (pager && pager.previousElementSibling && pager.previousElementSibling.matches('ul.grid') ? pager.previousElementSibling : null);
+    if (!ul) return;
+    var key = home ? 'all:' : ((document.querySelector('.chead [data-key]') || {}).dataset || {}).key || '';
+    var t = key.split(':')[0], k = key.slice(t.length + 1);
+    var filter = t === 'all' ? '' : t === 'club' ? '&club_id=eq.' + (+k) : t === 'city' ? '&city_slug=eq.' + encodeURIComponent(k)
+      : t === 'country' && /^[A-Z]{3}$/.test(k) ? '&clubs.country=eq.' + k : null;
+    if (filter === null) return;
+    var low = function () { var m = Infinity; ul.querySelectorAll('a.tile[href^="/stickers/"]').forEach(function (a) { var n = +a.getAttribute('href').replace(/\D+/g, ''); if (n < m) m = n; }); return m; };
+    if (!isFinite(low())) return;
+    var STEP = 24, busy = false, done = false, p = SH.el('p', 'loader', 'More stickers load as you scroll'), io, names = {};
+    function tile(x) {
+      var li = SH.el('li'), a = SH.el('a', 'tile'); a.href = '/stickers/' + x.id + '.html';
+      var club = x.clubs ? SH.noFlag(x.clubs.name) : 'Club unknown', cc = x.clubs ? String(x.clubs.country || '').toUpperCase() : '';
+      var city = String(x.location || '').split(',')[0].trim();
+      var i = SH.el('img'); i.src = SH.thumb(x.image_url); i.alt = club + ' sticker #' + x.id + (city ? ', ' + city : ''); i.width = i.height = 300; i.loading = 'lazy'; i.decoding = 'async'; a.appendChild(i);
+      var t1 = SH.el('span', 't1');
+      if (SH.flag(cc)) { var f = SH.el('span', 'flag', SH.flag(cc)); f.setAttribute('aria-hidden', 'true'); t1.appendChild(f); }
+      t1.appendChild(document.createTextNode(club)); a.appendChild(t1); a.appendChild(SH.el('span', 't2', city || names[cc] || ''));
+      li.appendChild(a); return li;
+    }
+    function more() {
+      if (busy || done) return; busy = true;
+      var sel = t === 'country' ? 'id,image_url,location,clubs!inner(name,country)' : 'id,image_url,location,clubs(name,country)';
+      SH.index().then(function (items) { items.forEach(function (x) { if (x.k === 'country') names[x.key] = x.name; }); }, function () {}).then(function () { // SH.index is defined further down: call it only here
+        return SH.get('stickers?select=' + sel + '&status=eq.approved' + filter + '&id=lt.' + low() + '&order=id.desc&limit=' + STEP);
+      }).then(function (rows) {
+        rows.forEach(function (x) { ul.appendChild(tile(x)); });
+        busy = false;
+        if (rows.length < STEP) { done = true; p.remove(); if (io) io.disconnect(); } // the end: nothing after it (DESIGN)
+      }, function () {
+        busy = false; p.textContent = ''; var b = SH.el('button', 'linkbtn', 'Try again'); b.type = 'button';
+        p.appendChild(document.createTextNode('Stickers did not load. ')); p.appendChild(b);
+        b.addEventListener('click', function () { p.textContent = 'More stickers load as you scroll'; more(); });
+      });
+    }
+    if (pager) pager.remove(); // the endless list replaces it (its pages stay for crawlers)
+    ul.after(p);
+    io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) more(); }, { rootMargin: '600px' }); io.observe(p);
+  })();
+
   // ── Follow: data-key="club:<id>|city:<slug>|country:<CODE>|collection:<id>" ──
   var split = function (k) { var i = k.indexOf(':'), t = k.slice(0, i), v = k.slice(i + 1); return [t, /^(club|collection)$/.test(t) ? String(+v) : v]; };
   var followed = {};
