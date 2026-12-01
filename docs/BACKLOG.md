@@ -5,12 +5,18 @@ Deferred items with context. A major functional + visual overhaul is planned
 against that backdrop; pick these up during or after the overhaul touches
 the same area.
 
-## Brand (after 3.0)
+## Brand — done 01.12
 
-- **New favicon and a refreshed logo** (Victor 01.12: "change the favicon and change the logo a little"). Today: `favicon.ico?v=2`
-  in every page head (`templates/v3/_head-common.html`), the logo in the top bar (`templates/v3/_top.html`), `metash.png`
-  as the default share image. Start from Victor's direction (what to keep, what to change), then DESIGN.md (ink on
-  paper); ship favicon.ico + SVG + apple-touch-icon + manifest icons in one go and bump `?v=` so browsers refetch.
+- Animated sticker logo (`logo.webp`, 10 s cycle, `scripts/v3/build-logo.py`) + black-S favicon + apple-touch-icon (7277d21b1).
+
+## Game pages (Victor 01.12: in the backlog, one at a time)
+
+- Done 01.12: `/stickerstat.html` is an owner-only v3 page (noindex, avatar menu); `/leaderboard.html` hidden (noindex,
+  no links, out of the sitemaps; no scores since 27.07); quizzes unlinked from the site until they are redone.
+- **Quizzes:** redo separately (new look, `/quizzes/` hub already sketched in `templates/v3/quizzes.html`, not built).
+  `/quiz.html` still works and stays in the sitemap. Re-link from About/home when it is back.
+- **Battle + Rating:** reskin into the v3 shell without touching the game logic. Battle is the only live game
+  (312 votes / 209 sessions in 30 d on 01.12). Rating = Battle's results; no thumbnails yet (that would be new work).
 
 ## Security (after 3.0 launch)
 
