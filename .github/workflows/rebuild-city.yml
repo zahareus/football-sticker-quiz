@@ -1,0 +1,83 @@
+name: Rebuild City Page
+
+# The owner edited a city (description / icon) on its page: Edge Function edit-city → repository_dispatch.
+# Rebuilds that city's pages, /collections/ and /search-index.json (city icons show on collection cards).
+# Only an existing page is rebuilt: a city below the 2-sticker threshold gets no page from an edit.
+
+on:
+  repository_dispatch:
+    types: [rebuild-city]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'City slug, e.g. antalya'
+        required: true
+        type: string
+      name:
+        description: 'City name as in sticker locations, e.g. Antalya'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-pages
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        working-directory: ./scripts
+        run: npm install
+
+      - name: Rebuild the city, collections and search index
+        working-directory: ./scripts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          # values go through env, never into the script text
+          CITY_SLUG: ${{ github.event.client_payload.slug || github.event.inputs.slug }}
+          CITY_NAME: ${{ github.event.client_payload.name || github.event.inputs.name }}
+        run: |
+          if ! printf '%s' "$CITY_SLUG" | grep -Eq '^[a-z0-9-]{1,80}$'; then echo "::error::bad slug"; exit 1; fi
+          if [ ! -f "../cities/$CITY_SLUG.html" ]; then echo "No page for $CITY_SLUG (under 2 stickers): nothing to rebuild"; exit 0; fi
+          node -e "import('./v3/build.js').then(async m => { await m.buildCities([process.env.CITY_NAME]); await m.buildCollections(); })"
+
+      - name: Placeholder guard
+        run: node scripts/tests/test-no-raw-placeholders.js
+
+      - name: Commit and push
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CITY_SLUG: ${{ github.event.client_payload.slug || github.event.inputs.slug }}
+        run: |
+          git add cities/ collections/ search-index.json
+          if git diff --cached --quiet; then echo "Nothing changed"; exit 0; fi
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git config --local user.name "github-actions[bot]"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git commit -m "Rebuild city page: $CITY_SLUG (owner edit)"
+          # same retry-with-rebase as the other page workflows
+          PUSHED=0
+          for i in 1 2 3 4 5; do
+            if git push; then PUSHED=1; break; fi
+            git fetch origin main
+            if ! git rebase --autostash -X theirs origin/main; then git rebase --abort || true; fi
+            sleep $(( (RANDOM % 5) + i * 2 ))
+          done
+          if [ "$PUSHED" != "1" ]; then echo "::error::git push failed after 5 attempts"; exit 1; fi

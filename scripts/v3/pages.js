@@ -533,7 +533,8 @@ export function renderCityV3(ctx) {
     const withCoords = stickers.filter(s => s.latitude != null && s.longitude != null).length;
 
     // ── body ──
-    const about = trimToSentences((wiki?.intro || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
+    // cities.description (owner edits it on the page, 01.12) wins over the Wikipedia intro, as for clubs
+    const about = trimToSentences((ctx.description || wiki?.intro || '').replace(/\s*\([^()]*\[[^\]]*\][^()]*\)/g, ''));
     const map = withCoords
         ? `<section class="mapblock" aria-label="Map"><div class="map" id="map" data-city="${escapeHtml(slug)}" role="img" aria-label="Map of ${escapeHtml(cityName)} with the places where stickers were found"><p class="map-off">Map unavailable</p></div></section>`
         : '';

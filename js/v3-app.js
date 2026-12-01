@@ -789,9 +789,9 @@
     });
   })();
 
-  // Owner tools on club pages (js/v3-owner.js): fetched only when the database says this person is the owner.
+  // Owner tools on club and city pages (js/v3-owner.js): fetched only when the database says this person is the owner.
   document.addEventListener('sh:me', function () {
-    if (SH.ownerTools || !document.querySelector('.chead-act [data-key^="club:"]')) return;
+    if (SH.ownerTools || !document.querySelector('.chead-act [data-key^="club:"], .chead-act [data-key^="city:"]')) return;
     SH.ownerTools = true;
     SH.rpc('is_owner').then(function (yes) {
       if (!yes) return;

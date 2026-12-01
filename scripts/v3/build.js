@@ -140,12 +140,13 @@ export async function buildCities(names = null, out = ROOT) {
     const cityWiki = JSON.parse(readFileSync(join(ROOT, 'scripts', 'city-wiki-cache.json'), 'utf-8'));
     const counts = {}; stickers.forEach(s => { const n = s.location.split(',')[0].trim(); if (n) counts[n] = (counts[n] || 0) + 1; });
     // coat of arms (cities.icon_url, Wikidata/Commons, 30.11) shown in the page head
-    const icons = Object.fromEntries((await all(() => sb.from('cities').select('slug, icon_url'))).map(c => [c.slug, c.icon_url]));
+    const rows = await all(() => sb.from('cities').select('slug, icon_url, description'));
+    const icons = Object.fromEntries(rows.map(c => [c.slug, c.icon_url])), descs = Object.fromEntries(rows.map(c => [c.slug, c.description]));
     for (const name of names || Object.keys(counts).filter(n => counts[n] >= 2)) {
         const group = stickers.filter(s => s.location.split(',')[0].trim() === name);
         if (!group.length) { console.log(`  · city ${name}: no stickers, skipped`); continue; }
         const slug = cityToSlug(name);
-        writePages(out, renderCityPagesV3({ name, slug, stickers: group, clubsMap, wiki: cityWiki[name], iconUrl: icons[slug] || null }), `cities/${slug}`);
+        writePages(out, renderCityPagesV3({ name, slug, stickers: group, clubsMap, wiki: cityWiki[name], iconUrl: icons[slug] || null, description: descs[slug] || null }), `cities/${slug}`);
     }
 }
 
