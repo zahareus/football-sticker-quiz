@@ -13,6 +13,7 @@
     cov.appendChild(im(it.imgs[0])); side.appendChild(im(it.imgs[1])); side.appendChild(im(it.imgs[2])); cov.appendChild(side);
     var b = el('span', it.k === 'club' || it.k === 'city' ? 'col-flag col-crest' : 'col-flag');
     if (it.iconUrl) { var ci = el('img'); ci.src = it.iconUrl; ci.alt = ''; ci.width = ci.height = 28; ci.loading = 'lazy'; b.appendChild(ci); } // crest / coat of arms
+    else if (it.col) b.appendChild(SH.colIcon(it.col));
     else if (SH.ICON[it.k]) b.innerHTML = SH.ICON[it.k]; else b.textContent = it.k === 'country' ? SH.flag(it.cc) : (it.icon || '⚽');
     b.setAttribute('aria-hidden', 'true'); cov.appendChild(b);
     var t1 = el('span', 't1');
@@ -24,7 +25,7 @@
   // collections of people → the same shape as index items
   function fromRest(c) {
     var items = c.collection_items || [], n = items.length;
-    return { k: 'collection', name: c.name, icon: c.icon_emoji, url: '/c.html?id=' + c.id, n: n, newest: c.id, cc: '', f: SH.fold(c.name),
+    return { k: 'collection', name: c.name, icon: c.icon_emoji, col: c, url: '/c.html?id=' + c.id, n: n, newest: c.id, cc: '', f: SH.fold(c.name),
       imgs: items.map(function (x) { return x.stickers && SH.thumb(x.stickers.image_url); }).filter(Boolean).slice(0, 3),
       line: 'By ' + ((c.profiles && c.profiles.display_name) || 'a member') + ', ' + plural(n, 'sticker') };
   }

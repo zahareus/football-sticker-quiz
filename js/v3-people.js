@@ -58,7 +58,7 @@
     var imgs = (col.collection_items || []).map(function (x) { return x.stickers && x.stickers.image_url; }).filter(Boolean);
     var im = function (u) { if (!u) return el('i'); var i = el('img'); i.src = thumb(u); i.alt = ''; i.loading = 'lazy'; return i; };
     cov.appendChild(im(imgs[0])); side.appendChild(im(imgs[1])); side.appendChild(im(imgs[2])); cov.appendChild(side);
-    var ic = el('span', 'col-flag', col.icon_emoji || '⚽'); ic.setAttribute('aria-hidden', 'true'); cov.appendChild(ic);
+    var ic = el('span', 'col-flag'); ic.appendChild(SH.colIcon(col)); ic.setAttribute('aria-hidden', 'true'); cov.appendChild(ic);
     if (col.is_private) cov.appendChild(el('span', 'tag tag--do badge', 'Private'));
     var n = (col.collection_items || []).length;
     a.appendChild(cov); a.appendChild(el('span', 't1', col.name));
@@ -72,6 +72,8 @@
     if (followKey) { var b = el('a', 'btn btn--sm', 'Follow'); b.href = '/me.html'; b.dataset.action = 'follow'; b.dataset.key = followKey; b.setAttribute('aria-label', 'Follow ' + name); li.appendChild(b); }
     return li;
   }
+  var ICONS = SH.SB + '/storage/v1/object/public/stickers/icons/';
+  var crest = function (u) { if (!u || u.indexOf(ICONS) !== 0) return null; var i = el('img', 'crest'); i.src = u; i.alt = ''; return i; }; // own Storage only
   var ico = function (t) { var s = el('span', 'ico', t); s.setAttribute('aria-hidden', 'true'); return s; };
   var avatar = function (p, cls) {
     if (p && p.avatar_url) { var i = el('img', cls || 'ini'); i.src = p.avatar_url; i.alt = ''; i.referrerPolicy = 'no-referrer'; return i; }
@@ -99,7 +101,7 @@
     Promise.all([
       rest('profiles?select=id,display_name,avatar_url,country&id=eq.' + uid),
       rest('stickers?select=id,image_url,location,clubs(name)&author_id=eq.' + uid + '&order=id.desc&limit=1000'), // ponytail: one request; the biggest author has 431. Paginate if anyone nears 1000 (PostgREST max rows)
-      rest('collections?select=id,name,icon_emoji,is_private,collection_items(added_at,stickers(image_url))&collection_items.order=added_at.desc&owner_id=eq.' + uid + '&order=created_at.desc'), // ponytail: all items to count them; people's collections are small
+      rest('collections?select=id,name,icon_emoji,icon_url,is_private,collection_items(added_at,stickers(image_url))&collection_items.order=added_at.desc&owner_id=eq.' + uid + '&order=created_at.desc'), // ponytail: all items to count them; people's collections are small
       mine ? SH.rpc('my_stickers', {}, true) : Promise.resolve([]),
       rest('follows?select=follower_id&target_type=eq.user&target_key=eq.' + uid + '&limit=1000') // follower lists are public (014)
     ]).then(function (r) {
@@ -168,10 +170,10 @@
       var keys = {}; rows.forEach(function (r) { (keys[r.target_type] = keys[r.target_type] || []).push(r.target_key); });
       var L = [
         ['user', 'People', function (k) { return rest('profiles?select=id,display_name,avatar_url&id=' + inList(k)).then(function (x) { return x.map(function (p) { return row('/u.html?id=' + p.id, avatar(p), p.display_name || 'Member', 'Member', 'user:' + p.id); }); }); }],
-        ['club', 'Clubs', function (k) { return SH.get('clubs?select=id,name&id=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/clubs/' + c.id + '.html', ico(flagOf(c.name) || '⚽'), nf(c.name), 'Club', 'club:' + c.id); }); }); }],
+        ['club', 'Clubs', function (k) { return SH.get('clubs?select=id,name,icon_url&id=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/clubs/' + c.id + '.html', crest(c.icon_url) || ico(flagOf(c.name) || '⚽'), nf(c.name), 'Club', 'club:' + c.id); }); }); }],
         ['country', 'Countries', function (k) { return SH.get('countries?select=code,name,flag&code=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/countries/' + c.code + '.html', ico(c.flag || ''), c.name, 'Country', 'country:' + c.code); }); }); }],
-        ['city', 'Cities', function (k) { return SH.get('cities?select=slug,name&slug=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/cities/' + c.slug + '.html', ico('📍'), c.name, 'City', 'city:' + c.slug); }); }); }],
-        ['collection', 'Collections', function (k) { return rest('collections?select=id,name,icon_emoji&id=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/c.html?id=' + c.id, ico(c.icon_emoji || '⚽'), c.name, 'Collection', 'collection:' + c.id); }); }); }]
+        ['city', 'Cities', function (k) { return SH.get('cities?select=slug,name,icon_url&slug=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/cities/' + c.slug + '.html', crest(c.icon_url) || ico('📍'), c.name, 'City', 'city:' + c.slug); }); }); }],
+        ['collection', 'Collections', function (k) { return rest('collections?select=id,name,icon_emoji,icon_url&id=' + inList(k)).then(function (x) { return x.map(function (c) { var ci = ico(''); ci.appendChild(SH.colIcon(c)); return row('/c.html?id=' + c.id, ci, c.name, 'Collection', 'collection:' + c.id); }); }); }]
       ].filter(function (g) { return keys[g[0]]; }); // an empty block is removed (DESIGN 7b)
       return Promise.all(L.map(function (g) { return g[2](keys[g[0]]); })).then(function (lists) {
         lists.forEach(function (rowsOf, i) {
@@ -223,12 +225,12 @@
 
   // ── a collection ──
   function collection(id) {
-    rest('collections?select=id,name,description,icon_emoji,is_private,owner_id,profiles(display_name)&id=eq.' + id).then(function (r) {
+    rest('collections?select=id,name,description,icon_emoji,icon_url,is_private,owner_id,profiles(display_name)&id=eq.' + id).then(function (r) {
       var c = r[0]; if (!c) return notHere(); // someone else's private one looks exactly like a missing one
       var mine = SH.me && SH.actor() === c.owner_id;
       return rest('collection_items?select=added_at,stickers(id,image_url,location,clubs(name))&collection_id=eq.' + id + '&order=added_at.desc&limit=200').then(function (items) {
         say(''); document.title = c.name + ' | StickerHunt';
-        var cover = el('span', 'cover cover--icon', c.icon_emoji || '⚽'); cover.setAttribute('aria-hidden', 'true');
+        var cover = el('span', 'cover cover--icon'); cover.appendChild(SH.colIcon(c)); cover.setAttribute('aria-hidden', 'true');
         var kind = null;
         if (c.is_private) { kind = el('p', 'kind'); kind.appendChild(el('span', 'tag tag--do', 'Private')); kind.appendChild(document.createTextNode('Only you can see it')); }
         var st = items.filter(function (x) { return x.stickers; });
@@ -236,8 +238,8 @@
         var acts = [];
         if (mine) {
           acts.push(btn('Edit name, description and icon', '', function () {
-            SH.collectionForm({ title: 'Edit the collection', submit: 'Save', initial: { name: c.name, description: c.description, icon: c.icon_emoji, is_private: c.is_private }, done: function (v) {
-              return SH.rpc('update_collection', { p_id: c.id, p_name: v.name, p_description: v.description, p_icon_emoji: v.icon, p_icon_url: null, p_is_private: v.is_private }, true).then(function () { location.reload(); });
+            SH.collectionForm({ title: 'Edit the collection', submit: 'Save', initial: { name: c.name, description: c.description, icon: c.icon_emoji, icon_url: c.icon_url, is_private: c.is_private }, done: function (v) {
+              return SH.rpc('update_collection', { p_id: c.id, p_name: v.name, p_description: v.description, p_icon_emoji: v.icon, p_icon_url: v.icon_url || null, p_is_private: v.is_private }, true).then(function () { location.reload(); });
             } });
           }));
           var armed = false, del = btn('Delete', '', function () {

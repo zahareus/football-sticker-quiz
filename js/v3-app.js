@@ -11,6 +11,30 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   };
 
+  // A collection's icon: its uploaded image (029: only files from the collection-icons bucket), else its emoji.
+  var COLICON = SB + '/storage/v1/object/public/collection-icons/';
+  SH.colIcon = function (c) {
+    var u = c && c.icon_url;
+    if (u && u.indexOf(COLICON) === 0 && /^[0-9a-f-]{36}\/[A-Za-z0-9_-]{1,64}\.(webp|png|jpe?g)$/.test(u.slice(COLICON.length))) {
+      var i = document.createElement('img'); i.className = 'colimg'; i.src = u; i.alt = ''; i.loading = 'lazy'; return i;
+    }
+    return document.createTextNode((c && c.icon_emoji) || '⚽');
+  };
+  // The picked file → a 256 px square (centre crop), webp where the browser can write it, else png.
+  SH.squareIcon = function (file) {
+    return createImageBitmap(file).then(function (bm) {
+      var S = 256, cv = document.createElement('canvas'), k = Math.min(bm.width, bm.height);
+      cv.width = cv.height = S;
+      cv.getContext('2d').drawImage(bm, (bm.width - k) / 2, (bm.height - k) / 2, k, k, 0, 0, S, S);
+      return new Promise(function (ok, no) { cv.toBlob(function (b) { b ? ok(b) : no(new Error('encode')); }, 'image/webp', 0.85); });
+    });
+  };
+  SH.uploadColIcon = function (blob) {
+    var ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/jpeg' ? 'jpg' : 'png';
+    var path = SH.actor() + '/' + Date.now() + '.' + ext;
+    return SH.db().then(function (c) { return c.storage.from('collection-icons').upload(path, blob, { contentType: blob.type, upsert: false }); })
+      .then(function (r) { if (r.error) throw r.error; return COLICON + path; });
+  };
   SH.el = function (tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -262,7 +286,7 @@
   var mine = null, savedIn = {};
   function loadMine(sid) {
     return SH.db().then(function (c) {
-      return c.from('collections').select('id,name,icon_emoji,is_private,collection_items(count)')
+      return c.from('collections').select('id,name,icon_emoji,icon_url,is_private,collection_items(count)')
         .eq('owner_id', SH.actor()).order('created_at', { ascending: false });
     }).then(function (r) {
       if (r.error) throw r.error;
@@ -318,7 +342,7 @@
     var ul = SH.el('ul', 'part');
     mine.forEach(function (m) {
       var li = SH.el('li'), row = SH.el('span', 'prow'), txt = SH.el('span');
-      row.appendChild(SH.el('span', 'ico', m.icon_emoji || '⚽'));
+      var ic0 = SH.el('span', 'ico'); ic0.appendChild(SH.colIcon(m)); row.appendChild(ic0);
       if (!m.collection_items[0]) m.collection_items[0] = { count: 0 };
       var small = SH.el('small');
       var nm = SH.el('a', null, m.name); nm.href = '/c.html?id=' + m.id; // open the collection straight from the Save window
@@ -352,10 +376,33 @@
     var form = SH.el('form', 'stack'); form.noValidate = true;
     var v = o.initial || {};
     var icon = v.icon || ICONS[Math.floor(Math.random() * ICONS.length)];
-    var row = SH.el('div', 'icon-row'), big = SH.el('span', 'icon-big', icon);
+    var iconUrl = v.icon_url || null, blob = null, preview = null; // an image wins over the emoji; blob = picked, not uploaded yet
+    var row = SH.el('div', 'icon-row'), big = SH.el('span', 'icon-big');
+    var drawIcon = function () {
+      big.textContent = '';
+      if (blob) { var im = SH.el('img', 'colimg'); im.src = preview; im.alt = ''; big.appendChild(im); }
+      else big.appendChild(SH.colIcon({ icon_url: iconUrl, icon_emoji: icon }));
+      var img = !!(blob || iconUrl); // emoji: Pick another + Upload image; image: Change image + Use emoji (one line)
+      emo.hidden = !img; pick.hidden = img; up.textContent = img ? 'Change image' : 'Upload image';
+    };
     var pick = SH.el('button', 'btn btn--sm', 'Pick another'); pick.type = 'button';
-    pick.addEventListener('click', function () { icon = ICONS[(ICONS.indexOf(icon) + 1) % ICONS.length]; big.textContent = icon; });
-    big.setAttribute('aria-hidden', 'true'); row.appendChild(big); row.appendChild(pick);
+    pick.addEventListener('click', function () { icon = ICONS[(ICONS.indexOf(icon) + 1) % ICONS.length]; blob = null; iconUrl = null; drawIcon(); });
+    var file = SH.el('input'); file.type = 'file'; file.accept = 'image/*'; file.hidden = true;
+    var up = SH.el('button', 'btn btn--sm', 'Upload image'); up.type = 'button';
+    up.addEventListener('click', function () { file.click(); });
+    var emo = SH.el('button', 'btn btn--sm', 'Use emoji'); emo.type = 'button';
+    emo.addEventListener('click', function () { blob = null; iconUrl = null; drawIcon(); });
+    var ierr = SH.el('p', 'err'); ierr.hidden = true;
+    file.addEventListener('change', function () {
+      var f = file.files[0]; file.value = ''; if (!f) return;
+      ierr.hidden = true;
+      SH.squareIcon(f).then(function (b) {
+        if (preview) URL.revokeObjectURL(preview);
+        blob = b; preview = URL.createObjectURL(b); drawIcon();
+      }, function () { ierr.textContent = 'This image cannot be read here. Try a JPG or PNG'; ierr.hidden = false; });
+    });
+    big.setAttribute('aria-hidden', 'true'); [big, pick, up, emo, file].forEach(function (x) { row.appendChild(x); });
+    drawIcon();
     var field = function (id, label, el) { var f = SH.el('div', 'field'), l = SH.el('label', null, label); l.htmlFor = el.id = id; f.appendChild(l); f.appendChild(el); return f; };
     var name = SH.el('input'); name.maxLength = 60; name.placeholder = 'For example Away days'; name.value = v.name || '';
     var desc = SH.el('textarea'); desc.maxLength = 300; desc.placeholder = 'What is this collection about'; desc.value = v.description || '';
@@ -364,13 +411,14 @@
     chk.appendChild(box); chk.appendChild(document.createTextNode(' Keep this collection private. Only you can see it'));
     var go = SH.el('button', 'btn btn--primary btn--wide', o.submit); go.type = 'submit';
     var fail = SH.el('p', 'err'); fail.hidden = true;
-    [row, nameF, field('ncd', 'Description (optional)', desc), chk, fail, go].forEach(function (x) { form.appendChild(x); });
+    [row, ierr, nameF, field('ncd', 'Description (optional)', desc), chk, fail, go].forEach(function (x) { form.appendChild(x); });
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var n = name.value.trim();
       if (!n) { err.textContent = 'Give the collection a name'; err.hidden = false; name.focus(); return; }
       err.hidden = true; fail.hidden = true; go.disabled = true; go.textContent = 'Saving…';
-      o.done({ name: n, description: desc.value.trim() || null, icon: icon, is_private: box.checked })
+      (blob ? SH.uploadColIcon(blob) : Promise.resolve(iconUrl))
+        .then(function (u) { iconUrl = u; blob = null; return o.done({ name: n, description: desc.value.trim() || null, icon: icon, icon_url: u, is_private: box.checked }); })
         .then(function () { d.close(); })
         .catch(function (er) {
           if (SH.lost(er, o.anchor || go)) { d.close(); return; }
@@ -383,13 +431,13 @@
     return d;
   };
   SH.createCollection = function (v) {
-    return SH.rpc('create_collection', { p_name: v.name, p_description: v.description, p_icon_emoji: v.icon, p_is_private: v.is_private }, true);
+    return SH.rpc('create_collection', { p_name: v.name, p_description: v.description, p_icon_emoji: v.icon, p_icon_url: v.icon_url || null, p_is_private: v.is_private }, true);
   };
 
   function create(a) {
     SH.collectionForm({ title: 'Create a collection', submit: 'Create and save the sticker', anchor: a, done: function (v) {
       return SH.createCollection(v).then(function (cid) {
-        mine.unshift({ id: cid, name: v.name, icon_emoji: v.icon, is_private: v.is_private, collection_items: [{ count: 0 }] });
+        mine.unshift({ id: cid, name: v.name, icon_emoji: v.icon, icon_url: v.icon_url || null, is_private: v.is_private, collection_items: [{ count: 0 }] });
         return saveTo(a, cid, true);
       });
     } });
@@ -546,7 +594,7 @@
   SH.findCollections = function (q, limit) {
     var c = String(q).replace(/[*%,()\\"]/g, ' ').trim().slice(0, 60);
     if (c.length < 2) return Promise.resolve([]);
-    return SH.get('collections?select=id,name,icon_emoji,profiles(display_name),collection_items(stickers(image_url))&is_private=eq.false'
+    return SH.get('collections?select=id,name,icon_emoji,icon_url,profiles(display_name),collection_items(stickers(image_url))&is_private=eq.false'
       + '&name=ilike.' + encodeURIComponent('*' + c + '*') + '&order=created_at.desc&limit=' + limit);
   };
   SH.thumb = function (u) { // same thumbnails as the static tiles (pages.js squareImg)
