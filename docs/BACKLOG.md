@@ -17,6 +17,11 @@ the same area.
   `api/enrich-club.js` reads `can_upload` with the user token: switch it to the helper (its only caller `club-create.html`
   redirects to /add.html). Premortem agent + owner test (crest upload, Add a sticker, Act as) + `/claude-security` scan.
 
+- **After 030 (owner review), premortem 01.12:** `/s.html` withdraw uses the page-wide Act as, so a sticker added
+  "as" another virtual author cannot be withdrawn there (use Reject in /admin.html); `reconcile-stickers.js` looks back
+  7 days by `created_at` (approve within a week, or switch it to `approved_at`); the owner gets an "approved" notification
+  for their own stickers (noise).
+
 ## Upload UX (after 3.0)
 
 - **Dither reveal while a sticker uploads** (idea 01.12.2026, Victor). Reference:
