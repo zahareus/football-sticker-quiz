@@ -1,284 +1,304 @@
 {
- "a-coruna": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-a-coruna.png",
-  "source": "https://en.wikipedia.org/wiki/A_Coru%C3%B1a",
-  "file": "Escudo de A Coruña.svg",
-  "license": "Public domain"
- },
- "alicante": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-alicante.png",
-  "source": "https://en.wikipedia.org/wiki/Alicante",
-  "file": "Escut d'Alacant.svg",
-  "license": "CC BY-SA 4.0"
- },
- "amsterdam": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-amsterdam.png",
-  "source": "https://en.wikipedia.org/wiki/Amsterdam",
-  "file": "Wapen van Amsterdam.svg",
-  "license": "Public domain"
- },
- "angers": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-angers.png",
-  "source": "https://en.wikipedia.org/wiki/Angers",
-  "file": "Blason d'Angers.svg",
-  "license": "CC BY-SA 3.0"
- },
- "arras": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-arras.png",
-  "source": "https://en.wikipedia.org/wiki/Arras",
-  "file": "Blason ville fr Arras (Pas-de-Calais).svg",
-  "license": "CC BY-SA 4.0"
- },
- "barcelona": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-barcelona.png",
-  "source": "https://en.wikipedia.org/wiki/Barcelona",
-  "file": "Coat of Arms of Barcelona.svg",
-  "license": "CC BY-SA 3.0"
- },
- "basel": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-basel.png",
-  "source": "https://en.wikipedia.org/wiki/Basel",
-  "file": "Wappen Basel-Stadt matt.svg",
-  "license": "Public domain"
- },
- "brussels": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-brussels.png",
-  "source": "https://en.wikipedia.org/wiki/City_of_Brussels",
-  "file": "Insigne Bruxellarum coronatum.svg",
-  "license": "CC BY-SA 4.0"
- },
- "budapest": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-budapest.png",
-  "source": "https://en.wikipedia.org/wiki/Budapest",
-  "file": "Coa Hungary Town Budapest big.svg",
-  "license": "Public domain"
- },
- "calais": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-calais.png",
-  "source": "https://en.wikipedia.org/wiki/Calais",
-  "file": "Coat of Arms of Calais.svg",
-  "license": "CC BY-SA 4.0"
- },
- "cartagena": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-cartagena.png",
-  "source": "https://en.wikipedia.org/wiki/Cartagena%2C_Spain",
-  "file": "Escudo Cartagena.svg",
-  "license": "CC BY-SA 4.0"
- },
- "cascais": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-cascais.png",
-  "source": "https://en.wikipedia.org/wiki/Cascais",
-  "file": "CSC.png",
-  "license": "CC BY-SA 3.0"
- },
- "delft": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-delft.png",
-  "source": "https://en.wikipedia.org/wiki/Delft",
-  "file": "Coat of arms of Delft.svg",
-  "license": "Public domain"
- },
- "dubrovnik": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-dubrovnik.png",
-  "source": "https://en.wikipedia.org/wiki/Dubrovnik",
-  "file": "Dubrovnik grb.svg",
-  "license": "CC BY-SA 3.0"
- },
- "dunkirk": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-dunkirk.png",
-  "source": "https://en.wikipedia.org/wiki/Dunkirk",
-  "file": "Greater Coat of Arms of Dunkerque.svg",
-  "license": "CC BY-SA 3.0"
- },
- "dusseldorf": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-dusseldorf.png",
-  "source": "https://en.wikipedia.org/wiki/D%C3%BCsseldorf",
-  "file": "DEU Düsseldorf COA.svg",
-  "license": "Public domain"
- },
- "elche": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-elche.png",
-  "source": "https://en.wikipedia.org/wiki/Elche",
-  "file": "Escut d'Elx.svg",
-  "license": "Public domain"
- },
- "freiburg-im-breisgau": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-freiburg-im-breisgau.png",
-  "source": "https://en.wikipedia.org/wiki/Freiburg_im_Breisgau",
-  "file": "DEU Freiburg im Breisgau COA.svg",
-  "license": "Public domain"
- },
- "haarlem": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-haarlem.png",
-  "source": "https://en.wikipedia.org/wiki/Haarlem",
-  "file": "Wapen Haarlem.svg",
-  "license": "Public domain"
- },
- "istanbul": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-istanbul.png",
-  "source": "https://en.wikipedia.org/wiki/Istanbul",
-  "file": "Coat of arms İstanbul.svg",
-  "license": "Public domain"
- },
- "kammerstein": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-kammerstein.png",
-  "source": "https://en.wikipedia.org/wiki/Kammerstein",
-  "file": "DEU Kammerstein COA.svg",
-  "license": "Public domain"
- },
- "lens": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-lens.png",
-  "source": "https://en.wikipedia.org/wiki/Lens%2C_Pas-de-Calais",
-  "file": "Blason ville fr Lens (Pas-de-Calais).svg",
-  "license": "CC BY-SA 4.0"
- },
- "lille": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-lille.png",
-  "source": "https://en.wikipedia.org/wiki/Lille",
-  "file": "Blason ville fr Lille (Nord).svg",
-  "license": "CC BY-SA 3.0"
- },
- "lisbon": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-lisbon.png",
-  "source": "https://en.wikipedia.org/wiki/Lisbon",
-  "file": "Coat of Arms of Lisbon.svg",
-  "license": "CC BY-SA 3.0"
- },
- "maastricht": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-maastricht.png",
-  "source": "https://en.wikipedia.org/wiki/Maastricht",
-  "file": "Wapen van Maastricht.svg",
-  "license": "Public domain"
- },
- "madrid": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-madrid.png",
-  "source": "https://en.wikipedia.org/wiki/Madrid",
-  "file": "Escudo de Madrid.svg",
-  "license": "CC BY-SA 3.0"
- },
- "milan": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-milan.png",
-  "source": "https://en.wikipedia.org/wiki/Milan",
-  "file": "CoA Città di Milano.svg",
-  "license": "CC BY-SA 3.0"
- },
- "mulhouse": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-mulhouse.png",
-  "source": "https://en.wikipedia.org/wiki/Mulhouse",
-  "file": "Blason Mulhouse.svg",
-  "license": "CC BY-SA 3.0"
- },
- "murcia": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-murcia.png",
-  "source": "https://en.wikipedia.org/wiki/Murcia",
-  "file": "Escudo de Murcia.svg",
-  "license": "Public domain"
- },
- "nantes": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-nantes.png",
-  "source": "https://en.wikipedia.org/wiki/Nantes",
-  "file": "Blason Nantes.svg",
-  "license": "CC BY-SA 3.0"
- },
- "offenburg": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-offenburg.png",
-  "source": "https://en.wikipedia.org/wiki/Offenburg",
-  "file": "DEU Offenburg COA.svg",
-  "license": "Public domain"
- },
- "orihuela": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-orihuela.png",
-  "source": "https://en.wikipedia.org/wiki/Orihuela",
-  "file": "Escut d'Oriola.svg",
-  "license": "CC BY-SA 4.0"
- },
- "porto": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-porto.png",
-  "source": "https://en.wikipedia.org/wiki/Porto",
-  "file": "Porto COA.svg",
-  "license": "CC BY-SA 3.0"
- },
- "prague": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-prague.png",
-  "source": "https://en.wikipedia.org/wiki/Prague",
-  "file": "Coat of arms of Prague.svg",
-  "license": "Public domain"
- },
- "riga": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-riga.png",
-  "source": "https://en.wikipedia.org/wiki/Riga",
-  "file": "Greater Coat of Arms of Riga - for display.svg",
-  "license": "Public domain"
- },
- "salzburg": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-salzburg.png",
-  "source": "https://en.wikipedia.org/wiki/Salzburg",
-  "file": "AUT Salzburg (Stadt) COA.svg",
-  "license": "Public domain"
- },
- "santiago-de-compostela": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-santiago-de-compostela.png",
-  "source": "https://en.wikipedia.org/wiki/Santiago_de_Compostela",
-  "file": "Escudo de Santiago de Compostela.svg",
-  "license": "CC BY-SA 4.0"
- },
- "seville": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-seville.png",
-  "source": "https://en.wikipedia.org/wiki/Seville",
-  "file": "Escudo de Sevilla (Sevilla).svg",
-  "license": "CC BY-SA 4.0"
- },
- "strasbourg": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-strasbourg.png",
-  "source": "https://en.wikipedia.org/wiki/Strasbourg",
-  "file": "Greater coat of arms of Strasbourg.svg",
-  "license": "CC BY-SA 3.0"
- },
- "stuttgart": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-stuttgart.png",
-  "source": "https://en.wikipedia.org/wiki/Stuttgart",
-  "file": "DEU Stuttgart COA.svg",
-  "license": "Public domain"
- },
- "tallinn": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-tallinn.png",
-  "source": "https://en.wikipedia.org/wiki/Tallinn",
-  "file": "Tallinn wapen.svg",
-  "license": "Public domain"
- },
- "the-hague": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-the-hague.png",
-  "source": "https://en.wikipedia.org/wiki/The_Hague",
-  "file": "Den Haag wapen.svg",
-  "license": "Public domain"
- },
- "torrevieja": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-torrevieja.png",
-  "source": "https://en.wikipedia.org/wiki/Torrevieja",
-  "file": "Escut de Torrevella (2001).svg",
-  "license": "CC BY-SA 4.0"
- },
- "valencia": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-valencia.png",
-  "source": "https://en.wikipedia.org/wiki/Valencia",
-  "file": "Escut de València.svg",
-  "license": "CC BY-SA 4.0"
- },
- "vienna": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-vienna.png",
-  "source": "https://en.wikipedia.org/wiki/Vienna",
-  "file": "Wien Wappen.svg",
-  "license": "Public domain"
- },
- "vigo": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-vigo.png",
-  "source": "https://en.wikipedia.org/wiki/Vigo",
-  "file": "EscudoVigo.svg",
-  "license": "CC BY-SA 3.0"
- },
- "vila-nova-de-gaia": {
-  "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-vila-nova-de-gaia.png",
-  "source": "https://en.wikipedia.org/wiki/Vila_Nova_de_Gaia",
-  "file": "Vila Nova de Gaia COA.svg",
-  "license": "CC BY-SA 3.0"
- }
+  "a-coruna": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-a-coruna.png",
+    "source": "https://en.wikipedia.org/wiki/A_Coru%C3%B1a",
+    "file": "Escudo de A Coruña.svg",
+    "license": "Public domain"
+  },
+  "alicante": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-alicante.png",
+    "source": "https://en.wikipedia.org/wiki/Alicante",
+    "file": "Escut d'Alacant.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "amsterdam": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-amsterdam.png",
+    "source": "https://en.wikipedia.org/wiki/Amsterdam",
+    "file": "Wapen van Amsterdam.svg",
+    "license": "Public domain"
+  },
+  "angers": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-angers.png",
+    "source": "https://en.wikipedia.org/wiki/Angers",
+    "file": "Blason d'Angers.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "antalya": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-antalya.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Antalya_B%C3%BCy%C3%BCk%C5%9Fehir_Belediyesi_Logo.png",
+    "file": "Antalya Büyükşehir Belediyesi Logo.png",
+    "license": "CC BY-SA 4.0",
+    "note": "municipal emblem cropped from the logo (no coat of arms), 01.12"
+  },
+  "arras": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-arras.png",
+    "source": "https://en.wikipedia.org/wiki/Arras",
+    "file": "Blason ville fr Arras (Pas-de-Calais).svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "barcelona": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-barcelona.png",
+    "source": "https://en.wikipedia.org/wiki/Barcelona",
+    "file": "Coat of Arms of Barcelona.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "basel": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-basel.png",
+    "source": "https://en.wikipedia.org/wiki/Basel",
+    "file": "Wappen Basel-Stadt matt.svg",
+    "license": "Public domain"
+  },
+  "brussels": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-brussels.png",
+    "source": "https://en.wikipedia.org/wiki/City_of_Brussels",
+    "file": "Insigne Bruxellarum coronatum.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "budapest": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-budapest.png",
+    "source": "https://en.wikipedia.org/wiki/Budapest",
+    "file": "Coa Hungary Town Budapest big.svg",
+    "license": "Public domain"
+  },
+  "budva": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-budva.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Budva-grb.gif",
+    "file": "Budva-grb.gif",
+    "license": "Public domain"
+  },
+  "calais": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-calais.png",
+    "source": "https://en.wikipedia.org/wiki/Calais",
+    "file": "Coat of Arms of Calais.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "cartagena": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-cartagena.png",
+    "source": "https://en.wikipedia.org/wiki/Cartagena%2C_Spain",
+    "file": "Escudo Cartagena.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "cascais": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-cascais.png",
+    "source": "https://en.wikipedia.org/wiki/Cascais",
+    "file": "CSC.png",
+    "license": "CC BY-SA 3.0"
+  },
+  "delft": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-delft.png",
+    "source": "https://en.wikipedia.org/wiki/Delft",
+    "file": "Coat of arms of Delft.svg",
+    "license": "Public domain"
+  },
+  "dubrovnik": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-dubrovnik.png",
+    "source": "https://en.wikipedia.org/wiki/Dubrovnik",
+    "file": "Dubrovnik grb.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "dunkirk": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-dunkirk.png",
+    "source": "https://en.wikipedia.org/wiki/Dunkirk",
+    "file": "Greater Coat of Arms of Dunkerque.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "dusseldorf": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-dusseldorf.png",
+    "source": "https://en.wikipedia.org/wiki/D%C3%BCsseldorf",
+    "file": "DEU Düsseldorf COA.svg",
+    "license": "Public domain"
+  },
+  "elche": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-elche.png",
+    "source": "https://en.wikipedia.org/wiki/Elche",
+    "file": "Escut d'Elx.svg",
+    "license": "Public domain"
+  },
+  "freiburg-im-breisgau": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-freiburg-im-breisgau.png",
+    "source": "https://en.wikipedia.org/wiki/Freiburg_im_Breisgau",
+    "file": "DEU Freiburg im Breisgau COA.svg",
+    "license": "Public domain"
+  },
+  "haarlem": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-haarlem.png",
+    "source": "https://en.wikipedia.org/wiki/Haarlem",
+    "file": "Wapen Haarlem.svg",
+    "license": "Public domain"
+  },
+  "istanbul": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-istanbul.png",
+    "source": "https://en.wikipedia.org/wiki/Istanbul",
+    "file": "Coat of arms İstanbul.svg",
+    "license": "Public domain"
+  },
+  "kammerstein": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-kammerstein.png",
+    "source": "https://en.wikipedia.org/wiki/Kammerstein",
+    "file": "DEU Kammerstein COA.svg",
+    "license": "Public domain"
+  },
+  "lens": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-lens.png",
+    "source": "https://en.wikipedia.org/wiki/Lens%2C_Pas-de-Calais",
+    "file": "Blason ville fr Lens (Pas-de-Calais).svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "lille": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-lille.png",
+    "source": "https://en.wikipedia.org/wiki/Lille",
+    "file": "Blason ville fr Lille (Nord).svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "lisbon": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-lisbon.png",
+    "source": "https://en.wikipedia.org/wiki/Lisbon",
+    "file": "Coat of Arms of Lisbon.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "maastricht": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-maastricht.png",
+    "source": "https://en.wikipedia.org/wiki/Maastricht",
+    "file": "Wapen van Maastricht.svg",
+    "license": "Public domain"
+  },
+  "madrid": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-madrid.png",
+    "source": "https://en.wikipedia.org/wiki/Madrid",
+    "file": "Escudo de Madrid.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "milan": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-milan.png",
+    "source": "https://en.wikipedia.org/wiki/Milan",
+    "file": "CoA Città di Milano.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "mulhouse": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-mulhouse.png",
+    "source": "https://en.wikipedia.org/wiki/Mulhouse",
+    "file": "Blason Mulhouse.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "murcia": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-murcia.png",
+    "source": "https://en.wikipedia.org/wiki/Murcia",
+    "file": "Escudo de Murcia.svg",
+    "license": "Public domain"
+  },
+  "nantes": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-nantes.png",
+    "source": "https://en.wikipedia.org/wiki/Nantes",
+    "file": "Blason Nantes.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "offenburg": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-offenburg.png",
+    "source": "https://en.wikipedia.org/wiki/Offenburg",
+    "file": "DEU Offenburg COA.svg",
+    "license": "Public domain"
+  },
+  "orihuela": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-orihuela.png",
+    "source": "https://en.wikipedia.org/wiki/Orihuela",
+    "file": "Escut d'Oriola.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "pendik": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-pendik.png",
+    "source": "https://commons.wikimedia.org/wiki/File:Pendik_Belediyesi_logo.svg",
+    "file": "Pendik Belediyesi logo.svg",
+    "license": "Public domain",
+    "note": "municipal emblem cropped from the logo (no coat of arms), 01.12"
+  },
+  "porto": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-porto.png",
+    "source": "https://en.wikipedia.org/wiki/Porto",
+    "file": "Porto COA.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "prague": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-prague.png",
+    "source": "https://en.wikipedia.org/wiki/Prague",
+    "file": "Coat of arms of Prague.svg",
+    "license": "Public domain"
+  },
+  "riga": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-riga.png",
+    "source": "https://en.wikipedia.org/wiki/Riga",
+    "file": "Greater Coat of Arms of Riga - for display.svg",
+    "license": "Public domain"
+  },
+  "salzburg": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-salzburg.png",
+    "source": "https://en.wikipedia.org/wiki/Salzburg",
+    "file": "AUT Salzburg (Stadt) COA.svg",
+    "license": "Public domain"
+  },
+  "santiago-de-compostela": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-santiago-de-compostela.png",
+    "source": "https://en.wikipedia.org/wiki/Santiago_de_Compostela",
+    "file": "Escudo de Santiago de Compostela.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "seville": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-seville.png",
+    "source": "https://en.wikipedia.org/wiki/Seville",
+    "file": "Escudo de Sevilla (Sevilla).svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "strasbourg": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-strasbourg.png",
+    "source": "https://en.wikipedia.org/wiki/Strasbourg",
+    "file": "Greater coat of arms of Strasbourg.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "stuttgart": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-stuttgart.png",
+    "source": "https://en.wikipedia.org/wiki/Stuttgart",
+    "file": "DEU Stuttgart COA.svg",
+    "license": "Public domain"
+  },
+  "tallinn": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-tallinn.png",
+    "source": "https://en.wikipedia.org/wiki/Tallinn",
+    "file": "Tallinn wapen.svg",
+    "license": "Public domain"
+  },
+  "the-hague": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-the-hague.png",
+    "source": "https://en.wikipedia.org/wiki/The_Hague",
+    "file": "Den Haag wapen.svg",
+    "license": "Public domain"
+  },
+  "torrevieja": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-torrevieja.png",
+    "source": "https://en.wikipedia.org/wiki/Torrevieja",
+    "file": "Escut de Torrevella (2001).svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "valencia": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-valencia.png",
+    "source": "https://en.wikipedia.org/wiki/Valencia",
+    "file": "Escut de València.svg",
+    "license": "CC BY-SA 4.0"
+  },
+  "vienna": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-vienna.png",
+    "source": "https://en.wikipedia.org/wiki/Vienna",
+    "file": "Wien Wappen.svg",
+    "license": "Public domain"
+  },
+  "vigo": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-vigo.png",
+    "source": "https://en.wikipedia.org/wiki/Vigo",
+    "file": "EscudoVigo.svg",
+    "license": "CC BY-SA 3.0"
+  },
+  "vila-nova-de-gaia": {
+    "icon_url": "https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/city-vila-nova-de-gaia.png",
+    "source": "https://en.wikipedia.org/wiki/Vila_Nova_de_Gaia",
+    "file": "Vila Nova de Gaia COA.svg",
+    "license": "CC BY-SA 3.0"
+  }
 }
