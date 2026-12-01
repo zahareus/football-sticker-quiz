@@ -88,15 +88,13 @@
     var placeF = field('ap', 'Found in (optional)', place);
     var month = SH.el('input'); month.type = 'month'; month.max = new Date().toISOString().slice(0, 7);
     var monthF = field('am', 'Month and year (optional)', month);
-    var post = SH.el('label', 'check'), box = SH.el('input'); box.type = 'checkbox'; box.checked = owner;
-    post.appendChild(box); post.appendChild(document.createTextNode(' Post it on X')); post.hidden = !owner;
     var fail = SH.el('p', 'err'); fail.hidden = true;
     var label = owner ? 'Add the sticker' : 'Send for review';
     var go = SH.el('button', 'btn btn--primary btn--wide', label); go.type = 'submit';
     var terms = SH.el('p', 'hint', 'By sending you confirm you took the photo yourself. ');
     var ta = SH.el('a', null, 'Terms'); ta.href = '/terms.html'; terms.appendChild(ta);
     clubF.appendChild(cerr); SH.clubField(club, 'ac-list');
-    [clubF, placeF, monthF, post, fail, go, terms].forEach(function (x) { fm.appendChild(x); });
+    [clubF, placeF, monthF, fail, go, terms].forEach(function (x) { fm.appendChild(x); });
     wrap.appendChild(ph); wrap.appendChild(fm); sec.appendChild(wrap);
     club.focus();
 
@@ -115,7 +113,8 @@
         var slow = setTimeout(function () { go.textContent = 'Sending… still uploading'; }, 10000);
         var found = month.value ? (meta.date && meta.date.slice(0, 7) === month.value ? meta.date : month.value + '-01') : null;
         var sameSpot = meta.place && place.value.trim() === meta.place; // coordinates only belong to the place read from the photo
-        return send(cl, place.value.trim() || null, found, sameSpot, box.checked).then(function (st) {
+        // post = false: no social post from uploads (Victor 01.12: X/IG only by hand)
+        return send(cl, place.value.trim() || null, found, sameSpot, false).then(function (st) {
           clearTimeout(slow); sent = true;
           if (owner) done(st, cl); else location.href = '/s.html?id=' + st.id + '&sent=1';
         }, function (er) {

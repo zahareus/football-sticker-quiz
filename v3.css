@@ -308,6 +308,7 @@ main > .my { margin-top: var(--space-lg); }
 .part li.unread + li { border-top-color: transparent; }
 /* add a sticker: step 1 the page is the drop field, step 2 photo next to the form */
 .task { max-width: 960px; margin-top: var(--space-lg); }
+#add .intro { max-width: none; } /* one line over the form on a computer, not a 60ch column (Victor 01.12) */
 .more, .linkish { font-size: var(--text-sm); font-weight: 600; white-space: nowrap; }
 .linkish { padding: 0; border: 0; background: none; color: var(--color-ink); font-family: inherit; text-decoration: underline; cursor: pointer; min-height: 44px; }
 .dropall { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; gap: var(--space-md); padding: var(--space-md) var(--g) var(--g); background: var(--color-paper); }
