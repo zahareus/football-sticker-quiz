@@ -206,7 +206,15 @@
   };
   SH.markFollows = function (root) {
     if (!SH.me) return;
-    SH.loadFollows().then(function () { (root || document).querySelectorAll('[data-action="follow"]').forEach(markFollow); }).catch(function () {});
+    SH.loadFollows().then(function () {
+      (root || document).querySelectorAll('[data-action="follow"]').forEach(markFollow);
+      // Opening a followed page resets its "N new" on the home block (SPEC 014: mark_seen); once per page.
+      var h = document.querySelector('.chead [data-action="follow"]');
+      if (h && !h.dataset.seen && followed[split(h.dataset.key).join(':')]) {
+        h.dataset.seen = '1'; var k = split(h.dataset.key);
+        SH.rpc('mark_seen', { p_type: k[0], p_key: k[1] }, true).catch(function () {});
+      }
+    }).catch(function () {});
   };
   document.addEventListener('sh:me', function () {
     if (document.querySelector('[data-action="follow"]')) SH.markFollows();

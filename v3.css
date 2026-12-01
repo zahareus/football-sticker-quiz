@@ -330,6 +330,7 @@ main > .my { margin-top: var(--space-lg); }
 .tabs button:hover { border-bottom-color: var(--color-rule); }
 main > .tabs + section { margin-top: var(--space-lg); }
 .badge { position: absolute; top: var(--space-xs); left: var(--space-xs); z-index: 2; }
+.badge--r { left: auto; right: var(--space-xs); } /* "N new" top right, "Private" top left (DESIGN: tile marks) */
 .cover--author { display: flex; align-items: center; justify-content: center; border: 0; background: var(--color-paper-3); font-size: clamp(1.5rem, 3vw, 2.5rem); font-weight: 700; }
 .cover--author img { border-radius: 0; } /* the avatar fills the square; lists keep the round .ini */
 @media (max-width: 40rem) { .tabs { gap: var(--space-md); } }
