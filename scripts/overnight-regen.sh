@@ -35,7 +35,7 @@ BR=$(git branch --show-current)
 git pull --rebase origin main >>"$LOG" 2>&1 || { log "ABORT: pull --rebase failed"; exit 1; }
 FAILED_IDS="/tmp/regen-failed.txt"
 # push or stop: a rejected push must not advance the checkpoint (someone else pushed to main mid-run)
-push_main() { git pull --rebase origin main >>"$LOG" 2>&1 && git push origin main >>"$LOG" 2>&1; }
+push_main() { git pull --rebase --autostash origin main >>"$LOG" 2>&1 && git push origin main >>"$LOG" 2>&1; }
 log "ROOT: $ROOT"
 log "Block size: $BLOCK_SIZE"
 

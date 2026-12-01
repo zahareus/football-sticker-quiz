@@ -111,10 +111,10 @@
       cap.innerHTML = '<b><span class="flag" aria-hidden="true">' + s.flag + '</span>' + esc(s.club) + '</b>' + (s.city ? '<span class="sm">Found in ' + esc(s.city) + '</span>' : '');
     };
     show(0);
-    // every 2 s (Victor 01.12; with reduced motion the fade is off in CSS, the change stays); a dot or a press on the
-    // photo switches at once and restarts the 2 s
+    // every 5 s (Victor 01.12, 2 s was too fast; with reduced motion the fade is off in CSS, the change stays); a dot or a press on the
+    // photo switches at once and restarts the 5 s
     var timer = 0, next = function () { show((n + 1) % five.length); };
-    var run = function () { clearInterval(timer); timer = setInterval(function () { if (!document.hidden) next(); }, 2000); };
+    var run = function () { clearInterval(timer); timer = setInterval(function () { if (!document.hidden) next(); }, 5000); };
     dots.forEach(function (d, i) { d.addEventListener('click', function () { show(i); run(); }); });
     imgs.forEach(function (im) { im.addEventListener('click', function () { next(); run(); }); });
     run();
