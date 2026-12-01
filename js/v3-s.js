@@ -10,8 +10,15 @@
   var hasToken = false; try { hasToken = !!localStorage.getItem('sb-rbmeslzlbsolkxnvesqb-auth-token'); } catch (e) {}
   if (!id || !hasToken) return notHere();
   var gone = setTimeout(function () { if (!SH.me) notHere(); }, 8000);
+  // never "Loading…" for ever (Victor 01.12, a stuck tab): after 15 s say so, with a way out
+  var stuck = setTimeout(function () {
+    if (!document.getElementById('s-wait')) return;
+    wait.textContent = 'This takes too long. '; var a = SH.el('a', null, 'Reload the page'); a.href = location.href; wait.appendChild(a);
+  }, 15000);
 
-  document.addEventListener('sh:me', function () {
+  var started = false;
+  function start() {
+    if (started) return; started = true;
     clearTimeout(gone);
     SH.rpc('my_sticker', { p_id: id }, true).then(function (rows) {
       var s = rows && rows[0];
@@ -22,10 +29,13 @@
             .then(function (r) { return r.data && r.data.signedUrl; }) : Promise.resolve(s.image_url))
         .catch(function () { return ''; })
         .then(function (src) { draw(s, src, path); });
-    }).catch(function (err) { if (!SH.lost(err, art)) wait.textContent = 'Could not load. Try again'; });
-  });
+    }).catch(function (err) { clearTimeout(stuck); if (!SH.lost(err, art)) wait.textContent = 'Could not load. Try again'; });
+  }
+  // this file runs after js/v3-app.js: sign-in may already be done
+  if (SH.me) start(); else document.addEventListener('sh:me', start);
 
   function draw(s, src, path) {
+    clearTimeout(stuck);
     wait.parentNode.remove();
     var club = SH.noFlag(s.club_name || 'Club unknown'); // no flag emoji in h1 (CLS, iron rule 4)
     var view = SH.el('div', 'view'), img = SH.el('img');
