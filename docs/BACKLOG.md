@@ -5,6 +5,20 @@ Deferred items with context. A major functional + visual overhaul is planned
 against that backdrop; pick these up during or after the overhaul touches
 the same area.
 
+## Upload UX (after 3.0)
+
+- **Dither reveal while a sticker uploads** (idea 01.12.2026, Victor). Reference:
+  https://x.com/AadiChowdhury7/status/2126866236231266504 ("upload progress, but you
+  watch the photo arrive"; component "Dither upload" on chatcn.dev). The chosen photo
+  shows as a one-bit ordered (Bayer) dither and turns into the full photo as the upload
+  progresses. chatcn is React + shadcn + Tailwind, so not installable here: write it in
+  vanilla JS on a `<canvas>` in `js/v3-add.js` (~60-80 lines), drawn from the local file,
+  no server round trip. Monochrome dither fits DESIGN.md ink-on-paper.
+  Real progress needs the Storage upload via `XMLHttpRequest` (`upload.onprogress`):
+  supabase-js `storage.upload` reports none; fallback is a time-based reveal.
+  Respect `prefers-reduced-motion` (show the photo, plain progress bar).
+  When: together with opening submissions to members (027 keeps /add.html owner-only).
+
 ## From the 2026-08-15 audit (all verified, deliberately deferred)
 
 - **Corpus healing: 2352/4386 sticker pages miss the "Similar from country" block.**
