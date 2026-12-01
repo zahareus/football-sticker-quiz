@@ -3,6 +3,10 @@
     {
       "source": "/img/:path*",
       "destination": "/api/img-proxy?path=:path*"
+    },
+    {
+      "source": "/c/:id(\\d{1,18})",
+      "destination": "/api/c?id=:id"
     }
   ],
   "headers": [

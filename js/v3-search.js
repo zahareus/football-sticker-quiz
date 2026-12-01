@@ -25,7 +25,7 @@
   // collections of people → the same shape as index items
   function fromRest(c) {
     var items = c.collection_items || [], n = items.length;
-    return { k: 'collection', name: c.name, icon: c.icon_emoji, col: c, url: '/c.html?id=' + c.id, n: n, newest: c.id, cc: '', f: SH.fold(c.name),
+    return { k: 'collection', name: c.name, icon: c.icon_emoji, col: c, url: '/c/' + c.id, n: n, newest: c.id, cc: '', f: SH.fold(c.name),
       imgs: items.map(function (x) { return x.stickers && SH.thumb(x.stickers.image_url); }).filter(Boolean).slice(0, 3),
       line: 'By ' + ((c.profiles && c.profiles.display_name) || 'a member') + ', ' + plural(n, 'sticker') };
   }

@@ -391,7 +391,7 @@
       var ic0 = SH.el('span', 'ico'); ic0.appendChild(SH.colIcon(m)); row.appendChild(ic0);
       if (!m.collection_items[0]) m.collection_items[0] = { count: 0 };
       var small = SH.el('small');
-      var nm = SH.el('a', null, m.name); nm.href = '/c.html?id=' + m.id; // open the collection straight from the Save window
+      var nm = SH.el('a', null, m.name); nm.href = '/c/' + m.id; // open the collection straight from the Save window
       var bb = SH.el('b'); bb.appendChild(nm); txt.appendChild(bb); txt.appendChild(small);
       row.appendChild(txt);
       var b = SH.el('button', 'btn btn--sm'); b.type = 'button';
@@ -678,7 +678,7 @@
       var groups = [['club'], ['city'], ['country']].map(function (k) { return [k[0], items.filter(function (x) { return x.k === k[0]; }).slice(0, 3)]; });
       groups.push(['collection', cols.map(function (c) {
         var n = (c.collection_items || []).length;
-        return { k: 'collection', name: c.name, icon: c.icon_emoji, url: '/c.html?id=' + c.id,
+        return { k: 'collection', name: c.name, icon: c.icon_emoji, url: '/c/' + c.id,
           line: 'By ' + ((c.profiles && c.profiles.display_name) || 'a member') + ', ' + n + ' sticker' + (n === 1 ? '' : 's') };
       })]);
       var any = false;

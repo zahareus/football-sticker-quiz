@@ -33,7 +33,7 @@
   function colCard(col, mine) {
     var items = (col.collection_items || []).slice().sort(function (x, y) { return x.added_at < y.added_at ? 1 : -1; });
     var by = mine ? 'By you' : 'By ' + ((col.profiles && col.profiles.display_name) || 'a member');
-    return { url: '/c.html?id=' + col.id, name: col.name, col: col, emoji: col.icon_emoji, isPrivate: col.is_private, items: items,
+    return { url: '/c/' + col.id, name: col.name, col: col, emoji: col.icon_emoji, isPrivate: col.is_private, items: items,
       imgs: items.map(function (x) { return x.stickers && SH.thumb(x.stickers.image_url); }).filter(Boolean).slice(0, 3),
       line: by + ', ' + plural(items.length, 'sticker') };
   }

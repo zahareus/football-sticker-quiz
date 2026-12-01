@@ -1,13 +1,14 @@
 // v3 people pages on top of js/v3-app.js (SH), all noindex and drawn in the browser (SPEC §2):
 //   /me.html           my profile: Stickers (incl. In review / Not accepted), Collections (+ New), Following, Followers; Edit profile, Sign out
 //   /u.html?id=<uuid>  someone's profile: Stickers, Collections (public only); Follow
-//   /c.html?id=<n>     a collection: own → Edit / Delete; others → Follow. A private one of someone else = "not here".
+//   /c/<n> (rewrite → api/c.js → c.html; old /c.html?id=<n> works too)     a collection: own → Edit / Delete; others → Follow. A private one of someone else = "not here".
 // Every DB string goes in via textContent. Signed-in reads go with the person's token (RLS shows own private rows).
 (function () {
   if (!window.SH) return;
   var root = document.querySelector('main'), wait = document.getElementById('pp-wait');
   var put = function (x) { root.insertBefore(x, wait.parentNode); }; // straight into <main>: v3.css spaces main > section
-  var page = location.pathname.replace(/^\/|\.html$/g, ''), q = new URLSearchParams(location.search);
+  var cpath = location.pathname.match(/^\/c\/(\d{1,18})\/?$/); // /c/<id>: a collection's own address (Victor 01.12)
+  var page = cpath ? 'c' : location.pathname.replace(/^\/|\.html$/g, ''), q = new URLSearchParams(location.search);
   var SBP = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/';
   var PEND = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/stickers-pending/';
   var el = SH.el, nf = SH.noFlag;
@@ -53,7 +54,7 @@
     li.appendChild(a); return li;
   }
   function card(col, mine) {
-    var li = el('li'), a = el('a', 'cc'); a.href = '/c.html?id=' + col.id;
+    var li = el('li'), a = el('a', 'cc'); a.href = '/c/' + col.id;
     var cov = el('span', 'cover cover--col'), side = el('span', 'col-s');
     var imgs = (col.collection_items || []).map(function (x) { return x.stickers && x.stickers.image_url; }).filter(Boolean);
     var im = function (u) { if (!u) return el('i'); var i = el('img'); i.src = thumb(u); i.alt = ''; i.loading = 'lazy'; return i; };
@@ -157,7 +158,7 @@
   function collectionsTab(body, cols, mine) {
     var items = mine ? [plusTile('#', 'New collection', 'Public or private', function () {
       SH.collectionForm({ title: 'Create a collection', submit: 'Create the collection', done: function (v) {
-        return SH.createCollection(v).then(function (id) { location.href = '/c.html?id=' + id; });
+        return SH.createCollection(v).then(function (id) { location.href = '/c/' + id; });
       } });
     })] : [];
     cols.forEach(function (c) { items.push(card(c, mine)); });
@@ -173,7 +174,7 @@
         ['club', 'Clubs', function (k) { return SH.get('clubs?select=id,name,icon_url&id=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/clubs/' + c.id + '.html', crest(c.icon_url) || ico(flagOf(c.name) || '⚽'), nf(c.name), 'Club', 'club:' + c.id); }); }); }],
         ['country', 'Countries', function (k) { return SH.get('countries?select=code,name,flag&code=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/countries/' + c.code + '.html', ico(c.flag || ''), c.name, 'Country', 'country:' + c.code); }); }); }],
         ['city', 'Cities', function (k) { return SH.get('cities?select=slug,name,icon_url&slug=' + inList(k)).then(function (x) { return x.map(function (c) { return row('/cities/' + c.slug + '.html', crest(c.icon_url) || ico('📍'), c.name, 'City', 'city:' + c.slug); }); }); }],
-        ['collection', 'Collections', function (k) { return rest('collections?select=id,name,icon_emoji,icon_url&id=' + inList(k)).then(function (x) { return x.map(function (c) { var ci = ico(''); ci.appendChild(SH.colIcon(c)); return row('/c.html?id=' + c.id, ci, c.name, 'Collection', 'collection:' + c.id); }); }); }]
+        ['collection', 'Collections', function (k) { return rest('collections?select=id,name,icon_emoji,icon_url&id=' + inList(k)).then(function (x) { return x.map(function (c) { var ci = ico(''); ci.appendChild(SH.colIcon(c)); return row('/c/' + c.id, ci, c.name, 'Collection', 'collection:' + c.id); }); }); }]
       ].filter(function (g) { return keys[g[0]]; }); // an empty block is removed (DESIGN 7b)
       return Promise.all(L.map(function (g) { return g[2](keys[g[0]]); })).then(function (lists) {
         lists.forEach(function (rowsOf, i) {
@@ -265,7 +266,7 @@
   function start() {
     if (page === 'me') { if (!SH.me) { say(''); var p = el('p', null, 'Sign in to see your stickers and collections. '), a = el('a', null, 'Sign in'); a.href = '/me.html'; a.dataset.auth = 'signin'; p.appendChild(a); wait.after(p); return; } return profile(SH.actor(), true); }
     if (page === 'u') { var id = q.get('id') || ''; if (!/^[0-9a-f-]{36}$/i.test(id)) return notHere(); if (SH.me && SH.actor() === id) return location.replace('/me.html'); return profile(id, false); }
-    if (page === 'c') { var n = q.get('id'); if (!/^\d{1,18}$/.test(n || '')) return notHere(); return collection(n); }
+    if (page === 'c') { var n = cpath ? cpath[1] : q.get('id'); if (!/^\d{1,18}$/.test(n || '')) return notHere(); return collection(n); }
   }
   var started = false;
   var go = function () { if (started) return; started = true; start(); };
