@@ -120,19 +120,18 @@ async function testAIEnrichedClubPage() {
 async function testCountryPage() {
     console.log('\n\n🌍 Country Page Tests');
 
-    // Use already-generated ENG page (V2 layout)
+    // Use already-generated ENG page (3.0 layout)
     const html = readPage('countries/ENG.html');
     assert(html !== null, 'countries/ENG.html exists');
     if (!html) return;
 
     checkNoUnreplacedPlaceholders(html, 'country');
     checkMetaTag(html, 'og:image', 'country');
-    checkHasContent(html, 'cat-hero', 'country', 'V2 hero section');
-    checkHasContent(html, 'cat-clubs-strip', 'country', 'Most Collected clubs strip (V2)');
-    checkHasContent(html, 'cat-country-grid', 'country', 'club cards grid (V2)');
-    checkHasContent(html, 'cat-seo-text', 'country', 'SEO text block (V2)');
-    checkHasContent(html, 'country-club-thumb', 'country', 'club thumbnails');
-    checkHasContent(html, 'title="', 'country', 'tooltip on club cards');
+    // 3.0 layout (01.12.2026): header, sticker grid, Wikipedia about block; the V2 classes are gone.
+    checkHasContent(html, 'v3.css', 'country', '3.0 stylesheet');
+    checkHasContent(html, 'chead-id', 'country', '3.0 header');
+    checkHasContent(html, 'class="grid"', 'country', 'sticker grid');
+    checkHasContent(html, 'From Wikipedia', 'country', 'about block with source');
     checkSingleDescription(html, 'country');
     checkHasContent(html, 'ItemList', 'country', 'ItemList schema');
     checkHasContent(html, 'BreadcrumbList', 'country', 'breadcrumb schema');
