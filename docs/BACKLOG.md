@@ -5,6 +5,13 @@ Deferred items with context. A major functional + visual overhaul is planned
 against that backdrop; pick these up during or after the overhaul touches
 the same area.
 
+## Brand (after 3.0)
+
+- **New favicon and a refreshed logo** (Victor 01.12: "change the favicon and change the logo a little"). Today: `favicon.ico?v=2`
+  in every page head (`templates/v3/_head-common.html`), the logo in the top bar (`templates/v3/_top.html`), `metash.png`
+  as the default share image. Start from Victor's direction (what to keep, what to change), then DESIGN.md (ink on
+  paper); ship favicon.ico + SVG + apple-touch-icon + manifest icons in one go and bump `?v=` so browsers refetch.
+
 ## Security (after 3.0 launch)
 
 - **Close public read of `profiles.can_upload` / `can_edit`** (SPEC 009 planned it for the 3.0 launch; deferred by Victor 01.12).
