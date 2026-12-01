@@ -208,16 +208,29 @@
       cs.forEach(function (c) { var o = el('option', null, c.name); o.value = c.code; cc.appendChild(o); }); cc.value = p.country || '';
     }).catch(function () {});
     var nameF = field('pn', 'Name', name), err = el('p', 'err'); err.hidden = true; nameF.appendChild(err);
+    // avatar (032 set_avatar): a square 256 px image into the profile's own folder; previewed before Save
+    var blob = null, av = el('div', 'icon-row'), pic = el('span', 'icon-big'), file = el('input'), aerr = el('p', 'err'); aerr.hidden = true;
+    var drawPic = function (src) { pic.textContent = ''; if (src) { var i = el('img', 'colimg'); i.src = src; i.alt = ''; i.referrerPolicy = 'no-referrer'; pic.appendChild(i); } else pic.textContent = (p.display_name || '?').charAt(0).toUpperCase(); };
+    drawPic(p.avatar_url); file.type = 'file'; file.accept = 'image/*'; file.hidden = true; pic.setAttribute('aria-hidden', 'true');
+    var up = el('button', 'btn btn--sm', 'Change photo'); up.type = 'button'; up.addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files[0]; file.value = ''; if (!f) return; aerr.hidden = true;
+      SH.squareIcon(f).then(function (b) { blob = b; drawPic(URL.createObjectURL(b)); }, function () { aerr.textContent = 'This image cannot be read here. Try a JPG or PNG'; aerr.hidden = false; });
+    });
+    [pic, up, file].forEach(function (x) { av.appendChild(x); });
     var go = el('button', 'btn btn--primary btn--wide', 'Save'); go.type = 'submit';
     var out = btn('Sign out', 'btn--wide', function () { SH.db().then(function (c) { try { localStorage.removeItem('sh-act-as'); } catch (e) {} return c.auth.signOut(); }).then(function () { location.href = '/'; }); });
-    [nameF, field('pc', 'Country', cc), go, out].forEach(function (x) { form.appendChild(x); });
+    [av, aerr, nameF, field('pc', 'Country', cc), go, out].forEach(function (x) { form.appendChild(x); });
     form.addEventListener('submit', function (e) {
       e.preventDefault(); err.hidden = true;
       var n = name.value.trim(); if (!n) { err.textContent = 'Give your name'; err.hidden = false; return; }
       go.disabled = true;
-      SH.rpc('update_profile', { p_display_name: n, p_country: cc.value || null }, true).then(function () { location.reload(); }, function (er) {
+      (blob ? SH.uploadColIcon(blob).then(function (u) { return SH.rpc('set_avatar', { p_url: u }, true); }) : Promise.resolve())
+        .then(function () { return SH.rpc('update_profile', { p_display_name: n, p_country: cc.value || null }, true); })
+        .then(function () { location.reload(); }, function (er) {
         go.disabled = false;
         if (SH.lost(er, go)) return d.close();
+        if (blob && /avatar|image|upload|mime|size|exceed|row-level/i.test(String(er.message))) { aerr.textContent = 'Photo not saved. Try another JPG or PNG'; aerr.hidden = false; return; }
         err.textContent = /reserved/.test(er.message) ? 'This name is taken by the site. Pick another' : 'Up to 40 letters, no special characters'; err.hidden = false;
       });
     });
