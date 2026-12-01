@@ -260,7 +260,6 @@
 
   // ── Save (sticker page): one click into the last collection, the chooser the first time or when already saved ──
   var mine = null, savedIn = {};
-  var lastKey = function () { return 'sh-last-coll:' + SH.actor(); };
   function loadMine(sid) {
     return SH.db().then(function (c) {
       return c.from('collections').select('id,name,icon_emoji,is_private,collection_items(count)')
@@ -293,12 +292,10 @@
     };
     bump(on ? 1 : -1);
     markSave(a);
-    if (on) store(localStorage, lastKey(), String(cid));
     return SH.rpc(on ? 'save_sticker' : 'unsave_sticker', { p_collection_id: cid, p_sticker_id: sid }, true).catch(function (err) {
       if (on) delete savedIn[cid]; else savedIn[cid] = 1;
       bump(on ? -1 : 1);
       markSave(a);
-      if (err.code === 'P0002') store(localStorage, lastKey(), null); // collection gone
       if (!SH.lost(err, a)) a.textContent = 'Not saved. Try again';
       throw err;
     });
@@ -307,10 +304,7 @@
     SH.needMe(a, function () {
       (mine ? Promise.resolve() : loadMine(a.dataset.id)).then(function () {
         markSave(a);
-        var last = +store(localStorage, lastKey());
-        var ok = mine.some(function (m) { return m.id === last; });
-        if (ok && !Object.keys(savedIn).length) return saveTo(a, last, true).catch(function () {});
-        chooser(a);
+        chooser(a); // always ask where (Victor 01.12: a silent save into the last collection left him guessing, and no way to make a new one)
       }).catch(function (err) { SH.lost(err, a); });
     });
   };
