@@ -157,6 +157,7 @@ main > .crumbs + section, main > .crumbs + article { margin-top: var(--space-lg)
   .chead-id, .chead-body, .chead-act { grid-column: 2; }
   .chead-id { justify-content: space-between; }
   .about { -webkit-line-clamp: 3; }
+  .chead-act { grid-row: 3; align-self: end; align-items: center; } /* no description (a city without text): the buttons stay one row at the bottom, not stretched (01.12) */
   .chead-act .btn { min-height: 52px; }
   .chead-act .btn:not(.btn--icon) { flex: 0 0 auto; min-width: 220px; }
   .chead-act .btn--icon { width: 52px; }
