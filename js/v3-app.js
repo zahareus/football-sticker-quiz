@@ -142,15 +142,39 @@
       if (SH.me.avatar) { av.src = SH.me.avatar; av.alt = ''; av.referrerPolicy = 'no-referrer'; } else av.textContent = (SH.me.name || '?').charAt(0).toUpperCase();
       me.appendChild(av);
       if (wide) me.appendChild(document.createTextNode(SH.me.name || 'My StickerHunt')); else me.setAttribute('aria-label', 'My StickerHunt');
-      a.replaceWith(me); swapped.push([a, me]);
+      var wrap = SH.el('span', 'me-wrap ' + (wide ? 'nav-wide' : 'nav-narrow')); wrap.appendChild(me); meMenu(wrap, me);
+      a.replaceWith(wrap); swapped.push([a, wrap]);
     });
-    var first = nav.querySelector('.nav-me, .nav-icon.nav-narrow:last-child');
+    var first = nav.querySelector('.me-wrap'); // the bell stands before the person (both wraps: wide first)
     if (first) {
       var bell = SH.el('a', 'nav-icon nav-bell'); bell.href = '#'; bell.dataset.action = 'bell';
       bell.innerHTML = BELL; bell.setAttribute('aria-label', 'Notifications'); // static markup only
       first.before(bell);
     }
     if (!early) document.dispatchEvent(new CustomEvent('sh:me'));
+  }
+
+  // The person in the top bar opens a small menu: My profile, Sign out (Victor 01.12: there was no visible way out).
+  function meMenu(wrap, me) {
+    var box = null;
+    var close = function () { if (box) { box.remove(); box = null; me.setAttribute('aria-expanded', 'false'); } };
+    me.setAttribute('aria-haspopup', 'true'); me.setAttribute('aria-expanded', 'false');
+    me.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (box) return close();
+      box = SH.el('div', 'me-menu');
+      var prof = SH.el('a', null, 'My profile'); prof.href = '/me.html';
+      var out = SH.el('button', null, 'Sign out'); out.type = 'button';
+      out.addEventListener('click', function () {
+        out.disabled = true;
+        SH.db().then(function (c) { store(localStorage, ACT, null); return c.auth.signOut(); })
+          .then(function () { location.href = '/'; }, function () { out.disabled = false; out.textContent = 'Not signed out. Try again'; });
+      });
+      box.appendChild(prof); box.appendChild(out); wrap.appendChild(box);
+      me.setAttribute('aria-expanded', 'true');
+    });
+    document.addEventListener('click', function (e) { if (box && !wrap.contains(e.target)) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && box) { close(); me.focus(); } });
   }
 
   function meFrom(u, p) {

@@ -66,7 +66,7 @@ ul.grid, ul.part { list-style: none; margin: 0; padding: 0; }
 @media (max-width: 59.99rem) {
   .top-nav { gap: var(--space-2xs); }
   .top-nav .nav-wide, .nav-wide-i { display: none; }
-  .top-nav a.nav-narrow { display: inline-flex; }
+  .top-nav a.nav-narrow, .top-nav .me-wrap.nav-narrow { display: inline-flex; }
   .nav-narrow-i { display: inline; }
   .top-nav a.nav-add { min-height: 36px; }
 }
@@ -353,6 +353,12 @@ main > .tabs + section { margin-top: var(--space-lg); }
 main > section.tight { margin-top: var(--space-xl); }
 .actrow { display: flex; flex-direction: column; gap: var(--space-sm); margin-top: var(--space-lg); }
 @media (min-width: 40rem) { .actrow { flex-direction: row; align-items: center; } .actrow .btn { min-width: 220px; } }
+/* the person's menu in the top bar: My profile, Sign out */
+.me-wrap { position: relative; display: inline-flex; }
+.me-wrap.nav-narrow { display: none; }
+.me-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + var(--space-xs)); min-width: 180px; padding: var(--space-xs) 0; border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-control); background: var(--color-paper); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+.me-menu a, .me-menu button { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 var(--space-md); border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-ink); text-align: left; text-decoration: none; cursor: pointer; }
+.me-menu a:hover, .me-menu button:hover { background: var(--color-paper-2); text-decoration: none; }
 /* suggestions under the top-bar field */
 .nav-search { position: relative; }
 .sug { position: absolute; z-index: 20; right: 0; top: calc(100% + var(--space-xs)); width: min(400px, calc(100vw - 32px)); max-height: calc(100vh - 96px); overflow-y: auto; padding: var(--space-xs) var(--space-lg) var(--space-lg); border: var(--rule-hair) solid var(--color-ink); border-radius: var(--radius-control); background: var(--color-paper); box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
