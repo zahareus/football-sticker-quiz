@@ -749,18 +749,42 @@
     form.addEventListener('submit', function (e) { if (!input.value.trim()) e.preventDefault(); });
   })();
 
-  // "Acting as <name> · Stop" on every page while set: every action goes to that author (VIRTUAL-AUTHORS.md §1)
+  // The owner's "Acting as" strip, on every page (Victor 01.12): a switcher Me / every virtual author instead of Stop.
+  // Every action goes to the chosen author (VIRTUAL-AUTHORS.md §1). Shown at once while acting (no flicker), otherwise
+  // once is_owner() says yes; anyone else never sees it, and a stale Act as is dropped.
   (function () {
     if (!store(localStorage, TOKEN)) { store(localStorage, ACT, null); return; } // signed out: no acting as anyone
-    var v = SH.actingAs(); if (!v) return;
-    var bar = SH.el('div', 'actas'), inner = SH.el('div', 'container actas-in'), t = SH.el('span');
-    t.appendChild(document.createTextNode('Acting as ')); t.appendChild(SH.el('b', null, v.name || 'a virtual author'));
-    var stop = SH.el('button', 'btn btn--sm', 'Stop'); stop.type = 'button';
-    stop.addEventListener('click', function () { SH.setActAs(null); });
-    inner.appendChild(t); inner.appendChild(stop); bar.appendChild(inner);
-    var top = document.querySelector('header.top'); if (top) top.after(bar);
-    document.addEventListener('sh:me', function () { // not an owner (another person on this browser): drop it
-      SH.rpc('is_owner').then(function (yes) { if (!yes) SH.setActAs(null); }).catch(function () {});
+    var v = SH.actingAs(), bar = null;
+    function draw() {
+      if (bar) return;
+      bar = SH.el('div', 'actas'); var inner = SH.el('div', 'container actas-in'), t = SH.el('span', 'actas-t');
+      t.appendChild(document.createTextNode(v ? 'Acting as ' : 'Adding and editing as ')); t.appendChild(SH.el('b', null, v ? (v.name || 'a virtual author') : 'me'));
+      var lab = SH.el('label', 'visually-hidden', 'Act as'), sel = SH.el('select', 'actas-sel'); lab.htmlFor = sel.id = 'actas-sel';
+      var opt = function (val, txt) { var o = SH.el('option', null, txt); o.value = val; sel.appendChild(o); return o; };
+      opt('', 'Me' + (SH.me && SH.me.name ? ' (' + SH.me.name + ')' : ''));
+      if (v) opt(v.id, v.name || 'a virtual author'); // until the list loads
+      sel.value = v ? v.id : '';
+      sel.addEventListener('change', function () {
+        if (!sel.value) return SH.setActAs(null);
+        var o = sel.options[sel.selectedIndex]; SH.setActAs({ id: sel.value, name: o.dataset.name || o.textContent });
+      });
+      SH.rpc('virtual_authors_list').then(function (rows) {
+        var keep = sel.value; while (sel.options.length > 1) sel.remove(1);
+        (rows || []).slice().sort(function (a, b) { return String(a.display_name).localeCompare(String(b.display_name)); }).forEach(function (r) {
+          var o = opt(r.id, r.display_name + (r.country ? ' · ' + r.country : '')); o.dataset.name = r.display_name;
+        });
+        sel.value = keep;
+      }).catch(function () {});
+      inner.appendChild(t); inner.appendChild(lab); inner.appendChild(sel); bar.appendChild(inner);
+      var top = document.querySelector('header.top'); if (top) top.after(bar);
+    }
+    if (v) draw();
+    document.addEventListener('sh:me', function () {
+      SH.rpc('is_owner').then(function (yes) {
+        if (!yes) { if (v) SH.setActAs(null); return; } // another person on this browser: drop it
+        draw();
+        var me = bar.querySelector('.actas-sel option[value=""]'); if (me && SH.me && SH.me.name) me.textContent = 'Me (' + SH.me.name + ')';
+      }).catch(function () {});
     });
   })();
 
