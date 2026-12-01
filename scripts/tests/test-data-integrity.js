@@ -234,7 +234,9 @@ async function testCitySync() {
             continue;
         }
         const html = readFileSync(path, 'utf-8');
-        const htmlCount = (html.match(/data-sticker-id/g) || []).length;
+        // 3.0 city pages are paginated: compare the header count ("385 stickers"), not tiles on page 1.
+        const head = html.match(/<div class="chead-id">[\s\S]*?<p class="sm muted num">([\d,]+) stickers?<\/p>/);
+        const htmlCount = head ? Number(head[1].replace(/,/g, '')) : (html.match(/data-sticker-id/g) || []).length;
         assert(htmlCount === count, `cities/${slug}.html sticker count: HTML ${htmlCount} == DB ${count}`);
     }
 }

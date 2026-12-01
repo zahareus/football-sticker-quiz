@@ -62,7 +62,8 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
 
   e2e-tests:
-    runs-on: ubuntu-latest
+    # ubuntu-latest became 26.04 on 01.12.2026; Playwright has no chromium build for it yet. Back to latest when it does.
+    runs-on: ubuntu-24.04
     needs: unit-tests
     # E2E hits live site (battle.html Realtime, Supabase) — flaky.
     # Don't gate PRs on it; surface failures separately.
