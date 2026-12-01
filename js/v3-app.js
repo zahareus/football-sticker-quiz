@@ -167,7 +167,7 @@
   var BELL = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13z"/><path d="M8.5 17.5a1.6 1.6 0 0 0 3 0"/></svg>';
   function restoreBar() {
     swapped.forEach(function (p) { p[1].replaceWith(p[0]); }); swapped = [];
-    var b = document.querySelector('.nav-bell'); if (b) b.remove();
+    var b = document.querySelector('.bell-wrap'); if (b) b.remove();
   }
   function topBar(early) {
     var nav = document.querySelector('.top-nav'); if (!nav) return;
@@ -187,7 +187,8 @@
     if (first) {
       var bell = SH.el('a', 'nav-icon nav-bell'); bell.href = '#'; bell.dataset.action = 'bell';
       bell.innerHTML = BELL; bell.setAttribute('aria-label', 'Notifications'); // static markup only
-      first.before(bell);
+      bell.setAttribute('aria-haspopup', 'true'); bell.setAttribute('aria-expanded', 'false');
+      var bw = SH.el('span', 'me-wrap bell-wrap'); bw.appendChild(bell); first.before(bw); // the list opens under the bell
     }
     if (!early) document.dispatchEvent(new CustomEvent('sh:me'));
   }
@@ -608,24 +609,32 @@
       }, function () {});
     }).then(bellCount).catch(function () {});
   });
-  SH.handlers.bell = function () {
-    var d = SH.dialog('Notifications');
-    if (!notes.length) { d.body.appendChild(SH.el('p', 'muted', 'Nothing new')); return; }
-    var ul = SH.el('ul', 'part');
+  // The bell opens a short list right under it (Victor 01.12: no window, smaller type; unread bold, read plain).
+  var notePanel = null;
+  function closeNotes() { if (notePanel) { notePanel.remove(); notePanel = null; var b = document.querySelector('.nav-bell'); if (b) b.setAttribute('aria-expanded', 'false'); } }
+  document.addEventListener('click', function (e) { if (notePanel && !e.target.closest('.bell-wrap')) closeNotes(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && notePanel) { closeNotes(); var b = document.querySelector('.nav-bell'); if (b) b.focus(); } });
+  SH.handlers.bell = function (a) {
+    if (notePanel) return closeNotes();
+    var wrap = a.closest('.bell-wrap'); if (!wrap) return;
+    notePanel = SH.el('div', 'me-menu note-menu'); a.setAttribute('aria-expanded', 'true');
+    if (!notes.length) notePanel.appendChild(SH.el('p', 'note-empty', 'Nothing new'));
     notes.forEach(function (n) {
-      var t = (TEXT[n.kind] || TEXT.new_stickers)(n), li = SH.el('li' , n.read_at ? '' : 'unread');
-      var href = HREF[n.target_type], row = SH.el(href ? 'a' : 'span', 'prow'), txt = SH.el('span');
+      var t = (TEXT[n.kind] || TEXT.new_stickers)(n), href = HREF[n.target_type];
       if (n.kind === 'sticker_rejected') href = '/s.html?id=%'; // a rejected sticker has no public page
       if (n.kind === 'review_new') href = '/admin.html'; // waiting: no public page yet; the owner reviews it there (031)
+      var row = SH.el(href ? 'a' : 'span', 'note' + (n.read_at ? '' : ' note--new'));
       if (href) row.href = href.replace('%', encodeURIComponent(n.target_key));
-      txt.appendChild(SH.el('b', null, t[0])); txt.appendChild(SH.el('small', null, t[1]));
-      row.appendChild(txt); li.appendChild(row); ul.appendChild(li);
+      row.appendChild(SH.el('b', null, t[0]));
+      var when = n.created_at ? new Date(n.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+      row.appendChild(SH.el('small', null, t[1] + (when ? ' · ' + when : '')));
+      notePanel.appendChild(row);
     });
-    d.body.appendChild(ul);
+    wrap.appendChild(notePanel);
     var unread = notes.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
     if (!unread.length) return;
     SH.rpc('mark_notifications_read', { p_ids: unread }, true).then(function () {
-      var now = new Date().toISOString(); notes.forEach(function (n) { if (!n.read_at) n.read_at = now; }); bellCount();
+      var now = new Date().toISOString(); notes.forEach(function (n) { if (!n.read_at) n.read_at = now; }); bellCount(); // the open list keeps its bold
     }).catch(function () {});
   };
 

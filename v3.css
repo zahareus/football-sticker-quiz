@@ -213,18 +213,23 @@ main > .crumbs + section, main > .crumbs + article { margin-top: var(--space-lg)
 /* home: My StickerHunt line, hero with the five-photo rotation, city map with a finder */
 main > .my { margin-top: var(--space-lg); }
 .two { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--g); }
-.hero-t { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--space-md); }
+.hero-t { display: flex; flex-direction: column; justify-content: flex-start; gap: var(--space-md); } /* top of the text = top of the photo (Victor 01.12) */
+.hero-t h1 { margin-top: -0.12em; } /* cap height meets the photo's top edge */
+.hero-t .lead { font-size: clamp(1.25rem, 0.7vw + 1.05rem, 1.75rem); }
 .hero-t h1 { font-size: clamp(2.75rem, 5vw + 1rem, 5.25rem); max-width: 12ch; }
 .lead { font-size: clamp(1.125rem, 0.35vw + 1rem, 1.375rem); line-height: 1.45; max-width: 52ch; color: var(--color-ink-2); }
 .hero-img { position: relative; overflow: hidden; width: 100%; aspect-ratio: 1; border-radius: var(--radius-card); background: var(--color-paper-3); }
+.peek img.crest { object-fit: contain; padding: 6px; background: var(--color-paper-2); }
 .rot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 420ms var(--ease-out); }
 .rot img.on { opacity: 1; }
 .rot-cap { position: absolute; left: var(--space-md); bottom: var(--space-md); display: flex; flex-direction: column; max-width: calc(100% - 2 * var(--space-md) - 80px); padding: var(--space-xs) var(--space-sm); border-radius: var(--radius-control); background: var(--color-paper); text-decoration: none; transition: background-color var(--dur-micro) var(--ease-out); }
 .rot-cap:hover { background: var(--color-paper-2); }
 .rot-cap b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .rot-n { position: absolute; right: var(--space-md); bottom: var(--space-md); display: flex; gap: 6px; padding: 8px 10px; border-radius: 999px; background: var(--color-paper); }
-.rot-n i { width: 8px; height: 8px; border-radius: 50%; background: var(--color-rule); }
-.rot-n i.on { background: var(--color-ink); }
+.rot-n button { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 50%; background: var(--color-rule); cursor: pointer; position: relative; }
+.rot-n button::after { content: ''; position: absolute; inset: -8px -4px; } /* 24 px target */
+.rot-n button.on { background: var(--color-ink); }
+.rot img { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .rot img { transition: none; } }
 @media (min-width: 60rem) { .two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .two--hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .mapblock--find .mapfind { position: absolute; z-index: 2; left: var(--space-md); right: var(--space-md); top: var(--space-md); max-width: 480px; display: flex; gap: var(--space-xs); }
@@ -364,6 +369,14 @@ img.colimg { display: block; width: 100%; height: 100%; object-fit: cover; paddi
 .icon-big { overflow: hidden; }
 .icon-row { flex-wrap: wrap; }
 .linkbtn { padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--color-ink); text-decoration: underline; cursor: pointer; }
+/* notifications under the bell: compact rows, unread bold, read plain */
+.note-menu { width: min(340px, calc(100vw - 32px)); max-height: min(70vh, 480px); overflow-y: auto; }
+.note-menu .note { display: block; padding: var(--space-xs) var(--space-md); color: var(--color-ink); text-decoration: none; font-size: var(--text-sm); line-height: 1.35; }
+.note-menu a.note:hover { background: var(--color-paper-2); text-decoration: none; }
+.note-menu .note b { display: block; font-weight: 400; }
+.note-menu .note--new b { font-weight: 700; }
+.note-menu .note small { display: block; font-size: var(--text-xs); color: var(--color-muted); }
+.note-empty { margin: 0; padding: var(--space-xs) var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 /* the person's menu in the top bar: My profile, Sign out */
 .me-wrap { position: relative; display: inline-flex; }
 .me-wrap.nav-narrow { display: none; }

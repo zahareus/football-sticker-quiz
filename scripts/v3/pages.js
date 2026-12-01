@@ -79,6 +79,7 @@ export function stickerTile(s, club) {
 
 // Collection card: 3:2 collage of the three newest stickers + the collection icon.
 const OWN_ICON = /^https:\/\/rbmeslzlbsolkxnvesqb\.supabase\.co\/storage\/v1\/object\/public\/stickers\/icons\//;
+const OWN_ICON_ANY = OWN_ICON;
 function collectionCard({ url, title, line, stickers, icon, flag, iconUrl }) {
     const img = (s, cls = '') => s?.image_url ? `<img${cls} src="${getThumbnailUrl(s.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async">` : '<i></i>';
     const [a, b, c] = stickers;
@@ -719,7 +720,7 @@ export function renderBlogListV3({ posts }) {
  * FAQPage (v3 home has no questions block; Google wants schema to match visible content) and with the SearchAction
  * moved from catalogue.html?search= (becomes a redirect) to /search.html?q=.
  */
-export function renderHomeV3({ stickers, clubs, cityPages }) {
+export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map() }) {
     const countries = new Set(stickers.map(s => s.clubs?.country?.toUpperCase()).filter(Boolean));
     const clubsWithStickers = new Set(stickers.map(s => s.club_id)).size;
     const newest = stickers.slice().sort((a, b) => b.id - a.id);
@@ -745,7 +746,8 @@ export function renderHomeV3({ stickers, clubs, cityPages }) {
         groups.set(slug, g);
     }
     const cities = [...groups.values()].sort((a, b) => b.c - a.c);
-    const points = cities.filter(g => g.k).map(g => ({ n: g.n, s: g.s, c: g.c, la: +(g.la / g.k).toFixed(4), lo: +(g.lo / g.k).toFixed(4), img: g.img }));
+    const points = cities.filter(g => g.k).map(g => ({ n: g.n, s: g.s, c: g.c, la: +(g.la / g.k).toFixed(4), lo: +(g.lo / g.k).toFixed(4), img: g.img,
+        ...(OWN_ICON_ANY.test(cityIcons.get(g.s) || '') ? { i: cityIcons.get(g.s) } : {}) })); // coat of arms for the map card (Victor 01.12)
     const citiesBlock = cities.length ? `<section aria-labelledby="h-map"><div class="head"><h2 id="h-map">Cities</h2><a href="/collections/">See all</a></div>
 <div class="mapblock mapblock--find"><div class="map" id="map" data-cities="${escapeHtml(JSON.stringify(points))}" role="img" aria-label="Map with the cities where stickers were found"><ul class="map-list">${cities.slice(0, 24).map(g => `<li><a href="/cities/${g.s}.html">${escapeHtml(g.n)}</a></li>`).join('')}</ul></div>
 <form class="mapfind" role="search" action="/search.html"><label class="visually-hidden" for="ms">Find a city</label><input id="ms" name="q" type="search" placeholder="Find a city" autocomplete="off" list="ms-cities"><datalist id="ms-cities">${cities.map(g => `<option value="${escapeHtml(g.n)}">`).join('')}</datalist><button class="btn" type="submit">Show</button></form></div></section>` : '';
