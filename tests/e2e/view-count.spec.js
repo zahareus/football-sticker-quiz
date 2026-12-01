@@ -110,7 +110,7 @@ test.beforeEach(async ({ context }) => {
     });
 });
 
-test('tracks views, renders badges, and excludes quiz and battle badges', async ({ page }, testInfo) => {
+test('3.0 pages show no view badge; quiz and battle still count views', async ({ page }, testInfo) => {
     test.slow();
 
     const consoleMessages = [];
@@ -126,37 +126,16 @@ test('tracks views, renders badges, and excludes quiz and battle badges', async 
         }
     });
 
-    const beforeCount = await getViewCount(CLUB_STICKER_ID);
-
-    // Club, country, city: tracking fires but badge must NOT render.
-    await page.goto(CLUB_PAGE_URL);
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('.sticker-view-badge')).toHaveCount(0);
-    await waitForTrackedImage(page, '.sticker-gallery img[data-sticker-id="20"]');
-    await page.screenshot({ path: testInfo.outputPath('club-page.png'), fullPage: true });
-
-    await expect.poll(() => rpcPayloads.length, { timeout: 15000 }).toBeGreaterThan(0);
-
-    const afterCount = await getViewCount(CLUB_STICKER_ID);
-    expect(afterCount).toBeGreaterThan(beforeCount);
-
-    await page.goto(COUNTRY_PAGE_URL);
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('.sticker-view-badge')).toHaveCount(0);
-    await page.screenshot({ path: testInfo.outputPath('country-page.png'), fullPage: true });
-
-    await page.goto(CITY_PAGE_URL);
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('.sticker-view-badge')).toHaveCount(0);
-    await page.screenshot({ path: testInfo.outputPath('city-page.png'), fullPage: true });
-
-    // Sticker page: badge IS rendered, but ONLY on the hero image.
-    // "More stickers" / related thumbnails must stay clean.
-    await page.goto(STICKER_PAGE_URL);
-    await page.waitForLoadState('domcontentloaded');
-    await expect(page.locator('.sticker-detail-image-container .sticker-view-badge')).toBeVisible();
-    await expect(page.locator('.sticker-view-badge')).toHaveCount(1);
-    await page.screenshot({ path: testInfo.outputPath('sticker-page.png'), fullPage: true });
+    // 3.0 (01.12.2026): the static pages no longer load view-tracker.js and show no view badge (DESIGN: a tile
+    // carries only "N new" / "Private"); nothing reads stickers.view_count. Quiz and Battle still count views.
+    for (const [url, shot] of [[CLUB_PAGE_URL, 'club-page.png'], [COUNTRY_PAGE_URL, 'country-page.png'],
+        [CITY_PAGE_URL, 'city-page.png'], [STICKER_PAGE_URL, 'sticker-page.png']]) {
+        await page.goto(url);
+        await page.waitForLoadState('networkidle');
+        await expect(page.locator('.sticker-view-badge')).toHaveCount(0);
+        await page.screenshot({ path: testInfo.outputPath(shot), fullPage: true });
+    }
+    expect(rpcPayloads.length).toBe(0);
 
     const rpcCountBeforeQuiz = rpcPayloads.length;
     await page.goto(QUIZ_PAGE_URL);

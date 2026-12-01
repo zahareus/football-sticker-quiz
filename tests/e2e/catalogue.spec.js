@@ -2,90 +2,34 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL || 'https://stickerhunt.club';
 
-test.describe('Catalogue - Search & Navigation', () => {
-  test.beforeEach(async ({ page }) => {
+// 3.0 (01.12.2026): catalogue.html is retired (301 to /collections/, ?country= / ?club_id= to the static pages);
+// search lives in the top bar (/search-index.json suggestions) and on /search.html.
+test.describe('Collections & Search (3.0)', () => {
+  test('old catalogue redirects to all collections', async ({ page }) => {
     await page.goto(`${BASE_URL}/catalogue.html`);
-    await page.waitForLoadState('domcontentloaded');
+    await expect(page).toHaveURL(/\/collections\/$/);
+    expect(await page.locator('a.cc').count()).toBeGreaterThan(10);
   });
 
-  test('catalogue page shows search input', async ({ page }) => {
-    const searchInput = page.locator('#cat-search-input');
-    await expect(searchInput).toBeVisible({ timeout: 10000 });
-  });
-
-  test('typing in search shows results', async ({ page }) => {
-    const searchInput = page.locator('#cat-search-input');
-    await expect(searchInput).toBeVisible({ timeout: 10000 });
-
-    // Search for a common club name
-    await searchInput.fill('Arsenal');
-    await page.waitForTimeout(500);
-
-    // Results should appear
-    const results = page.locator('#cat-search-results');
-    await expect(results).toBeVisible({ timeout: 5000 });
-
-    // Should have at least one result
-    const resultItems = results.locator('a, .search-result, li');
-    const count = await resultItems.count();
-    expect(count).toBeGreaterThan(0);
-  });
-
-  test('country cards are displayed on main catalogue', async ({ page }) => {
-    // Main catalogue should show countries
-    await page.waitForTimeout(2000); // Wait for data to load
-
-    const countryCards = page.locator('.cat-country-card');
-    const count = await countryCards.count();
-
-    if (count > 0) {
-      // Countries are loaded — good
-      expect(count).toBeGreaterThan(5); // Should have many countries
-    }
-  });
-
-  test('country page via URL loads and has breadcrumbs', async ({ page }) => {
+  test('old catalogue country link redirects to the country page', async ({ page }) => {
     await page.goto(`${BASE_URL}/catalogue.html?country=ENG`);
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(3000);
-
-    // Breadcrumbs should appear with country context
-    const breadcrumbs = page.locator('#catalogue-breadcrumbs');
-    await expect(breadcrumbs).toBeVisible({ timeout: 10000 });
-
-    // Page body should have content loaded
-    const bodyText = await page.locator('body').textContent();
-    expect(bodyText.length).toBeGreaterThan(100);
+    await expect(page).toHaveURL(/\/countries\/ENG\.html/); // Vercel keeps the query: …/ENG.html?country=ENG
+    await expect(page.locator('nav.crumbs')).toContainText('Home');
   });
 
-  test('breadcrumbs update on navigation', async ({ page }) => {
-    await page.goto(`${BASE_URL}/catalogue.html?country=ENG`);
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000);
-
-    const breadcrumbs = page.locator('#catalogue-breadcrumbs');
-    const text = await breadcrumbs.textContent();
-
-    // Breadcrumbs should mention catalogue and country
-    expect(text.toLowerCase()).toMatch(/catalogue|catalog/);
+  test('top bar search shows suggestions while typing', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(`${BASE_URL}/`);
+    await page.locator('#ns').fill('Arsenal');
+    const box = page.locator('#ns-sug');
+    await expect(box).toBeVisible({ timeout: 10000 });
+    await expect(box.locator('a').first()).toBeVisible();
   });
 
-  test('club page shows sticker gallery', async ({ page }) => {
-    // Navigate to a known club (Arsenal, club_id varies — let's go via country first)
-    await page.goto(`${BASE_URL}/catalogue.html?country=ENG`);
-    await page.waitForLoadState('domcontentloaded');
-    await page.waitForTimeout(2000);
-
-    // Click first club card
-    const firstClub = page.locator('.cat-club-card').first();
-    if (await firstClub.isVisible()) {
-      await firstClub.click();
-      await page.waitForTimeout(2000);
-
-      // Should show sticker images or gallery
-      const content = page.locator('#catalogue-content');
-      await expect(content).toBeVisible();
-    }
+  test('search page shows results', async ({ page }) => {
+    await page.goto(`${BASE_URL}/search.html?q=Arsenal`);
+    await expect(page.locator('#sr-h')).toHaveText('Arsenal', { timeout: 10000 });
+    await expect(page.locator('main a[href^="/clubs/"]').first()).toBeVisible({ timeout: 10000 });
   });
 });
 

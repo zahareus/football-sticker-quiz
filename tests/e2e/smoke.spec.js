@@ -8,12 +8,12 @@ test.describe('StickerHunt Smoke Tests', () => {
     await expect(page).toHaveTitle(/StickerHunt|Sticker/i);
   });
 
-  test('homepage has play button or quiz link', async ({ page }) => {
+  test('homepage has search and Add a sticker', async ({ page }) => {
+    // 3.0: quizzes are not linked from the site (01.12.2026); the top bar is search + Add a sticker
+    await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(BASE_URL);
-    await page.waitForLoadState('domcontentloaded');
-
-    const playLink = page.locator('a[href*="quiz"], a[href*="play"], .play-btn, .hero-cta, button:has-text("Play")').first();
-    await expect(playLink).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#ns')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('a.nav-add')).toBeVisible();
   });
 
   test('quiz page loads with landing page', async ({ page }) => {
@@ -34,12 +34,10 @@ test.describe('StickerHunt Smoke Tests', () => {
     await expect(battleContent).toBeVisible({ timeout: 15000 });
   });
 
-  test('catalogue page loads', async ({ page }) => {
-    await page.goto(`${BASE_URL}/catalogue.html`);
-    await page.waitForLoadState('domcontentloaded');
-
-    const catalogue = page.locator('#catalogue-container, #catalogue-content').first();
-    await expect(catalogue).toBeVisible({ timeout: 10000 });
+  test('collections page loads', async ({ page }) => {
+    await page.goto(`${BASE_URL}/collections/`);
+    await expect(page.locator('h1')).toBeVisible({ timeout: 10000 });
+    expect(await page.locator('a.cc').count()).toBeGreaterThan(10);
   });
 
   test('leaderboard page loads', async ({ page }) => {

@@ -12,7 +12,7 @@ export { TEST_EMAIL, TEST_USER_ID, SUPABASE_URL };
  * Generate a fresh magic link for the test user via Admin API
  * Returns the action_link URL that auto-logs in when visited
  */
-export async function generateMagicLink() {
+export async function generateMagicLink(redirectTo) {
   if (!SERVICE_KEY) {
     throw new Error('SUPABASE_SERVICE_KEY env var required for auth tests');
   }
@@ -27,6 +27,9 @@ export async function generateMagicLink() {
     body: JSON.stringify({
       type: 'magiclink',
       email: TEST_EMAIL,
+      // 3.0: land on the page under test. The site root is the v3 home now, whose client does not take the old
+      // implicit-flow tokens from the hash, so the session never appeared on the old game pages (01.12.2026).
+      ...(redirectTo ? { redirect_to: redirectTo } : {}),
     }),
   });
 
@@ -43,7 +46,7 @@ export async function generateMagicLink() {
  * Visits the magic link, waits for redirect, then navigates to target URL
  */
 export async function loginTestUser(page, targetUrl) {
-  const magicLink = await generateMagicLink();
+  const magicLink = await generateMagicLink(targetUrl);
 
   // Visit magic link — Supabase will verify and redirect to stickerhunt.club
   await page.goto(magicLink);
