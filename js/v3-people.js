@@ -271,5 +271,5 @@
   var started = false;
   var go = function () { if (started) return; started = true; start(); };
   if (!hasToken) go(); // a visitor: public data right away
-  else { document.addEventListener('sh:me', go); setTimeout(go, 8000); } // signed in: wait for the session (own private rows)
+  else { SH.onMe(go); setTimeout(go, 8000); } // signed in: wait for the session (own private rows)
 })();

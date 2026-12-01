@@ -35,6 +35,9 @@
     return SH.db().then(function (c) { return c.storage.from('collection-icons').upload(path, blob, { contentType: blob.type, upsert: false }); })
       .then(function (r) { if (r.error) throw r.error; return COLICON + path; });
   };
+  // Run fn once signed in: now if the session is already there, else on the sh:me event (page scripts load after
+  // this file, so the event can come first; a missed event left pages on "Loading…", Victor 01.12).
+  SH.onMe = function (fn) { if (SH.me) fn(); else document.addEventListener('sh:me', fn); };
   SH.el = function (tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -179,6 +182,8 @@
   }
 
   // The person in the top bar opens a small menu: My profile, Sign out (Victor 01.12: there was no visible way out).
+  var isOwner = false; // set once per page (is_owner) for the owner's menu item
+  document.addEventListener('sh:me', function () { SH.rpc('is_owner').then(function (y) { isOwner = !!y; }, function () {}); });
   function meMenu(wrap, me) {
     var box = null;
     var close = function () { if (box) { box.remove(); box = null; me.setAttribute('aria-expanded', 'false'); } };
@@ -194,7 +199,14 @@
         SH.db().then(function (c) { store(localStorage, ACT, null); return c.auth.signOut(); })
           .then(function () { location.href = '/'; }, function () { out.disabled = false; out.textContent = 'Not signed out. Try again'; });
       });
-      box.appendChild(prof); box.appendChild(out); wrap.appendChild(box);
+      box.appendChild(prof);
+      if (isOwner) { // the owner's review queue, with how many wait (Victor 01.12)
+        var rev = SH.el('a', null, 'In review'); rev.href = '/admin.html'; box.appendChild(rev);
+        SH.rpc('admin_queue').then(function (q) {
+          var n = (q || []).length; if (n) { var c = SH.el('span', 'tag tag--do', String(n)); c.style.marginLeft = 'auto'; rev.appendChild(c); }
+        }, function () {});
+      }
+      box.appendChild(out); wrap.appendChild(box);
       me.setAttribute('aria-expanded', 'true');
     });
     document.addEventListener('click', function (e) { if (box && !wrap.contains(e.target)) close(); });
@@ -559,7 +571,8 @@
     club_named: function () { return ['People named a club for your sticker', 'Help identify']; },
     sticker_approved: function () { return ['Your sticker is on the site', 'Accepted']; },
     sticker_rejected: function () { return ['One upload was not accepted', 'Open it to see why']; },
-    new_stickers: function () { return ['New stickers in something you follow', 'Following']; }
+    new_stickers: function () { return ['New stickers in something you follow', 'Following']; },
+    review_new: function () { return ['A new sticker is waiting for review', 'In review']; }
   };
   var HREF = { sticker: '/stickers/%.html', club: '/clubs/%.html', country: '/countries/%.html', city: '/cities/%.html' }; // collection/user pages come later: no link yet
   var notes = [];
@@ -592,6 +605,7 @@
       var t = (TEXT[n.kind] || TEXT.new_stickers)(n), li = SH.el('li' , n.read_at ? '' : 'unread');
       var href = HREF[n.target_type], row = SH.el(href ? 'a' : 'span', 'prow'), txt = SH.el('span');
       if (n.kind === 'sticker_rejected') href = '/s.html?id=%'; // a rejected sticker has no public page
+      if (n.kind === 'review_new') href = '/admin.html'; // waiting: no public page yet; the owner reviews it there (031)
       if (href) row.href = href.replace('%', encodeURIComponent(n.target_key));
       txt.appendChild(SH.el('b', null, t[0])); txt.appendChild(SH.el('small', null, t[1]));
       row.appendChild(txt); li.appendChild(row); ul.appendChild(li);

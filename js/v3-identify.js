@@ -46,7 +46,7 @@
       .catch(function () { /* list stays hidden; the field still works */ });
   }
   load();
-  document.addEventListener('sh:me', load);
+  SH.onMe(load);
 
   // Messages under the field: one line, at most one action (DESIGN 7b).
   var form = box.querySelector('.idf-form'), input = form.querySelector('input'), btn = form.querySelector('button');

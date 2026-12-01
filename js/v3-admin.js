@@ -21,7 +21,7 @@
   var dot = function (t) { return /[.!?»]$/.test(t) ? t : t + '.'; }; // "Lena M." does not get a second dot
   var month = function (d) { return d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
 
-  document.addEventListener('sh:me', function () {
+  SH.onMe(function () {
     clearTimeout(gone);
     SH.rpc('is_owner').then(function (yes) {
       if (!yes) return notHere();

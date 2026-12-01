@@ -23,7 +23,7 @@
   };
   if (!hasToken) askSignIn();
   var gone = setTimeout(function () { if (!SH.me && hasToken) askSignIn(); }, 8000);
-  document.addEventListener('sh:me', function () {
+  SH.onMe(function () {
     clearTimeout(gone);
     if (ask) { ask.remove(); ask = null; }
     SH.rpc('is_owner').then(function (own) {

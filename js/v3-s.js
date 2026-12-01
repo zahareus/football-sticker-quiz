@@ -32,7 +32,7 @@
     }).catch(function (err) { clearTimeout(stuck); if (!SH.lost(err, art)) wait.textContent = 'Could not load. Try again'; });
   }
   // this file runs after js/v3-app.js: sign-in may already be done
-  if (SH.me) start(); else document.addEventListener('sh:me', start);
+  SH.onMe(start);
 
   function draw(s, src, path) {
     clearTimeout(stuck);
