@@ -1509,12 +1509,17 @@ async function generateAllPages() {
         if (isHomepageOnly) {
             console.log('\n⏭️  --homepage-only mode: skipping sticker/club/country pages');
             // Jump straight to homepage + catalogue + sitemaps
-            console.log('\n🏠 Generating index page...');
-            await generateIndexPage(stickers, clubs);
-            console.log('  ✓ Generated index.html with homepage sections');
-
-            console.log('\n📚 Generating catalogue page (static SSR)...');
-            await generateCataloguePage(stickers, clubs);
+            // v3: home + /identify/ come from scripts/v3 (SPEC §4). catalogue.html is no longer written: it redirects to /collections/.
+            const { buildHome, buildIdentify, buildAppPages, buildCollections } = await import('./v3/build.js');
+            console.log('\n🏠 Generating index page (v3)...');
+            await buildHome();
+            console.log('\n❓ Generating /identify/ (v3)...');
+            await buildIdentify();
+            buildAppPages(); // browser-drawn pages (add.html…): shell only, no data
+            console.log('\n🗂  Generating /collections/ + search-index.json (v3)...');
+            try { await buildCollections(); } catch (e) { console.error('❌', e.message); process.exitCode = 1; } // old files stay; the rest still runs
+            // Blog: hidden until the first posts (Victor 30.11) — no link, not generated. Turn on: uncomment + footer link.
+            // execFileSync('node', [join(__dirname, 'generate-blog.js')], { stdio: 'inherit' });
 
             console.log('\n📋 Generating sitemaps...');
             await generateSitemaps(stickers, clubs, Object.keys(clubsByCountry));
@@ -1522,7 +1527,7 @@ async function generateAllPages() {
             console.log('\n✅ Homepage-only generation complete!');
             console.log('   Generated files:');
             console.log(`   ${join(PROJECT_ROOT, 'index.html')}`);
-            console.log(`   ${join(PROJECT_ROOT, 'catalogue.html')}`);
+            console.log(`   ${join(PROJECT_ROOT, 'identify/')}`);
             return;
         }
 

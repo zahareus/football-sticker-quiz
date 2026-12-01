@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD_COMMON}}
+    {{IMAGE_SCHEMA}}
+    {{BREADCRUMB_SCHEMA}}
+</head>
+<body>
+{{TOP}}
+<main class="container">
+{{CRUMBS}}
+<article class="pin">
+  <div class="view"><img src="{{IMAGE_URL_LOCAL}}" alt="{{IMAGE_ALT}}" width="1200" height="1200" fetchpriority="high"></div>
+  <div class="pin-side">
+    <div class="pin-act"><a class="btn btn--primary" href="/me.html" data-action="save" data-id="{{STICKER_ID}}">Save</a>{{SHARE_BUTTON}}</div>
+    <div class="pin-t">
+      <h1>{{CLUB_HEADING}}</h1>
+      {{FOUND_LINE}}
+    </div>
+    <div><h2 class="list-label">Collections</h2><ul class="part">{{COLLECTION_ROWS}}</ul></div>
+    <p class="pin-foot sm"><a href="/me.html" data-action="report" data-id="{{STICKER_ID}}">Report a mistake</a></p>
+  </div>
+</article>
+{{CLUB_MORE}}
+<section aria-labelledby="s-more"><div class="head"><h2 id="s-more">Similar</h2></div><ul class="grid">{{SIMILAR_TILES}}</ul></section>
+</main>
+{{FOOT}}
+</body>
+</html>

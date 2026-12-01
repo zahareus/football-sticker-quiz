@@ -124,6 +124,7 @@ async function getAllStickers() {
             .from('stickers')
             .select('id, image_url')
             .in('id', CONFIG.ONLY_IDS)
+            .eq('status', 'approved') // service key sees pending rows too; their files are private
             .order('id', { ascending: true });
 
         if (error) {
@@ -142,13 +143,14 @@ async function getAllStickers() {
     let sinceIso = null;
     if (CONFIG.DAYS) {
         sinceIso = new Date(Date.now() - CONFIG.DAYS * 86400_000).toISOString();
-        console.log(`(limiting to stickers created since ${sinceIso})`);
+        console.log(`(limiting to stickers approved since ${sinceIso})`);
     }
 
     while (true) {
         let query = supabase
             .from('stickers')
             .select('id, image_url')
+            .eq('status', 'approved') // service key sees pending rows too; their files are private
             .order('id', { ascending: true });
 
         // Apply --from filter
@@ -157,7 +159,7 @@ async function getAllStickers() {
         }
 
         if (sinceIso) {
-            query = query.gte('created_at', sinceIso);
+            query = query.gte('approved_at', sinceIso); // a sticker approved days after it was sent still gets its webp
         }
 
         query = query.range(offset, offset + limit - 1);

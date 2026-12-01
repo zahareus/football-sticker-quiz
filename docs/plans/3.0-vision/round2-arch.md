@@ -42,7 +42,7 @@
 | # | Рішення | Рівень |
 |---|---|---|
 | 1 | Клуб = ворота і хаб; стікер = місце дії; місто/країна/мапа/автор = фільтри | Core |
-| 2 | `stickers.added_by` + «Spotted by @x» (назва від contrib, бо фотограф ≠ автор графіки) + профіль `/u/<handle>` noindex, усе клієнтом | Core |
+| 2 | `stickers.added_by` + «Hunted by @x» (назва від contrib, бо фотограф ≠ автор графіки) + профіль `/u/<handle>` noindex, усе клієнтом | Core |
 | 3 | Зачистка EXIF на сервері + округлення координат ДО першого сіяного профілю | Core (блокер) |
 | 4 | ♥ анонімно + Have/Want (localStorage → таблиця при вході); стрілки «далі в клубі/місті» | Core |
 | 5 | Inbox для Віктора: фото без клубу → AI-підказка → `club_id NULL, active=false` = невідомий | Core |
@@ -58,8 +58,8 @@
 
 | Поверхня | URL | Тип | Ядро дій |
 |---|---|---|---|
-| Club (хаб) | `/clubs/<id>.html` | статика + клієнт | сітка з ♥/Have/Want на плитці; чипи міст; «Spotted by»; Follow (Next); тонкий клуб → «той самий місто/суперники/країна» + «Send a photo» |
-| Sticker | `/stickers/<id>.html` | статика + клієнт | фото; ♥ · Have/Want · Report; Spotted by; ‹ › далі в клубі/місті |
+| Club (хаб) | `/clubs/<id>.html` | статика + клієнт | сітка з ♥/Have/Want на плитці; чипи міст; «Hunted by»; Follow (Next); тонкий клуб → «той самий місто/суперники/країна» + «Send a photo» |
+| Sticker | `/stickers/<id>.html` | статика + клієнт | фото; ♥ · Have/Want · Report; Hunted by; ‹ › далі в клубі/місті |
 | Home | `/` (`--homepage-only`) | статика + клієнт | пошук клубу; одна картка Identify; одне питання квізу (V5); свіже зі спотерами |
 | Explore | `/catalogue.html` + вкладки | наявне | Countries · Cities · Map · Top ♥ |
 | Country, City | наявні URL | статика | без змін; місто + «невідомі з цього міста» (Next) |

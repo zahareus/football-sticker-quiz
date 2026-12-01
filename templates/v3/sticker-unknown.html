@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD_COMMON}}
+    {{IMAGE_SCHEMA}}
+    {{BREADCRUMB_SCHEMA}}
+</head>
+<body>
+{{TOP}}
+<main class="container">
+{{CRUMBS}}
+<article class="pin" id="idf" data-id="{{STICKER_ID}}" data-author="{{AUTHOR_ID}}">
+  <div class="view"><img src="{{IMAGE_URL_LOCAL}}" alt="{{IMAGE_ALT}}" width="1200" height="1200" fetchpriority="high"></div>
+  <div class="pin-side">
+    <div class="pin-act">{{SHARE_BUTTON}}</div>
+    <div class="pin-t"><p class="kind">Help identify</p><h1>Which club is this?</h1>{{FOUND_LINE}}</div>
+    <p class="sm" id="idf-mine" hidden>This is your sticker. Confirm the club you believe is right, or name another one.</p>
+    <form class="mapfind idf-form" action="/me.html" data-action="guess" data-id="{{STICKER_ID}}"><label class="visually-hidden" for="g1">Club</label><input id="g1" name="club" type="text" placeholder="Start typing a club" autocomplete="off" list="g1-clubs"><datalist id="g1-clubs"></datalist><button class="btn btn--primary" type="submit">Send</button></form>
+    <div id="idf-named" hidden><h2 class="list-label">Clubs named so far</h2><ul class="part"></ul></div>
+    <p class="pin-foot sm"><a href="/me.html" data-action="report" data-id="{{STICKER_ID}}">Report a mistake</a></p>
+  </div>
+</article>
+{{ALSO_SECTION}}
+</main>
+{{FOOT}}
+<script src="/js/v3-identify.js" defer></script>
+</body>
+</html>

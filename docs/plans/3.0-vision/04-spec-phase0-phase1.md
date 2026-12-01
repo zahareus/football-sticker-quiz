@@ -35,7 +35,7 @@
 - Таблиця `spotters`: `id uuid PK`, `handle` (унікальний, лише `[a-z0-9_]`), `display_name`, `home_city`, `avatar_url`, `user_id` (nullable, FK на `profiles` для реальних людей), `is_seed boolean`. **Прямого читання цієї таблиці немає ні в кого, крім service role.**
 - Вид `spotters_public`: `id, handle, display_name, home_city, avatar_url` (без `is_seed`, без `user_id`); GRANT SELECT лише на вид для anon/authenticated.
 - `stickers.spotter_id uuid REFERENCES spotters(id)` (nullable; NULL = «архів»). Колонку читає будь-хто (це лише uuid).
-- Клієнтський шар показує «Spotted by @handle» через RPC `get_sticker_card(p_id)` (повертає spotter, лічильник ♥, чи є в «збережених» тощо), без прямого доступу до таблиць.
+- Клієнтський шар показує «Hunted by @handle» через RPC `get_sticker_card(p_id)` (повертає spotter, лічильник ♥, чи є в «збережених» тощо), без прямого доступу до таблиць.
 
 **♥.** Таблиця `likes(sticker_id FK, voter_key text CHECK форми, created_at, PRIMARY KEY (sticker_id, voter_key))` без прямих grants; RPC `toggle_like(p_sticker_id, p_voter_key)`: перевірка форми ключа (як `user_recent_session_id_shape`), ліміт N ♥ за годину на ключ, прапорець `likes_enabled`; лічильник `stickers.like_count` оновлюється в тій самій функції (насичення, як у `increment_sticker_views`). «Топ по клубу» показується від 3 ♥. Сиди не ♥ (клієнтів немає, у RPC не потрібна окрема логіка).
 

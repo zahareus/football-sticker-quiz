@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+{{HEAD_COMMON}}
+    {{SCHEMA_JSON_LD}}
+    {{BREADCRUMB_SCHEMA}}
+</head>
+<body>
+{{TOP}}
+<main class="container">
+{{CRUMBS}}
+<section class="chead">
+  {{HEAD_ICON}}
+  <div class="chead-id"><p class="kind">{{KIND}}</p><h1>{{NAME}}</h1><p class="sm muted num">{{COUNT_LINE}}</p></div>
+  {{ABOUT}}
+  <div class="chead-act"><a class="btn btn--primary" href="/me.html" data-action="follow" data-key="{{FOLLOW_KEY}}">Follow</a>{{SHARE_BUTTON}}</div>
+</section>
+{{EXTRA}}
+<section aria-labelledby="c-st"><div class="head"><h2 id="c-st">Stickers</h2></div><ul class="grid">{{ADD_TILE}}{{STICKER_TILES}}</ul>{{PAGER}}</section>
+</main>
+{{FOOT}}
+{{FOOT_SCRIPTS}}
+</body>
+</html>

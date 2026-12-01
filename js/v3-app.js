@@ -1,0 +1,620 @@
+// v3 client: everything that depends on who is looking. The static HTML is the same for everyone (and for Google);
+// this file only adds to it. Every string from the DB goes in via textContent, never innerHTML.
+(function () {
+  var SB = 'https://rbmeslzlbsolkxnvesqb.supabase.co';
+  var KEY = 'sb_publishable_sGDiQzwEi3G1F3n0z_d67A_SlWdO1f-'; // public key, same as shared.js CONFIG
+  var SH = window.SH = { handlers: {}, SB: SB, KEY: KEY };
+
+  // Public reads with the public key: no library, no session.
+  SH.get = function (path) {
+    return fetch(SB + '/rest/v1/' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  };
+
+  SH.el = function (tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (cls === 'err') e.setAttribute('role', 'alert');
+    if (text != null) e.textContent = text;
+    return e;
+  };
+
+  // One dialog for the whole site (DESIGN §7): centred on a computer, a sheet from the bottom on a phone.
+  // Close, Esc (native <dialog>) and a click outside close it; the page under it stays where it was.
+  SH.dialog = function (title, cls) {
+    var d = SH.el('dialog', 'dlg' + (cls ? ' ' + cls : ''));
+    var box = SH.el('div', 'dlg-in'), top = SH.el('div', 'dlg-top'), h = SH.el('h2', null, title);
+    var x = SH.el('button', 'dlg-x', 'Close'); x.type = 'button';
+    h.id = 'dlg-h'; d.setAttribute('aria-labelledby', 'dlg-h');
+    top.appendChild(h); top.appendChild(x); box.appendChild(top); d.appendChild(box);
+    x.addEventListener('click', function () { d.close(); });
+    d.addEventListener('click', function (e) { if (e.target === d) d.close(); }); // padding is on .dlg-in, so only the backdrop hits <dialog>
+    d.addEventListener('close', function () { d.remove(); });
+    document.body.appendChild(d);
+    d.showModal();
+    d.body = box;
+    return d;
+  };
+
+  // ── Share: the phone's own menu where there is one, otherwise the link and "Copy link" ──
+  SH.handlers.share = function (a) {
+    var url = a.href;
+    if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+      navigator.share({ url: url }).catch(function () { /* closed the menu */ });
+      return;
+    }
+    var d = SH.dialog('Share');
+    var f = SH.el('div', 'field'), l = SH.el('label', null, 'Link to this page'), i = SH.el('input');
+    l.htmlFor = i.id = 'shl'; i.readOnly = true; i.value = url;
+    f.appendChild(l); f.appendChild(i);
+    var b = SH.el('button', 'btn btn--primary btn--wide', 'Copy link'); b.type = 'button';
+    b.addEventListener('click', function () {
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject())
+        .then(function () { b.textContent = 'Copied'; b.classList.add('is-done'); })
+        .catch(function () { i.select(); b.textContent = 'Press Ctrl+C to copy'; });
+    });
+    d.body.appendChild(f); d.body.appendChild(b);
+  };
+
+  // ── Session ──
+  // supabase-js only for people who signed in before or are signing in now: visitors and Google load nothing extra.
+  // Same storage key as the old site, so a session from it carries over.
+  var LIB = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js';
+  var SRI = 'sha384-uteMfOloLDGt042uDz+xHGF3ym63/WQ6rFq7murQRG8Ih7QrXGEGNtWd8688sb4O'; // a changed CDN file is refused, not run
+  var TOKEN = 'sb-rbmeslzlbsolkxnvesqb-auth-token', PENDING = 'sh-pending';
+  var store = function (s, k, v) { try { return v === undefined ? s.getItem(k) : (v === null ? s.removeItem(k) : s.setItem(k, v)); } catch (e) { return null; } };
+  var client = null;
+  SH.db = function () {
+    if (!client) client = new Promise(function (ok, fail) {
+      var s = document.createElement('script'); s.src = LIB; s.integrity = SRI; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = fail; document.head.appendChild(s);
+    }).then(function () { return window.supabase.createClient(SB, KEY, { auth: { flowType: 'pkce' } }); }); // pkce: only a one-time code ever sits in the URL
+    return client;
+  };
+  SH.me = null; // { id, name, avatar } once signed in
+
+  // Writes go through RPCs that take the author from current_actor(p_act_as). "Act as" (admin.html, Virtual authors)
+  // stores {id, name} here; the server accepts it only from an owner and only for a virtual author (009), so a stale
+  // value can make a write fail, never land on someone real. Checked against is_owner on every page (sh:me below).
+  var ACT = 'sh-act-as';
+  SH.actingAs = function () { try { var v = JSON.parse(store(localStorage, ACT) || 'null'); return v && /^[0-9a-f-]{36}$/i.test(v.id) ? v : null; } catch (e) { return null; } };
+  SH.actAs = function () { var v = SH.actingAs(); return v ? v.id : null; };
+  // another tab switched (or stopped): this one reloads, so no tab writes as someone its strip does not show
+  window.addEventListener('storage', function (e) { if (e.key === ACT) location.reload(); });
+  SH.setActAs = function (v) { store(localStorage, ACT, v ? JSON.stringify({ id: v.id, name: v.name }) : null); location.reload(); };
+  SH.rpc = function (name, args, act) {
+    if (act) args = Object.assign({ p_act_as: SH.actAs() }, args);
+    return SH.db().then(function (c) { return c.rpc(name, args || {}); }).then(function (r) {
+      if (r.error) { var e = new Error(r.error.message); e.code = r.error.code; e.details = r.error.details; e.status = r.status; throw e; }
+      return r.data;
+    });
+  };
+  SH.actor = function () { return SH.actAs() || (SH.me && SH.me.id); };
+
+  // Signed-in only actions: without a session, the sign-in dialog; after Google brings the person back,
+  // the action runs once (DESIGN 7b: "after sign-in the action repeats"). An expired session mid-action does the same.
+  SH.needMe = function (a, run) {
+    if (SH.me) return run();
+    signIn({ action: a.dataset.action, id: a.dataset.id || '', key: a.dataset.key || '', path: location.pathname, ts: Date.now() });
+  };
+  // Only an expired/missing session (401, PGRST301/303) asks to sign in again; 403/42501 are real refusals
+  // ("not your sticker"), and treating them as "sign in" would loop sign-in → replay → refusal.
+  SH.lost = function (err, a) {
+    if (err && (err.status === 401 || err.code === 'PGRST301' || err.code === 'PGRST303')) { SH.me = null; SH.needMe(a); return true; }
+    return false;
+  };
+
+  var GOOGLE = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
+  function signIn(pending) {
+    var d = SH.dialog('Sign in');
+    d.body.appendChild(SH.el('p', null, pending ? 'Sign in to do this. You come back to this page and it is done.' : 'Sign in to follow clubs and people and keep your own collections.'));
+    var b = SH.el('button', 'btn btn--google btn--wide'); b.type = 'button';
+    b.innerHTML = GOOGLE; b.appendChild(document.createTextNode('Continue with Google')); // static markup only
+    var msg = SH.el('p', 'err'); msg.hidden = true;
+    b.addEventListener('click', function () {
+      if (pending) store(sessionStorage, PENDING, JSON.stringify(pending));
+      b.disabled = true;
+      SH.db().then(function (c) {
+        return c.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+      }).then(function (r) { if (r && r.error) throw r.error; })
+        .catch(function () { b.disabled = false; msg.textContent = 'Sign-in did not finish. Try again'; msg.hidden = false; });
+    });
+    d.body.appendChild(b); d.body.appendChild(msg);
+    var p = SH.el('p', 'hint', 'We take your name, email and profile photo from Google, nothing else. Browsing, search and quizzes work without an account.');
+    d.body.appendChild(p);
+  }
+  SH.handlers.signin = function () { signIn(null); };
+
+  // Signed in: the top bar shows the bell and the person instead of "Sign in".
+  var swapped = [];
+  var BELL = '<svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14V9a5 5 0 0 1 10 0v5l1.5 2h-13z"/><path d="M8.5 17.5a1.6 1.6 0 0 0 3 0"/></svg>';
+  function restoreBar() {
+    swapped.forEach(function (p) { p[1].replaceWith(p[0]); }); swapped = [];
+    var b = document.querySelector('.nav-bell'); if (b) b.remove();
+  }
+  function topBar(early) {
+    var nav = document.querySelector('.top-nav'); if (!nav) return;
+    restoreBar();
+    nav.querySelectorAll('[data-auth="signin"]').forEach(function (a) {
+      var wide = a.classList.contains('nav-wide');
+      var me = SH.el('a', wide ? 'nav-me nav-wide' : 'nav-icon nav-narrow');
+      me.href = '/me.html';
+      var av = SH.el(SH.me.avatar ? 'img' : 'span', 'ini');
+      if (SH.me.avatar) { av.src = SH.me.avatar; av.alt = ''; av.referrerPolicy = 'no-referrer'; } else av.textContent = (SH.me.name || '?').charAt(0).toUpperCase();
+      me.appendChild(av);
+      if (wide) me.appendChild(document.createTextNode(SH.me.name || 'My StickerHunt')); else me.setAttribute('aria-label', 'My StickerHunt');
+      a.replaceWith(me); swapped.push([a, me]);
+    });
+    var first = nav.querySelector('.nav-me, .nav-icon.nav-narrow:last-child');
+    if (first) {
+      var bell = SH.el('a', 'nav-icon nav-bell'); bell.href = '#'; bell.dataset.action = 'bell';
+      bell.innerHTML = BELL; bell.setAttribute('aria-label', 'Notifications'); // static markup only
+      first.before(bell);
+    }
+    if (!early) document.dispatchEvent(new CustomEvent('sh:me'));
+  }
+
+  function meFrom(u, p) {
+    var m = u.user_metadata || {};
+    SH.me = { id: u.id, name: (p && p.display_name) || m.full_name || m.name || '', avatar: (p && p.avatar_url) || m.avatar_url || m.picture || '' };
+  }
+
+  function boot() {
+    try { var t = JSON.parse(store(localStorage, TOKEN) || 'null'); if (t && t.user) { meFrom(t.user); topBar(true); SH.me = null; } } catch (e) {}
+    var back = /[?&#](code|access_token|error)=/.test(location.search + location.hash);
+    var pending = store(sessionStorage, PENDING);
+    if (!store(localStorage, TOKEN) && !back && !pending) return; // visitor: nothing to load
+    SH.db().then(function (c) { return c.auth.getSession(); }).then(function (r) {
+      var u = r.data.session && r.data.session.user;
+      if (back) history.replaceState(null, '', location.pathname + location.search.replace(/[?&](code|error|error_description)=[^&]*/g, '').replace(/^&/, '?'));
+      store(sessionStorage, PENDING, null); // cleared before it runs, so a failure cannot loop
+      if (!u) { restoreBar(); if (pending && back) signIn(JSON.parse(pending)); return; } // cancelled at Google or session gone
+      SH.get('profiles?select=display_name,avatar_url&id=eq.' + u.id).then(function (p) { meFrom(u, p[0]); }, function () { meFrom(u); }).then(function () {
+        topBar();
+        var pd = pending && JSON.parse(pending);
+        if (!pd || pd.path !== location.pathname || Date.now() - pd.ts > 600000) return; // stale or another page: drop it
+        var sel = '[data-action="' + pd.action + '"]' + (pd.id ? '[data-id="' + CSS.escape(pd.id) + '"]' : '') + (pd.key ? '[data-key="' + CSS.escape(pd.key) + '"]' : '');
+        pd.replay = true;
+        SH.replayLate = function () { // buttons drawn later (Help identify list) call this after they render
+          var a = document.querySelector(sel);
+          if (!a || !SH.handlers[pd.action]) return;
+          SH.replayLate = null; SH.handlers[pd.action](a, pd);
+        };
+        SH.replayLate();
+      });
+    }).catch(function () { /* library or network down: the page stays as it is for a visitor */ });
+  }
+
+  // ── Follow: data-key="club:<id>|city:<slug>|country:<CODE>|collection:<id>" ──
+  var split = function (k) { var i = k.indexOf(':'), t = k.slice(0, i), v = k.slice(i + 1); return [t, /^(club|collection)$/.test(t) ? String(+v) : v]; };
+  var followed = {};
+  function markFollow(a) {
+    var on = !!followed[split(a.dataset.key).join(':')];
+    a.textContent = on ? 'Following' : 'Follow';
+    a.classList.toggle('is-done', on);
+  }
+  document.querySelectorAll('[data-action="follow"]').forEach(function (a) {
+    var k = split(a.dataset.key || ':');
+    if (k[0] === 'collection' && k[1] === 'NaN') a.remove(); // /identify/ is not a followable collection (follow_key → NULL)
+  });
+  var follows = null; // my_follows once per page; buttons drawn later (profiles) call SH.markFollows(root)
+  SH.loadFollows = function () {
+    if (!follows) follows = SH.rpc('my_follows', {}, true).then(function (rows) {
+      rows.forEach(function (r) { followed[r.target_type + ':' + r.target_key] = 1; });
+      return rows;
+    }, function (e) { follows = null; throw e; });
+    return follows;
+  };
+  SH.markFollows = function (root) {
+    if (!SH.me) return;
+    SH.loadFollows().then(function () { (root || document).querySelectorAll('[data-action="follow"]').forEach(markFollow); }).catch(function () {});
+  };
+  document.addEventListener('sh:me', function () {
+    if (document.querySelector('[data-action="follow"]')) SH.markFollows();
+  });
+  SH.handlers.follow = function (a, pd) {
+    SH.needMe(a, function () {
+      var k = split(a.dataset.key), id = k.join(':');
+      var on = pd && pd.replay ? true : !followed[id]; // after sign-in the intent is "follow", never a toggle
+      if (on === !!followed[id]) return markFollow(a);
+      if (on) followed[id] = 1; else delete followed[id];
+      markFollow(a);
+      SH.rpc(on ? 'follow' : 'unfollow', { p_type: k[0], p_key: k[1] }, true).catch(function (err) {
+        if (on) delete followed[id]; else followed[id] = 1;
+        markFollow(a);
+        if (!SH.lost(err, a)) a.textContent = 'Try again';
+      });
+    });
+  };
+
+  // ── Save (sticker page): one click into the last collection, the chooser the first time or when already saved ──
+  var mine = null, savedIn = {};
+  var lastKey = function () { return 'sh-last-coll:' + SH.actor(); };
+  function loadMine(sid) {
+    return SH.db().then(function (c) {
+      return c.from('collections').select('id,name,icon_emoji,is_private,collection_items(count)')
+        .eq('owner_id', SH.actor()).order('created_at', { ascending: false });
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      mine = r.data;
+      if (!mine.length) return;
+      return SH.db().then(function (c) {
+        return c.from('collection_items').select('collection_id').eq('sticker_id', sid).in('collection_id', mine.map(function (m) { return m.id; }));
+      }).then(function (r2) { savedIn = {}; (r2.data || []).forEach(function (x) { savedIn[x.collection_id] = 1; }); });
+    });
+  }
+  function markSave(a) {
+    var n = Object.keys(savedIn).length;
+    a.textContent = n ? 'Saved' : 'Save';
+    a.classList.toggle('is-done', !!n);
+  }
+  document.addEventListener('sh:me', function () {
+    var a = document.querySelector('[data-action="save"]');
+    if (a) loadMine(a.dataset.id).then(function () { markSave(a); }).catch(function () {});
+  });
+  function saveTo(a, cid, on) {
+    var sid = +a.dataset.id;
+    if (on) savedIn[cid] = 1; else delete savedIn[cid];
+    markSave(a);
+    if (on) store(localStorage, lastKey(), String(cid));
+    return SH.rpc(on ? 'save_sticker' : 'unsave_sticker', { p_collection_id: cid, p_sticker_id: sid }, true).catch(function (err) {
+      if (on) delete savedIn[cid]; else savedIn[cid] = 1;
+      markSave(a);
+      if (err.code === 'P0002') store(localStorage, lastKey(), null); // collection gone
+      if (!SH.lost(err, a)) a.textContent = 'Not saved. Try again';
+      throw err;
+    });
+  }
+  SH.handlers.save = function (a) {
+    SH.needMe(a, function () {
+      (mine ? Promise.resolve() : loadMine(a.dataset.id)).then(function () {
+        markSave(a);
+        var last = +store(localStorage, lastKey());
+        var ok = mine.some(function (m) { return m.id === last; });
+        if (ok && !Object.keys(savedIn).length) return saveTo(a, last, true).catch(function () {});
+        chooser(a);
+      }).catch(function (err) { SH.lost(err, a); });
+    });
+  };
+
+  var ICONS = ['⚽', '🧭', '🏟️', '🚋', '🧳', '📍', '🔥', '🦁', '🗺️', '⭐', '🎯', '🧩'];
+  function chooser(a) {
+    var d = SH.dialog('Save');
+    var f = SH.el('div', 'field'), i = SH.el('input'), l = SH.el('label', 'visually-hidden', 'Find a collection');
+    i.type = 'search'; i.placeholder = 'Find a collection'; l.htmlFor = i.id = 'pcs';
+    f.appendChild(l); f.appendChild(i);
+    var ul = SH.el('ul', 'part');
+    mine.forEach(function (m) {
+      var li = SH.el('li'), row = SH.el('span', 'prow'), txt = SH.el('span');
+      row.appendChild(SH.el('span', 'ico', m.icon_emoji || '⚽'));
+      var cnt = (m.collection_items[0] || {}).count || 0;
+      txt.appendChild(SH.el('b', null, m.name));
+      txt.appendChild(SH.el('small', null, cnt + (cnt === 1 ? ' sticker' : ' stickers') + (m.is_private ? ', private' : '')));
+      row.appendChild(txt);
+      var b = SH.el('button', 'btn btn--sm'); b.type = 'button';
+      var paint = function () { b.textContent = savedIn[m.id] ? 'Saved' : 'Save'; b.classList.toggle('is-done', !!savedIn[m.id]); };
+      paint();
+      b.addEventListener('click', function () { saveTo(a, m.id, !savedIn[m.id]).then(paint, paint); paint(); });
+      li.dataset.name = m.name.toLowerCase();
+      li.appendChild(row); li.appendChild(b); ul.appendChild(li);
+    });
+    i.addEventListener('input', function () {
+      var q = i.value.trim().toLowerCase();
+      ul.querySelectorAll('li').forEach(function (li) { li.hidden = q && li.dataset.name.indexOf(q) < 0; });
+    });
+    var nb = SH.el('button', 'btn btn--wide', 'Create a collection'); nb.type = 'button';
+    nb.addEventListener('click', function () { d.close(); create(a); });
+    if (mine.length > 5) d.body.appendChild(f);
+    if (mine.length) d.body.appendChild(ul);
+    d.body.appendChild(nb);
+  }
+
+  // One form for a collection: create (sticker page, profile) and edit (collection page). done(values) → promise.
+  SH.collectionForm = function (o) {
+    var d = SH.dialog(o.title);
+    var form = SH.el('form', 'stack'); form.noValidate = true;
+    var v = o.initial || {};
+    var icon = v.icon || ICONS[Math.floor(Math.random() * ICONS.length)];
+    var row = SH.el('div', 'icon-row'), big = SH.el('span', 'icon-big', icon);
+    var pick = SH.el('button', 'btn btn--sm', 'Pick another'); pick.type = 'button';
+    pick.addEventListener('click', function () { icon = ICONS[(ICONS.indexOf(icon) + 1) % ICONS.length]; big.textContent = icon; });
+    big.setAttribute('aria-hidden', 'true'); row.appendChild(big); row.appendChild(pick);
+    var field = function (id, label, el) { var f = SH.el('div', 'field'), l = SH.el('label', null, label); l.htmlFor = el.id = id; f.appendChild(l); f.appendChild(el); return f; };
+    var name = SH.el('input'); name.maxLength = 60; name.placeholder = 'For example Away days'; name.value = v.name || '';
+    var desc = SH.el('textarea'); desc.maxLength = 300; desc.placeholder = 'What is this collection about'; desc.value = v.description || '';
+    var nameF = field('ncn', 'Name', name), err = SH.el('p', 'err'); err.hidden = true; nameF.appendChild(err);
+    var chk = SH.el('label', 'check'), box = SH.el('input'); box.type = 'checkbox'; box.checked = !!v.is_private;
+    chk.appendChild(box); chk.appendChild(document.createTextNode(' Keep this collection private. Only you can see it'));
+    var go = SH.el('button', 'btn btn--primary btn--wide', o.submit); go.type = 'submit';
+    var fail = SH.el('p', 'err'); fail.hidden = true;
+    [row, nameF, field('ncd', 'Description (optional)', desc), chk, fail, go].forEach(function (x) { form.appendChild(x); });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var n = name.value.trim();
+      if (!n) { err.textContent = 'Give the collection a name'; err.hidden = false; name.focus(); return; }
+      err.hidden = true; fail.hidden = true; go.disabled = true; go.textContent = 'Saving…';
+      o.done({ name: n, description: desc.value.trim() || null, icon: icon, is_private: box.checked })
+        .then(function () { d.close(); })
+        .catch(function (er) {
+          if (SH.lost(er, o.anchor || go)) { d.close(); return; }
+          go.disabled = false; go.textContent = o.submit;
+          fail.textContent = 'Not saved. Try again'; fail.hidden = false;
+        });
+    });
+    d.body.appendChild(form);
+    name.focus();
+    return d;
+  };
+  SH.createCollection = function (v) {
+    return SH.rpc('create_collection', { p_name: v.name, p_description: v.description, p_icon_emoji: v.icon, p_is_private: v.is_private }, true);
+  };
+
+  function create(a) {
+    SH.collectionForm({ title: 'Create a collection', submit: 'Create and save the sticker', anchor: a, done: function (v) {
+      return SH.createCollection(v).then(function (cid) {
+        mine.unshift({ id: cid, name: v.name, icon_emoji: v.icon, is_private: v.is_private, collection_items: [{ count: 0 }] });
+        return saveTo(a, cid, true);
+      });
+    } });
+  }
+
+
+  // ── Clubs for "start typing a club" fields: loaded once, exact name → id (819 names, none clash without flags) ──
+  SH.noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|️/gu, '').trim(); };
+  var clubs = null;
+  SH.clubs = function () {
+    if (!clubs) clubs = SH.get('clubs?select=id,name&order=name').then(function (rows) {
+      var by = {};
+      rows.forEach(function (c) { c.clean = SH.noFlag(c.name); by[c.clean.toLowerCase()] = c; });
+      return { list: rows, find: function (t) { return by[SH.noFlag(t).toLowerCase()] || null; } };
+    }, function (e) { clubs = null; throw e; });
+    return clubs;
+  };
+  SH.clubField = function (input, listId) { // fills a <datalist> on first focus
+    var dl = SH.el('datalist'); dl.id = listId; input.setAttribute('list', listId); input.after(dl);
+    input.addEventListener('focus', function () {
+      if (dl.childElementCount) return;
+      SH.clubs().then(function (c) { c.list.forEach(function (x) { var o = SH.el('option'); o.value = x.clean; dl.appendChild(o); }); }).catch(function () {});
+    });
+  };
+
+  // ── Report a mistake (sticker page) ──
+  var REASONS = [['wrong_club', 'It is a different club'], ['wrong_place_or_date', 'The place or the date is wrong'],
+    ['not_football', 'It is not a football sticker'], ['duplicate', 'The same sticker is already here'], ['other', 'Something else']];
+  var reported = function (a) { a.textContent = 'Reported'; a.removeAttribute('href'); a.removeAttribute('data-action'); };
+  SH.handlers.report = function (a) {
+    SH.needMe(a, function () {
+      var d = SH.dialog('Report a mistake');
+      var form = SH.el('form', 'stack'); form.noValidate = true;
+      var field = function (id, label, el) { var f = SH.el('div', 'field'), l = SH.el('label', null, label); l.htmlFor = el.id = id; f.appendChild(l); f.appendChild(el); return f; };
+      var sel = SH.el('select');
+      REASONS.forEach(function (r) { var o = SH.el('option', null, r[1]); o.value = r[0]; sel.appendChild(o); });
+      var club = SH.el('input'); club.placeholder = 'Start typing a club'; club.autocomplete = 'off';
+      var clubF = field('rpc', 'Which club is it (optional)', club), cerr = SH.el('p', 'err'); cerr.hidden = true;
+      var note = SH.el('textarea'); note.maxLength = 500; note.placeholder = 'How do you know';
+      var go = SH.el('button', 'btn btn--primary btn--wide', 'Send the report'); go.type = 'submit';
+      var fail = SH.el('p', 'err'); fail.hidden = true;
+      [field('rpr', 'What is wrong', sel), clubF, field('rpn', 'Comment (optional)', note), fail, go,
+        SH.el('p', 'hint', 'We check every report. The sticker stays where it is until then.')].forEach(function (x) { form.appendChild(x); });
+      SH.clubField(club, 'rpc-list'); clubF.appendChild(cerr);
+      sel.addEventListener('change', function () { clubF.hidden = sel.value !== 'wrong_club'; });
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        cerr.hidden = fail.hidden = true;
+        var t = sel.value === 'wrong_club' ? club.value.trim() : '';
+        (t ? SH.clubs().then(function (c) { return c.find(t); }) : Promise.resolve(null)).then(function (c) {
+          if (t && !c) { cerr.textContent = 'Pick a club from the list, or name it in the comment'; cerr.hidden = false; return; }
+          go.disabled = true; go.textContent = 'Sending…';
+          return SH.rpc('report_sticker', { p_sticker_id: +a.dataset.id, p_reason: sel.value, p_suggested_club_id: c ? c.id : null, p_comment: note.value.trim() || null }, true)
+            .then(function () {
+              form.replaceWith(SH.el('p', null, 'Thanks, we will check it'));
+              reported(a); setTimeout(function () { d.close(); }, 1500);
+            }, function (er) {
+              if (er.code === '23505') { reported(a); d.close(); return; } // already reported by this person
+              if (SH.lost(er, a)) { d.close(); return; }
+              go.disabled = false; go.textContent = 'Send the report';
+              fail.textContent = er.code === '54000' ? 'That is enough reports for today. Thank you' : 'Not sent. Try again';
+              fail.hidden = false;
+            });
+        });
+      });
+      d.body.appendChild(form);
+    });
+  };
+
+  // ── Bell: the last 30 notifications, each one only a link (DESIGN §9). Opening marks the shown ones read. ──
+  var TEXT = {
+    new_follower: function (n) { return [(n.who || 'Someone') + ' follows you', 'A new follower']; },
+    club_named: function () { return ['People named a club for your sticker', 'Help identify']; },
+    sticker_approved: function () { return ['Your sticker is on the site', 'Accepted']; },
+    sticker_rejected: function () { return ['One upload was not accepted', 'Open it to see why']; },
+    new_stickers: function () { return ['New stickers in something you follow', 'Following']; }
+  };
+  var HREF = { sticker: '/stickers/%.html', club: '/clubs/%.html', country: '/countries/%.html', city: '/cities/%.html' }; // collection/user pages come later: no link yet
+  var notes = [];
+  function bellCount() {
+    var b = document.querySelector('.nav-bell'); if (!b) return;
+    var n = notes.filter(function (x) { return !x.read_at; }).length, nb = b.querySelector('.nb');
+    if (nb) nb.remove();
+    if (n) b.appendChild(SH.el('span', 'nb', n > 9 ? '9+' : String(n)));
+    b.setAttribute('aria-label', 'Notifications' + (n ? ', ' + n + ' new' : ''));
+  }
+  document.addEventListener('sh:me', function () {
+    SH.db().then(function (c) {
+      return c.from('notifications').select('id,kind,target_type,target_key,created_at,read_at').eq('user_id', SH.actor()).order('created_at', { ascending: false }).limit(30);
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      notes = r.data;
+      var ids = notes.filter(function (n) { return n.target_type === 'user'; }).map(function (n) { return n.target_key; });
+      if (!ids.length) return;
+      return SH.get('profiles?select=id,display_name&id=in.(' + ids.map(encodeURIComponent).join(',') + ')').then(function (ps) {
+        var by = {}; ps.forEach(function (p) { by[p.id] = p.display_name; });
+        notes.forEach(function (n) { if (n.target_type === 'user') n.who = by[n.target_key]; });
+      }, function () {});
+    }).then(bellCount).catch(function () {});
+  });
+  SH.handlers.bell = function () {
+    var d = SH.dialog('Notifications');
+    if (!notes.length) { d.body.appendChild(SH.el('p', 'muted', 'Nothing new')); return; }
+    var ul = SH.el('ul', 'part');
+    notes.forEach(function (n) {
+      var t = (TEXT[n.kind] || TEXT.new_stickers)(n), li = SH.el('li' , n.read_at ? '' : 'unread');
+      var href = HREF[n.target_type], row = SH.el(href ? 'a' : 'span', 'prow'), txt = SH.el('span');
+      if (n.kind === 'sticker_rejected') href = '/s.html?id=%'; // a rejected sticker has no public page
+      if (href) row.href = href.replace('%', encodeURIComponent(n.target_key));
+      txt.appendChild(SH.el('b', null, t[0])); txt.appendChild(SH.el('small', null, t[1]));
+      row.appendChild(txt); li.appendChild(row); ul.appendChild(li);
+    });
+    d.body.appendChild(ul);
+    var unread = notes.filter(function (n) { return !n.read_at; }).map(function (n) { return n.id; });
+    if (!unread.length) return;
+    SH.rpc('mark_notifications_read', { p_ids: unread }, true).then(function () {
+      var now = new Date().toISOString(); notes.forEach(function (n) { if (!n.read_at) n.read_at = now; }); bellCount();
+    }).catch(function () {});
+  };
+
+  // ── Search (SPEC §5): clubs, countries and cities from /search-index.json (written by build.js buildCollections),
+  // public collections of people from REST. People are not searched: profiles has no "public" flag yet (premortem 2.4).
+  var IKIND = { club: ['Club', 'Clubs'], country: ['Country', 'Countries'], city: ['City', 'Cities'], collection: ['Collection', 'Collections'] };
+  SH.KIND = IKIND;
+  var CREST = '<svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg>';
+  var PIN = '<svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M10 18s6-5.2 6-10A6 6 0 0 0 4 8c0 4.8 6 10 6 10z"/><circle cx="10" cy="8" r="2"/></svg>';
+  SH.ICON = { club: CREST, city: PIN };
+  SH.flags = {}; // CODE → flag emoji, from the index (codes are 3 letters: no arithmetic from letters)
+  SH.flag = function (cc) { return SH.flags[cc] || ''; };
+  SH.fold = function (s) { return SH.noFlag(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase(); }; // "Koln" finds "Köln"
+  var index = null;
+  SH.index = function () {
+    if (!index) index = fetch('/search-index.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      SH.flags = d.f || {};
+      return d.items.map(function (x) {
+        var url = x[0] === 'club' ? '/clubs/' + x[1] + '.html' : x[0] === 'country' ? '/countries/' + x[1] + '.html' : '/cities/' + x[1] + '.html';
+        return { k: x[0], key: x[1], name: x[2], cc: x[3], n: x[4], newest: x[5], url: url, f: SH.fold(x[2]),
+          imgs: x[6].map(function (t) { return /^(\/|https?:)/.test(t) ? t : d.p + t + d.s; }) };
+      });
+    }, function (e) { index = null; throw e; });
+    return index;
+  };
+  // Name starts with q, then a word starts with q, then contains q; biggest first inside each.
+  SH.match = function (items, q) {
+    var f = SH.fold(q), out = [];
+    if (f.length < 2) return out;
+    items.forEach(function (it) {
+      var i = it.f.indexOf(f); if (i < 0) return;
+      out.push({ it: it, r: i === 0 ? 0 : /[\s\-.'(]/.test(it.f[i - 1]) ? 1 : 2 });
+    });
+    return out.sort(function (a, b) { return a.r - b.r || b.it.n - a.it.n; }).map(function (x) { return x.it; });
+  };
+  // Public collections of people, by name. q goes in encoded and without PostgREST pattern/list characters.
+  SH.findCollections = function (q, limit) {
+    var c = String(q).replace(/[*%,()\\"]/g, ' ').trim().slice(0, 60);
+    if (c.length < 2) return Promise.resolve([]);
+    return SH.get('collections?select=id,name,icon_emoji,profiles(display_name),collection_items(stickers(image_url))&is_private=eq.false'
+      + '&name=ilike.' + encodeURIComponent('*' + c + '*') + '&order=created_at.desc&limit=' + limit);
+  };
+  SH.thumb = function (u) { // same thumbnails as the static tiles (pages.js squareImg)
+    var P = SB + '/storage/v1/object/public/stickers/';
+    if (!u || u.indexOf(P) !== 0) return u;
+    return '/img/' + u.slice(P.length).replace(/%2F/gi, '/').replace(/\.[^./]+$/, '') + '_thumb.webp?v=2026-05-27';
+  };
+
+  // Suggestions under the top-bar field: from 2 letters, 150 ms after typing stops, 3 rows per kind + "See all results".
+  // While loading the old list stays; nothing → "No matches. Press Enter to search"; an error closes the list (Enter still works).
+  (function () {
+    var input = document.getElementById('ns'); if (!input) return;
+    var form = input.form, box = SH.el('div', 'sug'), timer = 0, seq = 0;
+    box.id = 'ns-sug'; box.hidden = true; form.appendChild(box);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-controls', box.id); input.setAttribute('aria-expanded', 'false');
+    var close = function () { box.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+    var ico = function (it) {
+      var s = SH.el('span', 'ico'); s.setAttribute('aria-hidden', 'true');
+      if (it.k === 'country') s.textContent = SH.flag(it.cc);
+      else if (it.k === 'collection') s.textContent = it.icon || '⚽';
+      else s.innerHTML = SH.ICON[it.k]; // static markup only
+      return s;
+    };
+    function row(it) {
+      var li = SH.el('li'), a = SH.el('a', 'prow'); a.href = it.url;
+      var t = SH.el('span'), b = SH.el('b');
+      if (it.k === 'club' && SH.flag(it.cc)) { var fl = SH.el('span', 'flag', SH.flag(it.cc)); fl.setAttribute('aria-hidden', 'true'); b.appendChild(fl); }
+      b.appendChild(document.createTextNode(it.name)); t.appendChild(b);
+      t.appendChild(SH.el('small', null, it.line || IKIND[it.k][0] + ', ' + it.n + ' sticker' + (it.n === 1 ? '' : 's')));
+      a.appendChild(ico(it)); a.appendChild(t); li.appendChild(a); return li;
+    }
+    function draw(q, items, cols) {
+      box.textContent = '';
+      var groups = [['club'], ['city'], ['country']].map(function (k) { return [k[0], items.filter(function (x) { return x.k === k[0]; }).slice(0, 3)]; });
+      groups.push(['collection', cols.map(function (c) {
+        var n = (c.collection_items || []).length;
+        return { k: 'collection', name: c.name, icon: c.icon_emoji, url: '/c.html?id=' + c.id,
+          line: 'By ' + ((c.profiles && c.profiles.display_name) || 'a member') + ', ' + n + ' sticker' + (n === 1 ? '' : 's') };
+      })]);
+      var any = false;
+      groups.forEach(function (g) {
+        if (!g[1].length) return; any = true;
+        box.appendChild(SH.el('h2', null, IKIND[g[0]][1]));
+        var ul = SH.el('ul'); g[1].forEach(function (it) { ul.appendChild(row(it)); }); box.appendChild(ul);
+      });
+      if (!any) box.appendChild(SH.el('p', null, 'No matches. Press Enter to search'));
+      else { var all = SH.el('a', 'more', 'See all results for ' + q); all.href = '/search.html?q=' + encodeURIComponent(q); box.appendChild(all); }
+      box.hidden = false; input.setAttribute('aria-expanded', 'true');
+    }
+    function run() {
+      var q = input.value.trim(), my = ++seq;
+      if (SH.fold(q).length < 2) return close();
+      Promise.all([SH.index(), SH.findCollections(q, 3).catch(function () { return []; })]).then(function (r) {
+        if (my === seq) draw(q, SH.match(r[0], q), r[1]); // a slower old answer never overwrites a newer one
+      }, function () { if (my === seq) close(); });
+    }
+    input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(run, 150); });
+    input.addEventListener('focus', function () { if (input.value.trim().length >= 2) run(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') return close();
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      var links = [].slice.call(box.querySelectorAll('a')); if (box.hidden || !links.length) return;
+      e.preventDefault(); links[e.key === 'ArrowDown' ? 0 : links.length - 1].focus();
+    });
+    box.addEventListener('keydown', function (e) {
+      var links = [].slice.call(box.querySelectorAll('a')), i = links.indexOf(document.activeElement);
+      if (e.key === 'Escape') { close(); input.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = i + (e.key === 'ArrowDown' ? 1 : -1); (n < 0 ? input : links[Math.min(n, links.length - 1)]).focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!form.contains(e.target)) close(); });
+    form.addEventListener('submit', function (e) { if (!input.value.trim()) e.preventDefault(); });
+  })();
+
+  // "Acting as <name> · Stop" on every page while set: every action goes to that author (VIRTUAL-AUTHORS.md §1)
+  (function () {
+    if (!store(localStorage, TOKEN)) { store(localStorage, ACT, null); return; } // signed out: no acting as anyone
+    var v = SH.actingAs(); if (!v) return;
+    var bar = SH.el('div', 'actas'), inner = SH.el('div', 'container actas-in'), t = SH.el('span');
+    t.appendChild(document.createTextNode('Acting as ')); t.appendChild(SH.el('b', null, v.name || 'a virtual author'));
+    var stop = SH.el('button', 'btn btn--sm', 'Stop'); stop.type = 'button';
+    stop.addEventListener('click', function () { SH.setActAs(null); });
+    inner.appendChild(t); inner.appendChild(stop); bar.appendChild(inner);
+    var top = document.querySelector('header.top'); if (top) top.after(bar);
+    document.addEventListener('sh:me', function () { // not an owner (another person on this browser): drop it
+      SH.rpc('is_owner').then(function (yes) { if (!yes) SH.setActAs(null); }).catch(function () {});
+    });
+  })();
+
+  // Owner tools on club pages (js/v3-owner.js): fetched only when the database says this person is the owner.
+  document.addEventListener('sh:me', function () {
+    if (SH.ownerTools || !document.querySelector('.chead-act [data-key^="club:"]')) return;
+    SH.ownerTools = true;
+    SH.rpc('is_owner').then(function (yes) {
+      if (!yes) return;
+      var s = document.createElement('script'); s.src = '/js/v3-owner.js'; s.defer = true; document.body.appendChild(s);
+    }).catch(function () {});
+  });
+
+  // Every action button is a plain link in the HTML (it works without JS); here it becomes an action.
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-action],[data-auth]');
+    var act = a && (a.dataset.action || a.dataset.auth);
+    if (!a || a.tagName === 'FORM' || !SH.handlers[act]) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // new tab: let the link work
+    e.preventDefault();
+    SH.handlers[act](a);
+  });
+  boot();
+})();

@@ -5,20 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Football Sticker Database — Identify Clubs | StickerHunt</title>
     <link rel="icon" href="/favicon.ico?v=2" type="image/x-icon">
-
-    <!-- SEO Meta Tags -->
     <meta name="description" content="Identify football clubs from fan-spotted stickers worldwide. 4,783 stickers from 819 clubs across 58 countries. Play the quiz, explore the database, discover sticker culture in your city.">
     <link rel="canonical" href="https://stickerhunt.club/">
-
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stickerhunt.club/">
     <meta property="og:title" content="StickerHunt -- Football Sticker Database & Quiz">
     <meta property="og:description" content="Identify football clubs from fan-spotted stickers. 4,783 stickers, 819 clubs, 58 countries. Play the quiz!">
     <meta property="og:image" content="https://stickerhunt.club/metash.png">
     <meta property="og:site_name" content="StickerHunt">
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://stickerhunt.club/">
     <meta name="twitter:title" content="StickerHunt -- Football Sticker Database & Quiz">
@@ -26,25 +20,9 @@
     <meta name="twitter:image" content="https://stickerhunt.club/metash.png">
     <meta name="twitter:site" content="@StickerHunting">
     <meta name="twitter:creator" content="@StickerHunting">
-
-    <!-- Critical: Preconnect to all external domains -->
-        <link rel="preconnect" href="https://rbmeslzlbsolkxnvesqb.supabase.co">
-        <!-- Self-hosted Poppins fonts (cached by Vercel/Cloudflare). Preload + @font-face with swap.
-         Preload starts font fetch immediately so it's ready by first paint → no CLS from swap. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-400.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-500.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-600.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-700.woff2" crossorigin>
-    <style>
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: block; src: url('/fonts/poppins-400.woff2') format('woff2'); }
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: block; src: url('/fonts/poppins-500.woff2') format('woff2'); }
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: block; src: url('/fonts/poppins-600.woff2') format('woff2'); }
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url('/fonts/poppins-700.woff2') format('woff2'); }
-    </style>
-    <!-- Full stylesheet loaded async (non-blocking) -->
-    <link rel="stylesheet" href="/style.css?v=5">
-
-    <!-- Analytics -->
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/epilogue-latin.woff2" crossorigin>
+    <link rel="preload" as="image" href="/img/club_280/1789307802957_IMG_4189_web.webp?v=2026-05-27" fetchpriority="high">
+    <link rel="stylesheet" href="/v3.css?v=ba2ccd3b">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4Y0MJKGDZS"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -52,8 +30,6 @@
       gtag('js', new Date());
       gtag('config', 'G-4Y0MJKGDZS');
     </script>
-
-    <!-- Structured data for SEO -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -64,698 +40,52 @@
       "url": "https://stickerhunt.club/",
       "potentialAction": {
         "@type": "SearchAction",
-        "target": "https://stickerhunt.club/catalogue.html?search={search_term_string}",
+        "target": "https://stickerhunt.club/search.html?q={search_term_string}",
         "query-input": "required name=search_term_string"
       }
     }
     </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "What is StickerHunt?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "StickerHunt is the world's football sticker database. We catalog fan-spotted football stickers from streets worldwide. You can browse 4,783+ stickers from 819 clubs across 58 countries, play identification quizzes, and rate stickers."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How does the football sticker quiz work?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "In the StickerHunt quiz, you see a photo of a football sticker found on the street and try to identify which club it belongs to. Choose from Classic mode (10 rounds), Time To Run (60 seconds), or the Daily Quiz challenge."
-          }
-        }
-      ]
-    }
-    </script>
-
 </head>
-<body class="home-page">
-    <header class="app-header">
-        <div class="logo-container">
-           <a href="/index.html"><img src="/logo.webp" alt="StickerHunt Logo" id="app-logo" width="126" height="32" fetchpriority="high"></a>
-        </div>
-        <div id="auth-section">
-             <button id="login-button" class="btn btn-primary google-login" style="display: none;">
-                 <span>Sign in with Google</span>
-             </button>
-             <div id="user-status" style="display: none;">
-                 <strong id="user-nickname" title="Click to edit nickname">Loading...</strong>
-                 <button id="logout-button" class="btn-link">Logout</button>
-                 <form id="edit-nickname-form" style="display: none;">
-                     <input type="text" id="nickname-input" placeholder="Enter new nickname" required minlength="3" maxlength="25" size="15">
-                     <button type="submit" class="btn btn-primary">Save</button>
-                     <button type="button" id="cancel-edit-nickname-button" class="btn btn-secondary">Cancel</button>
-                 </form>
-             </div>
-         </div>
-    </header>
+<body>
+<header class="top">
+  <div class="container top-in">
+    <a class="brand" href="/"><img src="/logo.webp" alt="StickerHunt" width="120" height="32"></a>
+    <nav class="top-nav" aria-label="Main">
+      <a class="nav-wide" href="/collections/">Collections</a>
+      <form class="nav-search nav-wide" role="search" action="/search.html"><label class="visually-hidden" for="ns">Find a club, city or country</label><input id="ns" name="q" type="search" placeholder="Find a club, city or country" autocomplete="off"></form>
+      <a class="nav-icon nav-narrow" href="/search.html" aria-label="Find a club, city or country"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 4 4"/></svg></a>
+      <a class="nav-add" href="/add.html"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span class="nav-wide-i">Add a sticker</span><span class="nav-narrow-i">Add</span></a>
+      <a class="nav-wide" href="/me.html" data-auth="signin">Sign in</a><a class="nav-icon nav-narrow" href="/me.html" data-auth="signin" aria-label="Sign in"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c1-3.2 3.5-4.6 6.5-4.6s5.5 1.4 6.5 4.6"/></svg></a>
+    </nav>
+  </div>
+</header>
 
-    <main>
-        <!-- Hero -->
-        <div class="hp-hero">
-            <h1>The World's Football Sticker Database</h1>
-            <div class="hp-hero-stats">
-                <div><span class="hp-stat-num">4,783</span> stickers</div>
-                <div><span class="hp-stat-num">819</span> clubs</div>
-                <div><span class="hp-stat-num">58</span> countries</div>
-            </div>
-            <p style="margin: -16px 0 20px; font-size: 0.85em;"><a href="/stickerstat.html" class="hp-text-link">More Statistics &rarr;</a></p>
-            <div class="hp-search-wrapper">
-                <input type="text" class="hp-search-input" placeholder="Search clubs..." id="hp-search-input" autocomplete="off">
-                <div class="hp-search-results" id="hp-search-results"></div>
-            </div>
-            <div class="hp-hero-ctas">
-                <a href="/catalogue.html" class="btn btn-primary btn-large">Explore Database</a>
-                <button id="home-auth-button" class="btn btn-secondary btn-large">Sign In</button>
-            </div>
-        </div>
+<main class="container">
+<section class="my" aria-labelledby="h-my" data-my><div class="head"><h2 id="h-my"><a href="/me.html">My StickerHunt</a></h2><a href="/me.html">Sign in</a></div><p class="muted">Follow clubs, cities and people, and keep your own collections. Sign in to start.</p></section>
+<section class="two two--hero">
+  <div class="hero-t">
+    <h1>Your club on the streets</h1>
+    <p class="lead">4,783 fan stickers from 816 clubs in 58 countries, photographed where they were stuck.</p>
+  </div>
+  <div class="hero-img rot" data-rot="[{&quot;id&quot;:4828,&quot;img&quot;:&quot;/img/club_280/1789307802957_IMG_4189_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4827,&quot;img&quot;:&quot;/img/club_396/1789307801411_IMG_4191_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;FK Partizan&quot;,&quot;flag&quot;:&quot;🇷🇸&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4826,&quot;img&quot;:&quot;/img/club_280/1789307799767_IMG_4192_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4825,&quot;img&quot;:&quot;/img/club_864/1789307797916_IMG_4194_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FC Saarbrücken&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4824,&quot;img&quot;:&quot;/img/club_280/1789307796556_IMG_4195_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4823,&quot;img&quot;:&quot;/img/club_930/1789307795539_IMG_4196_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;Hamburger SV&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4822,&quot;img&quot;:&quot;/img/club_657/1789307794081_IMG_4197_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;Paris Saint-Germain&quot;,&quot;flag&quot;:&quot;🇫🇷&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4821,&quot;img&quot;:&quot;/img/club_280/1789307793000_IMG_4198_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4820,&quot;img&quot;:&quot;/img/club_280/1789307791851_IMG_4200_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4819,&quot;img&quot;:&quot;/img/club_280/1789307789865_IMG_4201_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4818,&quot;img&quot;:&quot;/img/club_280/1789307788226_IMG_4202_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4817,&quot;img&quot;:&quot;/img/club_945/1789307499060_IMG_4193_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FC Union Berlin&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4816,&quot;img&quot;:&quot;/img/club_703/1789307273262_IMG_4203_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SS Lazio&quot;,&quot;flag&quot;:&quot;🇮🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4815,&quot;img&quot;:&quot;/img/club_930/1789307271878_IMG_4204_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;Hamburger SV&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4814,&quot;img&quot;:&quot;/img/club_280/1789307270651_IMG_4205_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4813,&quot;img&quot;:&quot;/img/club_280/1789307269478_IMG_4206_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4812,&quot;img&quot;:&quot;/img/club_1217/1789307267894_IMG_4207_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SpVgg Unterhaching&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4811,&quot;img&quot;:&quot;/img/club_897/1789307266750_IMG_4208_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;FC Carl Zeiss Jena&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4810,&quot;img&quot;:&quot;/img/club_280/1789307265562_IMG_4209_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4809,&quot;img&quot;:&quot;/img/club_864/1789307264520_IMG_4210_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FC Saarbrücken&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4808,&quot;img&quot;:&quot;/img/club_864/1789307263294_IMG_4211_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FC Saarbrücken&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4807,&quot;img&quot;:&quot;/img/club_280/1789307261681_IMG_4214_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4806,&quot;img&quot;:&quot;/img/club_280/1789307260255_IMG_4215_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4805,&quot;img&quot;:&quot;/img/club_280/1789307257342_IMG_4216_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4804,&quot;img&quot;:&quot;/img/club_877/1789307255801_IMG_4217_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;Hannover 96&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4803,&quot;img&quot;:&quot;/img/club_280/1789307253734_IMG_4218_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4802,&quot;img&quot;:&quot;/img/club_848/1789307251606_IMG_4219_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;Atlético Madrid&quot;,&quot;flag&quot;:&quot;🇪🇸&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4801,&quot;img&quot;:&quot;/img/club_928/1789307250465_IMG_4224_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;FC Augsburg&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4800,&quot;img&quot;:&quot;/img/club_949/1789307248228_IMG_4227_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;FC Schalke 04&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4799,&quot;img&quot;:&quot;/img/club_896/1789307247107_IMG_4228_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;TSV 1860 München&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4798,&quot;img&quot;:&quot;/img/club_869/1789307244050_IMG_4229_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;FC Energie Cottbus&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4797,&quot;img&quot;:&quot;/img/club_280/1789307242750_IMG_4234_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4796,&quot;img&quot;:&quot;/img/club_866/1789307241293_IMG_4235_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FCA Darmstadt&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4795,&quot;img&quot;:&quot;/img/club_280/1789307239598_IMG_4236_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4794,&quot;img&quot;:&quot;/img/club_280/1789307237823_IMG_4237_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4793,&quot;img&quot;:&quot;/img/club_280/1789307234769_IMG_4242_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4792,&quot;img&quot;:&quot;/img/club_945/1789307232856_IMG_4243_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FC Union Berlin&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4791,&quot;img&quot;:&quot;/img/club_539/1789307230202_IMG_4244_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SK Rapid Wien&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4790,&quot;img&quot;:&quot;/img/club_280/1789306201388_IMG_4240_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;SV Austria Salzburg&quot;,&quot;flag&quot;:&quot;🇦🇹&quot;,&quot;city&quot;:&quot;Salzburg&quot;},{&quot;id&quot;:4789,&quot;img&quot;:&quot;/img/club_945/1789306008773_IMG_4252_web.webp?v=2026-05-27&quot;,&quot;club&quot;:&quot;1 FC Union Berlin&quot;,&quot;flag&quot;:&quot;🇩🇪&quot;,&quot;city&quot;:&quot;Salzburg&quot;}]"><img class="on" src="/img/club_280/1789307802957_IMG_4189_web.webp?v=2026-05-27" alt="" width="1200" height="1200" fetchpriority="high"><a class="rot-cap" href="/stickers/4828.html"><b><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</b><span class="sm">Found in Salzburg</span></a></div>
+</section>
+<section aria-labelledby="h-map"><div class="head"><h2 id="h-map">Cities</h2><a href="/collections/">See all</a></div>
+<div class="mapblock mapblock--find"><div class="map" id="map" data-cities="[{&quot;n&quot;:&quot;Lisbon&quot;,&quot;s&quot;:&quot;lisbon&quot;,&quot;c&quot;:385,&quot;la&quot;:38.7344,&quot;lo&quot;:-9.1535,&quot;img&quot;:&quot;/img/club_710/1746538007451_7DFCD843-5EC2-4A2A-9B8C-8BDC4C6F239F_1_105_c_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Torrevieja&quot;,&quot;s&quot;:&quot;torrevieja&quot;,&quot;c&quot;:173,&quot;la&quot;:37.9788,&quot;lo&quot;:-0.6759,&quot;img&quot;:&quot;/img/club_719/1746656148448_F36E185C-F4B3-40D2-BC02-A55FB405BF88_1_105_c_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Amsterdam&quot;,&quot;s&quot;:&quot;amsterdam&quot;,&quot;c&quot;:172,&quot;la&quot;:52.3439,&quot;lo&quot;:4.9089,&quot;img&quot;:&quot;/img/club_729/1759425113033_IMG_7065_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Istanbul&quot;,&quot;s&quot;:&quot;istanbul&quot;,&quot;c&quot;:161,&quot;la&quot;:41.0288,&quot;lo&quot;:28.9863,&quot;img&quot;:&quot;/img/club_925/1773012747227_IMG_9735_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Prague&quot;,&quot;s&quot;:&quot;prague&quot;,&quot;c&quot;:150,&quot;la&quot;:50.0878,&quot;lo&quot;:14.4219,&quot;img&quot;:&quot;/img/stickers/FC_Tokyo/IMG_4945_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Barcelona&quot;,&quot;s&quot;:&quot;barcelona&quot;,&quot;c&quot;:136,&quot;la&quot;:41.3738,&quot;lo&quot;:2.1651,&quot;img&quot;:&quot;/img/club_685/1786787844293_IMG_2982_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Lens&quot;,&quot;s&quot;:&quot;lens&quot;,&quot;c&quot;:125,&quot;la&quot;:50.4302,&quot;lo&quot;:2.8208,&quot;img&quot;:&quot;/img/club_695/1786185723053_IMG_2244_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Porto&quot;,&quot;s&quot;:&quot;porto&quot;,&quot;c&quot;:110,&quot;la&quot;:41.1538,&quot;lo&quot;:-8.5957,&quot;img&quot;:&quot;/img/club_1293/1787999539497_IMG_4001_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Stuttgart&quot;,&quot;s&quot;:&quot;stuttgart&quot;,&quot;c&quot;:90,&quot;la&quot;:48.7806,&quot;lo&quot;:9.1896,&quot;img&quot;:&quot;/img/club_947/1751114125671_IMG_6084_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Brussels&quot;,&quot;s&quot;:&quot;brussels&quot;,&quot;c&quot;:78,&quot;la&quot;:50.8403,&quot;lo&quot;:4.3565,&quot;img&quot;:&quot;/img/club_1007/1767036373388_IMG_7766_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Strasbourg&quot;,&quot;s&quot;:&quot;strasbourg&quot;,&quot;c&quot;:72,&quot;la&quot;:48.5838,&quot;lo&quot;:7.7403,&quot;img&quot;:&quot;/img/club_906/1779532510127_IMG_0260_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Dusseldorf&quot;,&quot;s&quot;:&quot;dusseldorf&quot;,&quot;c&quot;:66,&quot;la&quot;:51.2309,&quot;lo&quot;:6.7799,&quot;img&quot;:&quot;/img/club_851/1746657310339_80B396F4-DB15-44E7-A3E5-D04F3FD768C5_1_105_c_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Maastricht&quot;,&quot;s&quot;:&quot;maastricht&quot;,&quot;c&quot;:62,&quot;la&quot;:50.8491,&quot;lo&quot;:5.6958,&quot;img&quot;:&quot;/img/club_851/1767475596970_IMG_7918_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;The Hague&quot;,&quot;s&quot;:&quot;the-hague&quot;,&quot;c&quot;:58,&quot;la&quot;:52.1011,&quot;lo&quot;:4.292,&quot;img&quot;:&quot;/img/club_469/1765281144911_IMG_7611_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Nantes&quot;,&quot;s&quot;:&quot;nantes&quot;,&quot;c&quot;:57,&quot;la&quot;:47.2323,&quot;lo&quot;:-1.5445,&quot;img&quot;:&quot;/img/club_292/1774787009968_IMG_8752_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Salzburg&quot;,&quot;s&quot;:&quot;salzburg&quot;,&quot;c&quot;:56,&quot;la&quot;:47.8057,&quot;lo&quot;:13.0444,&quot;img&quot;:&quot;/img/club_881/1789305363146_IMG_4277_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Lille&quot;,&quot;s&quot;:&quot;lille&quot;,&quot;c&quot;:52,&quot;la&quot;:50.6382,&quot;lo&quot;:3.0625,&quot;img&quot;:&quot;/img/club_676/1785518657361_IMG_2079_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Delft&quot;,&quot;s&quot;:&quot;delft&quot;,&quot;c&quot;:49,&quot;la&quot;:52.0109,&quot;lo&quot;:4.3611,&quot;img&quot;:&quot;/img/club_759/1763895613535_IMG_7525_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Alicante&quot;,&quot;s&quot;:&quot;alicante&quot;,&quot;c&quot;:45,&quot;la&quot;:38.3514,&quot;lo&quot;:-0.4933,&quot;img&quot;:&quot;/img/club_187/1746486598867_7D57A5DA-41B2-4964-9819-004466402A4E_1_105_c_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Santiago de Compostela&quot;,&quot;s&quot;:&quot;santiago-de-compostela&quot;,&quot;c&quot;:45,&quot;la&quot;:42.8769,&quot;lo&quot;:-8.5433,&quot;img&quot;:&quot;/img/club_1027/1746658322583_464076AE-35D8-4B14-B9AC-B141AEE20A87_1_105_c_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Cartagena&quot;,&quot;s&quot;:&quot;cartagena&quot;,&quot;c&quot;:40,&quot;la&quot;:37.6003,&quot;lo&quot;:-0.985,&quot;img&quot;:&quot;/img/club_1026/1746656809846_3331A9B2-8A62-46EC-9111-F28D74770050_1_105_c_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Cascais&quot;,&quot;s&quot;:&quot;cascais&quot;,&quot;c&quot;:40,&quot;la&quot;:38.7003,&quot;lo&quot;:-9.4261,&quot;img&quot;:&quot;/img/club_396/1787478672236_IMG_3721_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Seville&quot;,&quot;s&quot;:&quot;seville&quot;,&quot;c&quot;:39,&quot;la&quot;:37.3945,&quot;lo&quot;:-5.9805,&quot;img&quot;:&quot;/img/club_880/1773523001046_IMG_8452_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Basel&quot;,&quot;s&quot;:&quot;basel&quot;,&quot;c&quot;:35,&quot;la&quot;:47.5582,&quot;lo&quot;:7.5835,&quot;img&quot;:&quot;/img/club_481/1757242558468_IMG_6798_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Vigo&quot;,&quot;s&quot;:&quot;vigo&quot;,&quot;c&quot;:34,&quot;la&quot;:42.2376,&quot;lo&quot;:-8.723,&quot;img&quot;:&quot;/img/club_836/1747675550708_IMG_5420_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Offenburg&quot;,&quot;s&quot;:&quot;offenburg&quot;,&quot;c&quot;:32,&quot;la&quot;:48.4746,&quot;lo&quot;:7.9446,&quot;img&quot;:&quot;/img/club_861/1780259331320_IMG_0301_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Budva&quot;,&quot;s&quot;:&quot;budva&quot;,&quot;c&quot;:27,&quot;la&quot;:42.2912,&quot;lo&quot;:18.8302,&quot;img&quot;:&quot;/img/club_466/1756552965676_IMG_6637_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Freiburg im Breisgau&quot;,&quot;s&quot;:&quot;freiburg-im-breisgau&quot;,&quot;c&quot;:27,&quot;la&quot;:47.9968,&quot;lo&quot;:7.8462,&quot;img&quot;:&quot;/img/club_861/1780344691035_IMG_0346_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Alanya&quot;,&quot;s&quot;:&quot;alanya&quot;,&quot;c&quot;:21,&quot;la&quot;:36.5278,&quot;lo&quot;:32.0486,&quot;img&quot;:&quot;/img/club_560/1756552898192_IMG_6649_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Dunkirk&quot;,&quot;s&quot;:&quot;dunkirk&quot;,&quot;c&quot;:21,&quot;la&quot;:51.0373,&quot;lo&quot;:2.3837,&quot;img&quot;:&quot;/img/club_1242/1785518973470_IMG_2001_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Valencia&quot;,&quot;s&quot;:&quot;valencia&quot;,&quot;c&quot;:18,&quot;la&quot;:39.4684,&quot;lo&quot;:-0.3737,&quot;img&quot;:&quot;/img/club_345/1776004607342_IMG_8376_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Calais&quot;,&quot;s&quot;:&quot;calais&quot;,&quot;c&quot;:18,&quot;la&quot;:50.9592,&quot;lo&quot;:1.8496,&quot;img&quot;:&quot;/img/club_881/1785518657951_IMG_2071_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Arras&quot;,&quot;s&quot;:&quot;arras&quot;,&quot;c&quot;:17,&quot;la&quot;:50.2906,&quot;lo&quot;:2.7789,&quot;img&quot;:&quot;/img/club_695/1786183628248_IMG_2185_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Haarlem&quot;,&quot;s&quot;:&quot;haarlem&quot;,&quot;c&quot;:16,&quot;la&quot;:52.3813,&quot;lo&quot;:4.6346,&quot;img&quot;:&quot;/img/club_1091/1759578889182_IMG_7127_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Angers&quot;,&quot;s&quot;:&quot;angers&quot;,&quot;c&quot;:16,&quot;la&quot;:47.4705,&quot;lo&quot;:-0.5532,&quot;img&quot;:&quot;/img/club_647/1774860515228_IMG_8794_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Elche&quot;,&quot;s&quot;:&quot;elche&quot;,&quot;c&quot;:13,&quot;la&quot;:38.2873,&quot;lo&quot;:-0.553,&quot;img&quot;:&quot;/img/club_1054/1749911157460_IMG_5941_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Mulhouse&quot;,&quot;s&quot;:&quot;mulhouse&quot;,&quot;c&quot;:12,&quot;la&quot;:47.7556,&quot;lo&quot;:7.3337,&quot;img&quot;:&quot;/img/club_880/1757894209902_IMG_6968_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Vila Nova de Gaia&quot;,&quot;s&quot;:&quot;vila-nova-de-gaia&quot;,&quot;c&quot;:9,&quot;la&quot;:41.1343,&quot;lo&quot;:-8.6122,&quot;img&quot;:&quot;/img/club_1308/1788081504226_IMG_4084_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Colares&quot;,&quot;s&quot;:&quot;colares&quot;,&quot;c&quot;:6,&quot;la&quot;:38.7805,&quot;lo&quot;:-9.4985,&quot;img&quot;:&quot;/img/club_956/1787482041191_IMG_3683_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Vienna&quot;,&quot;s&quot;:&quot;vienna&quot;,&quot;c&quot;:5,&quot;la&quot;:48.2185,&quot;lo&quot;:16.3641,&quot;img&quot;:&quot;/img/club_292/1789305981570_IMG_4298_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Madrid&quot;,&quot;s&quot;:&quot;madrid&quot;,&quot;c&quot;:4,&quot;la&quot;:40.4368,&quot;lo&quot;:-3.676,&quot;img&quot;:&quot;/img/club_514/1776002254377_IMG_8129_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Kammerstein&quot;,&quot;s&quot;:&quot;kammerstein&quot;,&quot;c&quot;:3,&quot;la&quot;:49.3064,&quot;lo&quot;:10.9674,&quot;img&quot;:&quot;/img/club_856/1755885477751_IMG_6293_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Antalya&quot;,&quot;s&quot;:&quot;antalya&quot;,&quot;c&quot;:3,&quot;la&quot;:36.8999,&quot;lo&quot;:30.8019,&quot;img&quot;:&quot;/img/club_521/1757193696397_IMG_6794_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Budapest&quot;,&quot;s&quot;:&quot;budapest&quot;,&quot;c&quot;:3,&quot;la&quot;:47.4321,&quot;lo&quot;:19.2616,&quot;img&quot;:&quot;/img/club_1009/1776078592613_IMG_9427_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Murcia&quot;,&quot;s&quot;:&quot;murcia&quot;,&quot;c&quot;:3,&quot;la&quot;:38.0423,&quot;lo&quot;:-1.1442,&quot;img&quot;:&quot;/img/club_827/1784583621740_IMG_0845_thumb.webp?v=2026-05-27&quot;},{&quot;n&quot;:&quot;Orihuela&quot;,&quot;s&quot;:&quot;orihuela&quot;,&quot;c&quot;:3,&quot;la&quot;:37.913,&quot;lo&quot;:-0.7262,&quot;img&quot;:&quot;/img/club_67/1785511759367_IMG_1829_thumb.webp?v=2026-05-27&quot;}]" role="img" aria-label="Map with the cities where stickers were found"><ul class="map-list"><li><a href="/cities/lisbon.html">Lisbon</a></li><li><a href="/cities/torrevieja.html">Torrevieja</a></li><li><a href="/cities/amsterdam.html">Amsterdam</a></li><li><a href="/cities/istanbul.html">Istanbul</a></li><li><a href="/cities/prague.html">Prague</a></li><li><a href="/cities/barcelona.html">Barcelona</a></li><li><a href="/cities/lens.html">Lens</a></li><li><a href="/cities/porto.html">Porto</a></li><li><a href="/cities/stuttgart.html">Stuttgart</a></li><li><a href="/cities/brussels.html">Brussels</a></li><li><a href="/cities/strasbourg.html">Strasbourg</a></li><li><a href="/cities/dusseldorf.html">Dusseldorf</a></li><li><a href="/cities/maastricht.html">Maastricht</a></li><li><a href="/cities/the-hague.html">The Hague</a></li><li><a href="/cities/nantes.html">Nantes</a></li><li><a href="/cities/salzburg.html">Salzburg</a></li><li><a href="/cities/lille.html">Lille</a></li><li><a href="/cities/delft.html">Delft</a></li><li><a href="/cities/alicante.html">Alicante</a></li><li><a href="/cities/santiago-de-compostela.html">Santiago de Compostela</a></li><li><a href="/cities/cartagena.html">Cartagena</a></li><li><a href="/cities/cascais.html">Cascais</a></li><li><a href="/cities/seville.html">Seville</a></li><li><a href="/cities/basel.html">Basel</a></li></ul></div>
+<form class="mapfind" role="search" action="/search.html"><label class="visually-hidden" for="ms">Find a city</label><input id="ms" name="q" type="search" placeholder="Find a city" autocomplete="off" list="ms-cities"><datalist id="ms-cities"><option value="Lisbon"><option value="Torrevieja"><option value="Amsterdam"><option value="Istanbul"><option value="Prague"><option value="Barcelona"><option value="Lens"><option value="Porto"><option value="Stuttgart"><option value="Brussels"><option value="Strasbourg"><option value="Dusseldorf"><option value="Maastricht"><option value="The Hague"><option value="Nantes"><option value="Salzburg"><option value="Lille"><option value="Delft"><option value="Alicante"><option value="Santiago de Compostela"><option value="Cartagena"><option value="Cascais"><option value="Seville"><option value="Basel"><option value="Vigo"><option value="Offenburg"><option value="Budva"><option value="Freiburg im Breisgau"><option value="A Coruña"><option value="Alanya"><option value="Dunkirk"><option value="Valencia"><option value="Calais"><option value="Arras"><option value="Haarlem"><option value="Angers"><option value="Elche"><option value="Mulhouse"><option value="Vila Nova de Gaia"><option value="Colares"><option value="Vienna"><option value="Madrid"><option value="Kammerstein"><option value="Antalya"><option value="Budapest"><option value="Murcia"><option value="Orihuela"></datalist><button class="btn" type="submit">Show</button></form></div></section>
+<section aria-labelledby="h-clubs"><div class="head"><h2 id="h-clubs">Clubs</h2><a href="/collections/">See all</a></div><ul class="grid grid--c grid--row"><li><a class="cc" href="/clubs/695.html"><span class="cover cover--col"><img src="/img/club_695/1788001902676_IMG_3952_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/club_695/1786793533613_IMG_2333_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/club_695/1786792719002_IMG_2313_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇫🇷</span>Racing Club de Lens</span><span class="t2">Club, 139 stickers</span></a></li><li><a class="cc" href="/clubs/621.html"><span class="cover cover--col"><img src="/img/club_621/1788000230225_IMG_3989_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/club_621/1788000228353_IMG_3990_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/club_621/1787482071087_IMG_3606_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇵🇹</span>SL Benfica</span><span class="t2">Club, 105 stickers</span></a></li><li><a class="cc" href="/clubs/947.html"><span class="cover cover--col"><img src="/img/club_947/1788003363278_IMG_3921_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/club_947/1787159948548_IMG_3371_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/club_947/1787159940752_IMG_3388_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>VfB Stuttgart</span><span class="t2">Club, 75 stickers</span></a></li><li><a class="cc" href="/clubs/896.html"><span class="cover cover--col"><img src="/img/club_896/1789307247107_IMG_4228_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/club_896/1789305991676_IMG_4291_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/club_896/1788001895459_IMG_3966_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>TSV 1860 München</span><span class="t2">Club, 69 stickers</span></a></li><li><a class="cc" href="/clubs/630.html"><span class="cover cover--col"><img src="/img/club_630/1788083151753_IMG_4038_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/club_630/1788081860997_IMG_4125_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/club_630/1788004880382_IMG_3766_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇵🇹</span>Sporting CP</span><span class="t2">Club, 64 stickers</span></a></li><li><a class="cc" href="/clubs/759.html"><span class="cover cover--col"><img src="/img/club_759/1788083161395_IMG_4029_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/club_759/1788081864967_IMG_4106_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/club_759/1788081852259_IMG_4132_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇳🇱</span>Feyenoord</span><span class="t2">Club, 64 stickers</span></a></li></ul></section>
+<section aria-labelledby="h-new"><div class="head"><h2 id="h-new">Fresh</h2></div><ul class="grid"><li><a class="tile" href="/stickers/4828.html"><img src="/img/club_280/1789307802957_IMG_4189_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4828, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4827.html"><img src="/img/club_396/1789307801411_IMG_4191_thumb.webp?v=2026-05-27" alt="FK Partizan sticker #4827, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇷🇸</span>FK Partizan</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4826.html"><img src="/img/club_280/1789307799767_IMG_4192_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4826, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4825.html"><img src="/img/club_864/1789307797916_IMG_4194_thumb.webp?v=2026-05-27" alt="1 FC Saarbrücken sticker #4825, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>1 FC Saarbrücken</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4824.html"><img src="/img/club_280/1789307796556_IMG_4195_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4824, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4823.html"><img src="/img/club_930/1789307795539_IMG_4196_thumb.webp?v=2026-05-27" alt="Hamburger SV sticker #4823, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>Hamburger SV</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4822.html"><img src="/img/club_657/1789307794081_IMG_4197_thumb.webp?v=2026-05-27" alt="Paris Saint-Germain sticker #4822, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇷</span>Paris Saint-Germain</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4821.html"><img src="/img/club_280/1789307793000_IMG_4198_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4821, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4820.html"><img src="/img/club_280/1789307791851_IMG_4200_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4820, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4819.html"><img src="/img/club_280/1789307789865_IMG_4201_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4819, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4818.html"><img src="/img/club_280/1789307788226_IMG_4202_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4818, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4817.html"><img src="/img/club_945/1789307499060_IMG_4193_thumb.webp?v=2026-05-27" alt="1 FC Union Berlin sticker #4817, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>1 FC Union Berlin</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4816.html"><img src="/img/club_703/1789307273262_IMG_4203_thumb.webp?v=2026-05-27" alt="SS Lazio sticker #4816, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇮🇹</span>SS Lazio</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4815.html"><img src="/img/club_930/1789307271878_IMG_4204_thumb.webp?v=2026-05-27" alt="Hamburger SV sticker #4815, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>Hamburger SV</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4814.html"><img src="/img/club_280/1789307270651_IMG_4205_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4814, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4813.html"><img src="/img/club_280/1789307269478_IMG_4206_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4813, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4812.html"><img src="/img/club_1217/1789307267894_IMG_4207_thumb.webp?v=2026-05-27" alt="SpVgg Unterhaching sticker #4812, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>SpVgg Unterhaching</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4811.html"><img src="/img/club_897/1789307266750_IMG_4208_thumb.webp?v=2026-05-27" alt="FC Carl Zeiss Jena sticker #4811, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>FC Carl Zeiss Jena</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4810.html"><img src="/img/club_280/1789307265562_IMG_4209_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4810, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4809.html"><img src="/img/club_864/1789307264520_IMG_4210_thumb.webp?v=2026-05-27" alt="1 FC Saarbrücken sticker #4809, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>1 FC Saarbrücken</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4808.html"><img src="/img/club_864/1789307263294_IMG_4211_thumb.webp?v=2026-05-27" alt="1 FC Saarbrücken sticker #4808, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇩🇪</span>1 FC Saarbrücken</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4807.html"><img src="/img/club_280/1789307261681_IMG_4214_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4807, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4806.html"><img src="/img/club_280/1789307260255_IMG_4215_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4806, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li><li><a class="tile" href="/stickers/4805.html"><img src="/img/club_280/1789307257342_IMG_4216_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker #4805, Salzburg" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇦🇹</span>SV Austria Salzburg</span><span class="t2">Salzburg</span></a></li></ul></section>
+</main>
+<footer class="foot">
+  <div class="container foot-in">
+    <p>StickerHunt is a catalogue of football stickers photographed on the street.</p>
+    <nav aria-label="Footer"><a href="/collections/">Collections</a><a href="/identify/">Help identify</a><a href="/about.html">About</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
+  </div>
+</footer>
+<script src="/posthog-analytics.js"></script>
+<script defer src="/js/v3-app.js"></script>
 
-        <hr class="hp-divider">
-
-        <!-- Daily Quiz -->
-        <div class="hp-section">
-            <div class="hp-daily-quiz">
-                <div>
-                    <h3>Daily Quiz</h3>
-                    <p>Can you identify today's mystery sticker? New challenge every day.</p>
-                </div>
-                <a href="/quiz.html?mode=daily" class="btn btn-primary">Play Now</a>
-            </div>
-        </div>
-
-        <hr class="hp-divider">
-
-        <!-- Recently Added -->
-        <div class="hp-section">
-            <div class="hp-section-header">
-                <h2>Recently Added</h2>
-                <div class="hp-section-links"><a href="/stickerlog.html">View All Recent &rarr;</a></div>
-            </div>
-            <div class="sticker-strip">
-                
-                <a href="/stickers/4828.html" class="hp-sticker-card">
-                    <img src="/img/club_280/1789307802957_IMG_4189_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker -- recently added" data-sticker-id="4828" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">SV Austria Salzburg</div>
-                </a>
-                <a href="/stickers/4827.html" class="hp-sticker-card">
-                    <img src="/img/club_396/1789307801411_IMG_4191_thumb.webp?v=2026-05-27" alt="FK Partizan sticker -- recently added" data-sticker-id="4827" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">FK Partizan</div>
-                </a>
-                <a href="/stickers/4826.html" class="hp-sticker-card">
-                    <img src="/img/club_280/1789307799767_IMG_4192_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker -- recently added" data-sticker-id="4826" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">SV Austria Salzburg</div>
-                </a>
-                <a href="/stickers/4825.html" class="hp-sticker-card">
-                    <img src="/img/club_864/1789307797916_IMG_4194_thumb.webp?v=2026-05-27" alt="1 FC Saarbrücken sticker -- recently added" data-sticker-id="4825" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">1 FC Saarbrücken</div>
-                </a>
-                <a href="/stickers/4824.html" class="hp-sticker-card">
-                    <img src="/img/club_280/1789307796556_IMG_4195_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker -- recently added" data-sticker-id="4824" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">SV Austria Salzburg</div>
-                </a>
-                <a href="/stickers/4823.html" class="hp-sticker-card">
-                    <img src="/img/club_930/1789307795539_IMG_4196_thumb.webp?v=2026-05-27" alt="Hamburger SV sticker -- recently added" data-sticker-id="4823" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">Hamburger SV</div>
-                </a>
-                <a href="/stickers/4822.html" class="hp-sticker-card">
-                    <img src="/img/club_657/1789307794081_IMG_4197_thumb.webp?v=2026-05-27" alt="Paris Saint-Germain sticker -- recently added" data-sticker-id="4822" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">Paris Saint-Germain</div>
-                </a>
-                <a href="/stickers/4821.html" class="hp-sticker-card">
-                    <img src="/img/club_280/1789307793000_IMG_4198_thumb.webp?v=2026-05-27" alt="SV Austria Salzburg sticker -- recently added" data-sticker-id="4821" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">SV Austria Salzburg</div>
-                </a>
-            </div>
-        </div>
-
-        <hr class="hp-divider">
-
-        <!-- Discover by Country -->
-        <div class="hp-section">
-            <div class="hp-section-header">
-                <h2>Discover by Country</h2>
-                <div class="hp-section-links"><a href="/catalogue.html">All 54 Countries &rarr;</a></div>
-            </div>
-            <div class="hp-country-grid">
-                
-                <a href="/countries/DEU.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇩🇪</span>
-                    <span class="hp-country-name">Germany</span>
-                    <span class="hp-country-count">1,473</span>
-                </a>
-                <a href="/countries/ESP.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇪🇸</span>
-                    <span class="hp-country-name">Spain</span>
-                    <span class="hp-country-count">535</span>
-                </a>
-                <a href="/countries/FRA.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇫🇷</span>
-                    <span class="hp-country-name">France</span>
-                    <span class="hp-country-count">534</span>
-                </a>
-                <a href="/countries/ITA.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇮🇹</span>
-                    <span class="hp-country-name">Italy</span>
-                    <span class="hp-country-count">251</span>
-                </a>
-                <a href="/countries/PRT.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇵🇹</span>
-                    <span class="hp-country-name">Portugal</span>
-                    <span class="hp-country-count">241</span>
-                </a>
-                <a href="/countries/NLD.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇳🇱</span>
-                    <span class="hp-country-name">Netherlands</span>
-                    <span class="hp-country-count">233</span>
-                </a>
-                <a href="/countries/SWE.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇸🇪</span>
-                    <span class="hp-country-name">Sweden</span>
-                    <span class="hp-country-count">158</span>
-                </a>
-                <a href="/countries/ENG.html" class="hp-country-card">
-                    <span class="hp-country-flag">🏴󠁧󠁢󠁥󠁮󠁧󠁿</span>
-                    <span class="hp-country-name">England</span>
-                    <span class="hp-country-count">146</span>
-                </a>
-                <a href="/countries/CHE.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇨🇭</span>
-                    <span class="hp-country-name">Switzerland</span>
-                    <span class="hp-country-count">120</span>
-                </a>
-                <a href="/countries/AUT.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇦🇹</span>
-                    <span class="hp-country-name">Austria</span>
-                    <span class="hp-country-count">116</span>
-                </a>
-                <a href="/countries/POL.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇵🇱</span>
-                    <span class="hp-country-name">Poland</span>
-                    <span class="hp-country-count">112</span>
-                </a>
-                <a href="/countries/BEL.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇧🇪</span>
-                    <span class="hp-country-name">Belgium</span>
-                    <span class="hp-country-count">104</span>
-                </a>
-                <a href="/countries/CZE.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇨🇿</span>
-                    <span class="hp-country-name">Czechia</span>
-                    <span class="hp-country-count">102</span>
-                </a>
-                <a href="/countries/TUR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇹🇷</span>
-                    <span class="hp-country-name">Turkey</span>
-                    <span class="hp-country-count">98</span>
-                </a>
-                <a href="/countries/SRB.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇷🇸</span>
-                    <span class="hp-country-name">Serbia</span>
-                    <span class="hp-country-count">44</span>
-                </a>
-                <a href="/countries/NOR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇳🇴</span>
-                    <span class="hp-country-name">Norway</span>
-                    <span class="hp-country-count">41</span>
-                </a>
-                <a href="/countries/SCO.html" class="hp-country-card">
-                    <span class="hp-country-flag">🏴󠁧󠁢󠁳󠁣󠁴󠁿</span>
-                    <span class="hp-country-name">Scotland</span>
-                    <span class="hp-country-count">41</span>
-                </a>
-                <a href="/countries/DNK.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇩🇰</span>
-                    <span class="hp-country-name">Denmark</span>
-                    <span class="hp-country-count">38</span>
-                </a>
-                <a href="/countries/HUN.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇭🇺</span>
-                    <span class="hp-country-name">Hungary</span>
-                    <span class="hp-country-count">36</span>
-                </a>
-                <a href="/countries/ARG.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇦🇷</span>
-                    <span class="hp-country-name">Argentina</span>
-                    <span class="hp-country-count">35</span>
-                </a>
-                <a href="/countries/RUS.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇷🇺</span>
-                    <span class="hp-country-name">Russia</span>
-                    <span class="hp-country-count">34</span>
-                </a>
-                <a href="/countries/GRC.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇬🇷</span>
-                    <span class="hp-country-name">Greece</span>
-                    <span class="hp-country-count">33</span>
-                </a>
-                <a href="/countries/ROU.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇷🇴</span>
-                    <span class="hp-country-name">Romania</span>
-                    <span class="hp-country-count">33</span>
-                </a>
-                <a href="/countries/HRV.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇭🇷</span>
-                    <span class="hp-country-name">Croatia</span>
-                    <span class="hp-country-count">24</span>
-                </a>
-                <a href="/countries/BGR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇧🇬</span>
-                    <span class="hp-country-name">Bulgaria</span>
-                    <span class="hp-country-count">22</span>
-                </a>
-                <a href="/countries/ISR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇮🇱</span>
-                    <span class="hp-country-name">Israel</span>
-                    <span class="hp-country-count">17</span>
-                </a>
-                <a href="/countries/IRL.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇮🇪</span>
-                    <span class="hp-country-name">Ireland</span>
-                    <span class="hp-country-count">15</span>
-                </a>
-                <a href="/countries/BRA.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇧🇷</span>
-                    <span class="hp-country-name">Brazil</span>
-                    <span class="hp-country-count">12</span>
-                </a>
-                <a href="/countries/COL.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇨🇴</span>
-                    <span class="hp-country-name">Colombia</span>
-                    <span class="hp-country-count">11</span>
-                </a>
-                <a href="/countries/FIN.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇫🇮</span>
-                    <span class="hp-country-name">Finland</span>
-                    <span class="hp-country-count">11</span>
-                </a>
-                <a href="/countries/BIH.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇧🇦</span>
-                    <span class="hp-country-name">Bosnia and Herzegovina</span>
-                    <span class="hp-country-count">10</span>
-                </a>
-                <a href="/countries/SVK.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇸🇰</span>
-                    <span class="hp-country-name">Slovakia</span>
-                    <span class="hp-country-count">8</span>
-                </a>
-                <a href="/countries/BLR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇧🇾</span>
-                    <span class="hp-country-name">Belarus</span>
-                    <span class="hp-country-count">7</span>
-                </a>
-                <a href="/countries/MNE.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇲🇪</span>
-                    <span class="hp-country-name">Montenegro</span>
-                    <span class="hp-country-count">7</span>
-                </a>
-                <a href="/countries/DZA.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇩🇿</span>
-                    <span class="hp-country-name">Algeria</span>
-                    <span class="hp-country-count">7</span>
-                </a>
-                <a href="/countries/CHL.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇨🇱</span>
-                    <span class="hp-country-name">Chile</span>
-                    <span class="hp-country-count">6</span>
-                </a>
-                <a href="/countries/MAR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇲🇦</span>
-                    <span class="hp-country-name">Morocco</span>
-                    <span class="hp-country-count">6</span>
-                </a>
-                <a href="/countries/MCO.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇲🇨</span>
-                    <span class="hp-country-name">Monaco</span>
-                    <span class="hp-country-count">6</span>
-                </a>
-                <a href="/countries/UKR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇺🇦</span>
-                    <span class="hp-country-name">Ukraine</span>
-                    <span class="hp-country-count">6</span>
-                </a>
-                <a href="/countries/LVA.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇱🇻</span>
-                    <span class="hp-country-name">Latvia</span>
-                    <span class="hp-country-count">5</span>
-                </a>
-                <a href="/countries/SVN.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇸🇮</span>
-                    <span class="hp-country-name">Slovenia</span>
-                    <span class="hp-country-count">5</span>
-                </a>
-                <a href="/countries/JPN.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇯🇵</span>
-                    <span class="hp-country-name">Japan</span>
-                    <span class="hp-country-count">4</span>
-                </a>
-                <a href="/countries/URY.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇺🇾</span>
-                    <span class="hp-country-name">Uruguay</span>
-                    <span class="hp-country-count">4</span>
-                </a>
-                <a href="/countries/WLS.html" class="hp-country-card">
-                    <span class="hp-country-flag">🏴󠁧󠁢󠁷󠁬󠁳󠁿</span>
-                    <span class="hp-country-name">Wales</span>
-                    <span class="hp-country-count">4</span>
-                </a>
-                <a href="/countries/EST.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇪🇪</span>
-                    <span class="hp-country-name">Estonia</span>
-                    <span class="hp-country-count">3</span>
-                </a>
-                <a href="/countries/USA.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇺🇸</span>
-                    <span class="hp-country-name">United States</span>
-                    <span class="hp-country-count">3</span>
-                </a>
-                <a href="/countries/GEO.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇬🇪</span>
-                    <span class="hp-country-name">Georgia</span>
-                    <span class="hp-country-count">3</span>
-                </a>
-                <a href="/countries/CAN.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇨🇦</span>
-                    <span class="hp-country-name">Canada</span>
-                    <span class="hp-country-count">3</span>
-                </a>
-                <a href="/countries/LTU.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇱🇹</span>
-                    <span class="hp-country-name">Lithuania</span>
-                    <span class="hp-country-count">3</span>
-                </a>
-                <a href="/countries/CYP.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇨🇾</span>
-                    <span class="hp-country-name">Cyprus</span>
-                    <span class="hp-country-count">2</span>
-                </a>
-                <a href="/countries/LUX.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇱🇺</span>
-                    <span class="hp-country-name">Luxembourg</span>
-                    <span class="hp-country-count">2</span>
-                </a>
-                <a href="/countries/MEX.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇲🇽</span>
-                    <span class="hp-country-name">Mexico</span>
-                    <span class="hp-country-count">2</span>
-                </a>
-                <a href="/countries/NIR.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇬🇧</span>
-                    <span class="hp-country-name">Northern Ireland</span>
-                    <span class="hp-country-count">2</span>
-                </a>
-                <a href="/countries/LIE.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇱🇮</span>
-                    <span class="hp-country-name">Liechtenstein</span>
-                    <span class="hp-country-count">1</span>
-                </a>
-                <a href="/countries/KAZ.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇰🇿</span>
-                    <span class="hp-country-name">Kazakhstan</span>
-                    <span class="hp-country-count">1</span>
-                </a>
-                <a href="/countries/EGY.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇪🇬</span>
-                    <span class="hp-country-name">Egypt</span>
-                    <span class="hp-country-count">1</span>
-                </a>
-                <a href="/countries/BOL.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇧🇴</span>
-                    <span class="hp-country-name">Bolivia</span>
-                    <span class="hp-country-count">1</span>
-                </a>
-                <a href="/countries/XKX.html" class="hp-country-card">
-                    <span class="hp-country-flag">🇽🇰</span>
-                    <span class="hp-country-name">Kosovo</span>
-                    <span class="hp-country-count">1</span>
-                </a>
-            </div>
-        </div>
-
-        <hr class="hp-divider">
-
-        <!-- Top Rated Stickers -->
-        <div class="hp-section">
-            <div class="hp-section-header">
-                <h2>Top Rated Stickers</h2>
-                <div class="hp-section-links">
-                    <a href="/battle.html">Rate Stickers &rarr;</a>
-                    <a href="/rating.html">View Full Rating &rarr;</a>
-                </div>
-            </div>
-            <div class="sticker-strip">
-                
-                <a href="/stickers/1717.html" class="hp-sticker-card">
-                    <img src="/img/stickers/FC_Augsburg/IMG_0914_thumb.webp?v=2026-05-27" alt="FC Augsburg sticker -- rated 1575" data-sticker-id="1717" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">FC Augsburg</div>
-                    <div class="hp-sticker-card-rating">⚡ 1575</div>
-                </a>
-                <a href="/stickers/362.html" class="hp-sticker-card">
-                    <img src="/img/stickers/Lyn_1896_FK/IMG_1372_thumb.webp?v=2026-05-27" alt="Lyn 1896 FK sticker -- rated 1574" data-sticker-id="362" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">Lyn 1896 FK</div>
-                    <div class="hp-sticker-card-rating">⚡ 1574</div>
-                </a>
-                <a href="/stickers/2871.html" class="hp-sticker-card">
-                    <img src="/img/club_948/1767036555136_IMG_7767_thumb.webp?v=2026-05-27" alt="Borussia Dortmund sticker -- rated 1557" data-sticker-id="2871" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">Borussia Dortmund</div>
-                    <div class="hp-sticker-card-rating">⚡ 1557</div>
-                </a>
-                <a href="/stickers/2796.html" class="hp-sticker-card">
-                    <img src="/img/club_759/1763899055256_IMG_7502_thumb.webp?v=2026-05-27" alt="Feyenoord sticker -- rated 1557" data-sticker-id="2796" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">Feyenoord</div>
-                    <div class="hp-sticker-card-rating">⚡ 1557</div>
-                </a>
-                <a href="/stickers/2757.html" class="hp-sticker-card">
-                    <img src="/img/club_1133/1763817812926_IMG_7479_thumb.webp?v=2026-05-27" alt="FC Schaffhausen sticker -- rated 1557" data-sticker-id="2757" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">FC Schaffhausen</div>
-                    <div class="hp-sticker-card-rating">⚡ 1557</div>
-                </a>
-                <a href="/stickers/2362.html" class="hp-sticker-card">
-                    <img src="/img/club_947/1751114262225_IMG_6075_thumb.webp?v=2026-05-27" alt="VfB Stuttgart sticker -- rated 1557" data-sticker-id="2362" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">VfB Stuttgart</div>
-                    <div class="hp-sticker-card-rating">⚡ 1557</div>
-                </a>
-                <a href="/stickers/2342.html" class="hp-sticker-card">
-                    <img src="/img/club_749/1750597201286_IMG_6043_thumb.webp?v=2026-05-27" alt="Djurgardens IF sticker -- rated 1557" data-sticker-id="2342" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">Djurgardens IF</div>
-                    <div class="hp-sticker-card-rating">⚡ 1557</div>
-                </a>
-                <a href="/stickers/2207.html" class="hp-sticker-card">
-                    <img src="/img/club_1046/1746792581076_IMG_3396_thumb.webp?v=2026-05-27" alt="SK Slavia Prague sticker -- rated 1557" data-sticker-id="2207" width="140" height="140" loading="lazy" decoding="async">
-                    <div class="hp-sticker-card-label">SK Slavia Prague</div>
-                    <div class="hp-sticker-card-rating">⚡ 1557</div>
-                </a>
-            </div>
-        </div>
-
-        <hr class="hp-divider">
-
-        <!-- Map -->
-        <div class="hp-section">
-            <div class="hp-map-section">
-                <h2>Explore the Map</h2>
-                <p>4,783 stickers from 819 clubs across 58 countries, mapped worldwide</p>
-                <div class="hp-map-preview" id="hp-map-container" style="height: 360px;"></div>
-                <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-                <script>
-                document.addEventListener('DOMContentLoaded', function() {
-                    if (typeof L === 'undefined') {
-                        var s = document.createElement('script');
-                        s.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-                        s.onload = initHomeMap;
-                        document.head.appendChild(s);
-                    } else { initHomeMap(); }
-                    function initHomeMap() {
-                        var el = document.getElementById('hp-map-container');
-                        if (!el || typeof L === 'undefined') return;
-                        var map = L.map(el, {zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false}).setView([48, 10], 4);
-                        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
-                        var points = [[41.145,-8.611],[38.287,-0.553],[37.978,-0.68],[41.035,28.982],[42.24,-8.726],[50.08,14.414],[42.875,-8.544],[48.581,7.742],[50.095,14.454],[42.875,-8.544],[42.235,-8.718],[42.237,-8.726],[47.258,-1.526],[50.086,14.426],[47.467,-0.558],[50.092,14.449],[41.028,28.974],[42.235,-8.718],[48.779,9.179],[47.433,19.262],[40.986,29.026],[50.081,14.413],[48.779,9.179],[47.473,-0.55],[42.238,-8.725],[50.087,14.391],[48.774,9.174],[48.581,7.739],[41.034,28.977],[48.585,7.736],[37.979,-0.668],[50.094,14.451],[48.58,7.744],[50.093,14.442],[48.795,9.224],[37.975,-0.679],[48.796,9.227],[50.092,14.426],[48.584,7.746],[50.087,14.428],[48.58,7.746],[50.08,14.414],[48.774,9.174],[50.088,14.39],[42.238,-8.723],[48.692,9.168],[48.581,7.739],[47.473,-0.553],[42.237,-8.722],[50.077,14.414],[41.034,28.976],[51.225,6.773],[48.583,7.739],[41.028,28.973],[42.882,-8.542],[52.313,4.942],[38.707,-9.143],[52.078,4.309],[41.383,2.17],[37.976,-0.673],[38.751,-9.18],[52.384,4.636],[38.709,-9.136],[50.075,14.438],[42.881,-8.541],[37.977,-0.67],[51.22,6.793],[37.974,-0.678],[50.08,14.414],[37.977,-0.667],[50.076,14.414],[50.431,2.818],[52.378,4.898],[38.75,-9.18],[41.027,28.973],[41.018,28.972],[47.471,-0.553],[38.728,-9.148],[50.639,3.063],[48.476,7.946],[41.037,28.985],[40.991,29.025],[51.277,6.768],[41.037,28.985],[52.377,4.898],[50.095,14.457],[41.365,2.166],[48.583,7.739],[41.034,28.976],[52.012,4.36],[36.9,30.802],[50.639,3.075],[52.378,4.899],[37.971,-0.696],[48.779,9.179],[50.43,2.82],[48.473,7.944],[50.083,14.421],[37.974,-0.678],[41.024,28.975],[52.387,4.637],[50.635,3.063],[38.726,-9.149],[41.366,2.156],[50.092,14.426],[52.115,4.283],[41.365,2.167],[52.007,4.361],[48.583,7.739],[38.358,-0.495],[37.977,-0.683],[38.753,-9.184],[38.287,-0.553],[38.752,-9.182],[52.372,4.896],[42.238,-8.726],[48.775,9.175],[52.115,4.283],[52.376,4.899],[38.357,-0.494],[41.034,28.977],[51.22,6.794],[38.762,-9.16],[48.583,7.739],[38.753,-9.183],[39.467,-0.376],[48.583,7.739],[52.372,4.896],[41.033,28.976],[41.366,2.156],[38.698,-9.419],[38.71,-9.147],[37.979,-0.669],[38.692,-9.421],[41.039,28.996],[48.584,7.746],[50.429,2.825],[48.476,7.946],[50.432,2.818],[41.04,28.995],[50.639,3.059],[42.24,-8.726],[41.036,28.985],[39.468,-0.374],[38.71,-9.147],[50.086,14.427],[42.239,-8.715],[38.763,-9.161],[52.379,4.899],[38.694,-9.419],[50.638,3.073],[48.581,7.743],[51.227,6.773],[37.976,-0.691],[38.752,-9.184],[38.754,-9.183],[38.694,-9.419],[48.777,9.176],[47.257,-1.527],[40.989,29.029],[41.382,2.174],[41.033,28.975],[42.236,-8.722],[37.986,-0.677],[38.751,-9.181],[38.751,-9.18],[50.29,2.778],[38.357,-0.494],[47.213,-1.559],[52.372,4.89],[38.713,-9.139],[47.473,-0.553],[41.145,-8.612],[38.71,-9.143],[48.779,9.179],[37.601,-0.985],[37.6,-0.984],[37.6,-0.986],[41.145,-8.612],[52.313,4.942],[50.85,5.691],[38.751,-9.181],[50.85,5.703],[51.227,6.775],[50.639,3.052],[38.696,-9.42],[50.85,5.696],[41.037,28.983],[50.291,2.777],[50.639,3.062],[50.638,3.051],[52.379,4.894],[52.313,4.942],[38.707,-9.143],[47.158,-1.601],[41.383,2.173],[50.831,4.353],[37.981,-0.665],[41.364,2.167],[41.163,-8.584]];
-                        var icon = L.icon({iconUrl:'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',iconSize:[12,20],iconAnchor:[6,20]});
-                        points.forEach(function(p){L.marker([p[0],p[1]],{icon:icon,opacity:0.5}).addTo(map);});
-                        el.style.cursor = 'pointer';
-                        el.addEventListener('click', function() { window.location.href = '/map.html'; });
-                    }
-                });
-                </script>
-                <a href="/map.html" class="btn btn-primary">Open Interactive Map</a>
-            </div>
-        </div>
-
-        <hr class="hp-divider">
-
-        <!-- Browse by City -->
-        <div class="hp-section">
-            <div class="hp-section-header">
-                <h2>Browse by City</h2>
-                <div class="hp-section-links"><a href="/cities/">All Cities &rarr;</a></div>
-            </div>
-            <div class="hp-city-grid">
-                
-                <a href="/cities/lisbon.html" class="hp-city-card">
-                    <span class="hp-city-name">Lisbon</span>
-                    <span class="hp-city-count">385 stickers</span>
-                </a>
-                <a href="/cities/torrevieja.html" class="hp-city-card">
-                    <span class="hp-city-name">Torrevieja</span>
-                    <span class="hp-city-count">173 stickers</span>
-                </a>
-                <a href="/cities/amsterdam.html" class="hp-city-card">
-                    <span class="hp-city-name">Amsterdam</span>
-                    <span class="hp-city-count">172 stickers</span>
-                </a>
-                <a href="/cities/istanbul.html" class="hp-city-card">
-                    <span class="hp-city-name">Istanbul</span>
-                    <span class="hp-city-count">161 stickers</span>
-                </a>
-                <a href="/cities/prague.html" class="hp-city-card">
-                    <span class="hp-city-name">Prague</span>
-                    <span class="hp-city-count">150 stickers</span>
-                </a>
-                <a href="/cities/barcelona.html" class="hp-city-card">
-                    <span class="hp-city-name">Barcelona</span>
-                    <span class="hp-city-count">136 stickers</span>
-                </a>
-                <a href="/cities/lens.html" class="hp-city-card">
-                    <span class="hp-city-name">Lens</span>
-                    <span class="hp-city-count">125 stickers</span>
-                </a>
-                <a href="/cities/porto.html" class="hp-city-card">
-                    <span class="hp-city-name">Porto</span>
-                    <span class="hp-city-count">110 stickers</span>
-                </a>
-                <a href="/cities/stuttgart.html" class="hp-city-card">
-                    <span class="hp-city-name">Stuttgart</span>
-                    <span class="hp-city-count">90 stickers</span>
-                </a>
-                <a href="/cities/brussels.html" class="hp-city-card">
-                    <span class="hp-city-name">Brussels</span>
-                    <span class="hp-city-count">78 stickers</span>
-                </a>
-                <a href="/cities/strasbourg.html" class="hp-city-card">
-                    <span class="hp-city-name">Strasbourg</span>
-                    <span class="hp-city-count">72 stickers</span>
-                </a>
-                <a href="/cities/dusseldorf.html" class="hp-city-card">
-                    <span class="hp-city-name">Dusseldorf</span>
-                    <span class="hp-city-count">66 stickers</span>
-                </a>
-            </div>
-        </div>
-
-        <hr class="hp-divider">
-
-        <!-- Game Modes -->
-        <div class="hp-section">
-            <h2 style="font-size: 1.25em; font-weight: 600; margin-bottom: 16px;">Game Modes</h2>
-            <div class="hp-game-modes">
-                <a href="/quiz.html" class="hp-game-card">
-                    <div class="hp-game-card-icon">🎯</div>
-                    <h3>Classic Quiz</h3>
-                    <p>Identify the club from a sticker photo. 10 rounds, beat the clock.</p>
-                </a>
-                <a href="/quiz.html?mode=ttr" class="hp-game-card">
-                    <div class="hp-game-card-icon">⚡</div>
-                    <h3>Time To Run</h3>
-                    <p>Race against time. How many can you identify in 60 seconds?</p>
-                </a>
-                <a href="/battle.html" class="hp-game-card">
-                    <div class="hp-game-card-icon">⚔️</div>
-                    <h3>Sticker Battle</h3>
-                    <p>Vote for the best sticker. ELO rating system like chess.</p>
-                </a>
-            </div>
-        </div>
-    </main>
-
-    <footer class="app-footer">
-        <p>
-            <a href="/about.html">About</a> |
-            <a href="/leaderboard.html">Leaderboard</a> |
-            <a href="/cities/">Cities</a> |
-            <a href="/terms.html">Terms</a> |
-            <a href="/privacy.html">Privacy</a>
-        </p>
-        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;opacity:0.5;"><img src="/logo.webp" alt="StickerHunt" width="55" height="14" loading="lazy" decoding="async" style="height:14px;width:auto;"> <span>&copy; 2026</span></div>
-    </footer>
-
-    <!-- Auth functionality (loads in background, non-blocking) -->
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="/shared.js"></script>
-    <script defer src="/js/view-tracker.js"></script>
-    <script defer src="/index-static.js"></script>
-
-    <!-- Homepage search autocomplete -->
-    <script>
-    (function() {
-        const input = document.getElementById('hp-search-input');
-        const results = document.getElementById('hp-search-results');
-        if (!input || !results) return;
-
-        let debounceTimer;
-        let supabaseClient;
-
-        function getClient() {
-            if (!supabaseClient && window.SharedUtils) {
-                supabaseClient = SharedUtils.initSupabaseClient();
-            }
-            return supabaseClient;
-        }
-
-        input.addEventListener('input', function() {
-            clearTimeout(debounceTimer);
-            const query = input.value.trim();
-            if (query.length < 2) { results.classList.remove('active'); results.innerHTML = ''; return; }
-
-            debounceTimer = setTimeout(async () => {
-                const client = getClient();
-                if (!client) return;
-                try {
-                    const { data: clubs } = await client.from('clubs').select('id, name, country').ilike('name', '%' + query + '%').limit(6);
-                    if (!clubs || clubs.length === 0) {
-                        results.innerHTML = '<div class="hp-search-item" style="color: var(--color-info-text); cursor: default;">No clubs found</div>';
-                        results.classList.add('active');
-                        return;
-                    }
-                    results.innerHTML = clubs.map(c =>
-                        '<a href="/clubs/' + c.id + '.html" class="hp-search-item">' +
-                        '<span class="hp-search-item-name">' + c.name + '</span>' +
-                        '<span class="hp-search-item-meta">' + (c.country || '') + '</span></a>'
-                    ).join('');
-                    results.classList.add('active');
-                } catch(e) { console.error('Search error:', e); }
-            }, 300);
-        });
-
-        input.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                const query = input.value.trim();
-                if (query) window.location.href = '/catalogue.html?search=' + encodeURIComponent(query);
-            }
-        });
-
-        document.addEventListener('click', function(e) {
-            if (!e.target.closest('.hp-search-wrapper')) results.classList.remove('active');
-        });
-    })();
-    </script>
-
-    <!-- PostHog Analytics -->
-    <script>
-        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+" (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureFlagEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify alias setPersonProperties groupIdentify".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-        posthog.init("phc_vCytndcOuQlIFqf3BGRcoERk2lzpS8w72vA14Hx5qDV", {
-            api_host: "https://eu.i.posthog.com",
-            person_profiles: "identified_only",
-            capture_pageview: true,
-            capture_pageleave: true,
-        });
-    </script>
-    <script src="/posthog-analytics.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="/js/v3-home.js?v=ba2ccd3b"></script>
 </body>
 </html>

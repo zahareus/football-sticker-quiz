@@ -27,10 +27,11 @@ describe('perf budget — head', () => {
     // desktop (Playwright trace showed main growing 82 px between paints).
     // Render-blocking single stylesheet adds ~50-150 ms to LCP but lands a
     // stable single paint with CLS 0.
-    it.each(ALL)('%s loads style.css render-blocking', (rel) => {
+    it.each(ALL)('%s loads its stylesheet (style.css or v3.css) render-blocking', (rel) => {
         const html = readFileSync(join(ROOT, rel), 'utf8');
         expect(html, `${rel}: missing blocking <link rel=stylesheet>`).toMatch(
-            /<link rel="stylesheet" href="\/?style\.css(\?v=\d+)?">/
+            // legacy templates: style.css?v=N; 3.0 pages (templates/v3, generated index.html): v3.css?v=<content hash>
+            /<link rel="stylesheet" href="\/?(style\.css(\?v=\d+)?|v3\.css(\?v=[0-9a-f]+)?)">/
         );
     });
 

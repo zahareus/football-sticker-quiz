@@ -417,6 +417,7 @@ async function fetchAllStickers() {
             .from('stickers')
             .select('id, club_id, image_url, location, latitude, longitude, found')
             .not('location', 'is', null)
+            .eq('status', 'approved')
             .range(offset, offset + PAGE_SIZE - 1);
 
         if (error) {
@@ -503,129 +504,16 @@ async function main() {
 
     console.log(`\nFound ${Object.keys(cityGroups).length} unique cities, ${qualifiedCities.length} with ${MIN_STICKERS_PER_CITY}+ stickers\n`);
 
-    // Load wiki cache
+    // Wikipedia data for new cities lands in city-wiki-cache.json; the v3 renderer reads it from there.
     loadCityWikiCache();
-
-    // Prepare output directory
-    const outputDir = join(PROJECT_ROOT, 'cities');
-    if (!existsSync(outputDir)) mkdirSync(outputDir, { recursive: true });
-
-    const template = loadTemplate('city-page.html');
-    const cityIndexData = [];
-
-    // Generate city pages
-    for (const [cityName, stickers] of qualifiedCities) {
-        const slug = cityToSlug(cityName);
-        const stickerCount = stickers.length;
-
-        console.log(`\nGenerating: ${cityName} (${stickerCount} stickers) -> ${slug}.html`);
-
-        // Determine clubs and countries represented
-        const clubIds = [...new Set(stickers.map(s => s.club_id))];
-        const clubs = clubIds.map(id => clubsMap[id]).filter(Boolean);
-        const countriesRepresented = new Set(clubs.map(c => getCountryName(c.country)).filter(Boolean));
-
-        // Determine the city's country from sticker location data (second part after comma)
-        const locationCountries = stickers.map(s => s.location?.split(',')[1]?.trim()).filter(Boolean);
-        const cityCountry = locationCountries.length > 0 ? locationCountries[0] : null;
-
-        // Fetch Wikipedia data
-        const wikiData = await fetchCityWikiData(cityName);
-        await sleep(WIKI_API_DELAY_MS);
-
-        // Use our location data for country (Wikidata often returns historical names)
-        const resolvedCountry = cityCountry || wikiData.country;
-
-        const cityData = {
-            name: cityName,
-            slug,
-            stickerCount,
-            stickers,
-            clubs,
-            countriesRepresented,
-            country: resolvedCountry,
-            wikiData
-        };
-
-        // Build page data
-        const stickerWord = stickerCount !== 1 ? 'Stickers' : 'Sticker';
-        const pageTitle = `${cityName} Football Stickers — ${stickerCount} ${stickerWord} Found | StickerHunt`;
-        const clubCount = clubs.length;
-        const metaDescription = `${stickerCount} football stickers from ${clubCount} clubs found on streets of ${cityName}${resolvedCountry ? `, ${resolvedCountry}` : ''}. Browse the collection and see where they were found.`;
-        const canonicalUrl = `${BASE_URL}/cities/${slug}.html`;
-        const keywords = `${cityName} football stickers, ${cityName} street stickers, football stickers ${resolvedCountry || ''}, sticker locations ${cityName}`.trim();
-
-        const breadcrumbs = generateBreadcrumbs([
-            { text: 'Catalogue', url: '/catalogue.html' },
-            { text: 'Cities', url: '/cities/' },
-            { text: cityName, url: `/cities/${slug}.html` }
-        ]);
-
-        const stickersWithCoordinates = stickers.filter(
-            s => s.latitude != null && s.longitude != null
-        );
-
-        const topCityStickers = selectTopRatedStickers(stickers, 1);
-        const ogImage = topCityStickers.length > 0
-            ? getOptimizedImageUrl(topCityStickers[0].image_url)
-            : 'https://stickerhunt.club/metash.png';
-
-        // Determine country code from first club for multilingual meta
-        const firstClub = Object.values(clubsMap)[0];
-        const cityCountryCode = firstClub?.country || null;
-        const multilingualMeta = generateMultilingualMeta({
-            type: 'city', countryCode: cityCountryCode,
-            vars: { city: cityName, count: stickerCount }
-        });
-
-        const data = {
-            PAGE_TITLE: pageTitle,
-            META_DESCRIPTION: metaDescription,
-            META_KEYWORDS: keywords,
-            CANONICAL_URL: canonicalUrl,
-            OG_IMAGE: cleanTrailingQuery(ogImage),
-            OG_IMAGE_LOCAL: toLocalImg(cleanTrailingQuery(ogImage)),
-            MULTILINGUAL_META: multilingualMeta,
-            CITY_NAME: cityName,
-            BREADCRUMBS: breadcrumbs,
-            BREADCRUMB_SCHEMA: generateBreadcrumbSchema([
-                { text: 'Catalogue', url: '/catalogue.html' },
-                { text: 'Cities', url: '/cities/' },
-                { text: cityName, url: `/cities/${slug}.html` }
-            ]),
-            // cityName also feeds BREADCRUMB_SCHEMA above, which must stay
-            // unescaped (jsonLdPayload handles that block) — so escape here,
-            // at the point where it becomes markup, not at the variable.
-            MAIN_HEADING: resolvedCountry
-                ? `${escapeHtml(cityName)}, <a href="/countries/${(getCountryCode(resolvedCountry) || '').toUpperCase()}.html">${escapeHtml(resolvedCountry)}</a> — ${stickerCount} Football ${stickerWord}`
-                : `${escapeHtml(cityName)} — ${stickerCount} Football ${stickerWord}`,
-            WIKI_SECTION: generateCityWikiSection(wikiData),
-            CITY_DETAILS: generateCityDetails(cityData, clubsMap),
-            STICKER_GALLERY: generateCityStickerGallery(stickers, clubsMap),
-            CITY_MAP_SECTION: generateCityMapSection(stickersWithCoordinates),
-            CITY_MAP_INIT_SCRIPT: generateCityMapInitScript(stickersWithCoordinates, clubsMap)
-        };
-
-        const html = replacePlaceholders(template, data);
-        const outputPath = join(outputDir, `${slug}.html`);
-        writeFileSync(outputPath, html, 'utf-8');
-        console.log(`  -> ${outputPath}`);
-
-        // Collect for index
-        cityIndexData.push({
-            name: cityName,
-            slug,
-            stickerCount,
-            country: resolvedCountry
-        });
+    for (const [cityName] of qualifiedCities) {
+        if (!cityWikiCache[cityName]) { await fetchCityWikiData(cityName); await sleep(WIKI_API_DELAY_MS); }
     }
 
-    // Generate index page
-    console.log('\nGenerating cities index page...');
-    const indexPath = generateCityIndexPage(cityIndexData);
-    console.log(`  -> ${indexPath}`);
-
-    console.log(`\n=== Done! Generated ${qualifiedCities.length} city pages + 1 index page ===`);
+    // v3 (SPEC §4): pages come from scripts/v3. cities/index.html is no longer written: /cities/ redirects to /collections/.
+    const { buildCities } = await import('./v3/build.js');
+    await buildCities(qualifiedCities.map(([name]) => name));
+    console.log(`\n=== Done! Generated ${qualifiedCities.length} city pages (v3) ===`);
 }
 
 main().catch(err => {

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Football Sticker Database — Identify Clubs | StickerHunt</title>
+    <link rel="icon" href="/favicon.ico?v=2" type="image/x-icon">
+    <meta name="description" content="Identify football clubs from fan-spotted stickers worldwide. {{TOTAL_STICKERS}} stickers from {{TOTAL_CLUBS}} clubs across {{TOTAL_COUNTRIES}} countries. Play the quiz, explore the database, discover sticker culture in your city.">
+    <link rel="canonical" href="https://stickerhunt.club/">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://stickerhunt.club/">
+    <meta property="og:title" content="StickerHunt -- Football Sticker Database & Quiz">
+    <meta property="og:description" content="Identify football clubs from fan-spotted stickers. {{TOTAL_STICKERS}} stickers, {{TOTAL_CLUBS}} clubs, {{TOTAL_COUNTRIES}} countries. Play the quiz!">
+    <meta property="og:image" content="https://stickerhunt.club/metash.png">
+    <meta property="og:site_name" content="StickerHunt">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="https://stickerhunt.club/">
+    <meta name="twitter:title" content="StickerHunt -- Football Sticker Database & Quiz">
+    <meta name="twitter:description" content="Identify football clubs from fan-spotted stickers. {{TOTAL_STICKERS}} stickers, {{TOTAL_CLUBS}} clubs, {{TOTAL_COUNTRIES}} countries.">
+    <meta name="twitter:image" content="https://stickerhunt.club/metash.png">
+    <meta name="twitter:site" content="@StickerHunting">
+    <meta name="twitter:creator" content="@StickerHunting">
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/epilogue-latin.woff2" crossorigin>
+    {{LCP_PRELOAD}}
+    <link rel="stylesheet" href="/v3.css?v={{CSS_VERSION}}">
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4Y0MJKGDZS"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-4Y0MJKGDZS');
+    </script>
+    {{WEBSITE_SCHEMA}}
+</head>
+<body>
+{{TOP}}
+<main class="container">
+<section class="my" aria-labelledby="h-my" data-my><div class="head"><h2 id="h-my"><a href="/me.html">My StickerHunt</a></h2><a href="/me.html">Sign in</a></div><p class="muted">Follow clubs, cities and people, and keep your own collections. Sign in to start.</p></section>
+<section class="two two--hero">
+  <div class="hero-t">
+    <h1>Your club on the streets</h1>
+    <p class="lead">{{HERO_LINE}}</p>
+  </div>
+  <div class="hero-img rot" data-rot="{{ROT_JSON}}">{{ROT_FIRST}}</div>
+</section>
+{{CITIES}}
+{{CLUBS}}
+<section aria-labelledby="h-new"><div class="head"><h2 id="h-new">Fresh</h2></div><ul class="grid">{{FRESH_TILES}}</ul></section>
+</main>
+{{FOOT}}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script defer src="/js/v3-home.js?v={{CSS_VERSION}}"></script>
+</body>
+</html>

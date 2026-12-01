@@ -1,0 +1,238 @@
+{
+ "ARG": {
+  "title": "Argentina",
+  "url": "https://en.wikipedia.org/wiki/Argentina"
+ },
+ "ARM": {
+  "title": "Armenia",
+  "url": "https://en.wikipedia.org/wiki/Armenia"
+ },
+ "AUT": {
+  "title": "Austria",
+  "url": "https://en.wikipedia.org/wiki/Austria"
+ },
+ "BEL": {
+  "title": "Belgium",
+  "url": "https://en.wikipedia.org/wiki/Belgium"
+ },
+ "BGR": {
+  "title": "Bulgaria",
+  "url": "https://en.wikipedia.org/wiki/Bulgaria"
+ },
+ "BIH": {
+  "title": "Bosnia and Herzegovina",
+  "url": "https://en.wikipedia.org/wiki/Bosnia_and_Herzegovina"
+ },
+ "BLR": {
+  "title": "Belarus",
+  "url": "https://en.wikipedia.org/wiki/Belarus"
+ },
+ "BOL": {
+  "title": "Bolivia",
+  "url": "https://en.wikipedia.org/wiki/Bolivia"
+ },
+ "BRA": {
+  "title": "Brazil",
+  "url": "https://en.wikipedia.org/wiki/Brazil"
+ },
+ "CAN": {
+  "title": "Canada",
+  "url": "https://en.wikipedia.org/wiki/Canada"
+ },
+ "CHE": {
+  "title": "Switzerland",
+  "url": "https://en.wikipedia.org/wiki/Switzerland"
+ },
+ "CHL": {
+  "title": "Chile",
+  "url": "https://en.wikipedia.org/wiki/Chile"
+ },
+ "COL": {
+  "title": "Colombia",
+  "url": "https://en.wikipedia.org/wiki/Colombia"
+ },
+ "CYP": {
+  "title": "Cyprus",
+  "url": "https://en.wikipedia.org/wiki/Cyprus"
+ },
+ "CZE": {
+  "title": "Czech Republic",
+  "url": "https://en.wikipedia.org/wiki/Czech_Republic"
+ },
+ "DEU": {
+  "title": "Germany",
+  "url": "https://en.wikipedia.org/wiki/Germany"
+ },
+ "DNK": {
+  "title": "Denmark",
+  "url": "https://en.wikipedia.org/wiki/Denmark"
+ },
+ "DZA": {
+  "title": "Algeria",
+  "url": "https://en.wikipedia.org/wiki/Algeria"
+ },
+ "EGY": {
+  "title": "Egypt",
+  "url": "https://en.wikipedia.org/wiki/Egypt"
+ },
+ "ENG": {
+  "title": "England",
+  "url": "https://en.wikipedia.org/wiki/England"
+ },
+ "ESP": {
+  "title": "Spain",
+  "url": "https://en.wikipedia.org/wiki/Spain"
+ },
+ "EST": {
+  "title": "Estonia",
+  "url": "https://en.wikipedia.org/wiki/Estonia"
+ },
+ "FIN": {
+  "title": "Finland",
+  "url": "https://en.wikipedia.org/wiki/Finland"
+ },
+ "FRA": {
+  "title": "France",
+  "url": "https://en.wikipedia.org/wiki/France"
+ },
+ "GEO": {
+  "title": "Georgia (country)",
+  "url": "https://en.wikipedia.org/wiki/Georgia_(country)"
+ },
+ "GRC": {
+  "title": "Greece",
+  "url": "https://en.wikipedia.org/wiki/Greece"
+ },
+ "HRV": {
+  "title": "Croatia",
+  "url": "https://en.wikipedia.org/wiki/Croatia"
+ },
+ "HUN": {
+  "title": "Hungary",
+  "url": "https://en.wikipedia.org/wiki/Hungary"
+ },
+ "IRL": {
+  "title": "Republic of Ireland",
+  "url": "https://en.wikipedia.org/wiki/Republic_of_Ireland"
+ },
+ "ISR": {
+  "title": "Israel",
+  "url": "https://en.wikipedia.org/wiki/Israel"
+ },
+ "ITA": {
+  "title": "Italy",
+  "url": "https://en.wikipedia.org/wiki/Italy"
+ },
+ "JPN": {
+  "title": "Japan",
+  "url": "https://en.wikipedia.org/wiki/Japan"
+ },
+ "KAZ": {
+  "title": "Kazakhstan",
+  "url": "https://en.wikipedia.org/wiki/Kazakhstan"
+ },
+ "LIE": {
+  "title": "Liechtenstein",
+  "url": "https://en.wikipedia.org/wiki/Liechtenstein"
+ },
+ "LTU": {
+  "title": "Lithuania",
+  "url": "https://en.wikipedia.org/wiki/Lithuania"
+ },
+ "LUX": {
+  "title": "Luxembourg",
+  "url": "https://en.wikipedia.org/wiki/Luxembourg"
+ },
+ "LVA": {
+  "title": "Latvia",
+  "url": "https://en.wikipedia.org/wiki/Latvia"
+ },
+ "MAR": {
+  "title": "Morocco",
+  "url": "https://en.wikipedia.org/wiki/Morocco"
+ },
+ "MCO": {
+  "title": "Monaco",
+  "url": "https://en.wikipedia.org/wiki/Monaco"
+ },
+ "MEX": {
+  "title": "Mexico",
+  "url": "https://en.wikipedia.org/wiki/Mexico"
+ },
+ "MNE": {
+  "title": "Montenegro",
+  "url": "https://en.wikipedia.org/wiki/Montenegro"
+ },
+ "NIR": {
+  "title": "Northern Ireland",
+  "url": "https://en.wikipedia.org/wiki/Northern_Ireland"
+ },
+ "NLD": {
+  "title": "Netherlands",
+  "url": "https://en.wikipedia.org/wiki/Netherlands"
+ },
+ "NOR": {
+  "title": "Norway",
+  "url": "https://en.wikipedia.org/wiki/Norway"
+ },
+ "POL": {
+  "title": "Poland",
+  "url": "https://en.wikipedia.org/wiki/Poland"
+ },
+ "PRT": {
+  "title": "Portugal",
+  "url": "https://en.wikipedia.org/wiki/Portugal"
+ },
+ "ROU": {
+  "title": "Romania",
+  "url": "https://en.wikipedia.org/wiki/Romania"
+ },
+ "RUS": {
+  "title": "Russia",
+  "url": "https://en.wikipedia.org/wiki/Russia"
+ },
+ "SCO": {
+  "title": "Scotland",
+  "url": "https://en.wikipedia.org/wiki/Scotland"
+ },
+ "SRB": {
+  "title": "Serbia",
+  "url": "https://en.wikipedia.org/wiki/Serbia"
+ },
+ "SVK": {
+  "title": "Slovakia",
+  "url": "https://en.wikipedia.org/wiki/Slovakia"
+ },
+ "SVN": {
+  "title": "Slovenia",
+  "url": "https://en.wikipedia.org/wiki/Slovenia"
+ },
+ "SWE": {
+  "title": "Sweden",
+  "url": "https://en.wikipedia.org/wiki/Sweden"
+ },
+ "TUR": {
+  "title": "Turkey",
+  "url": "https://en.wikipedia.org/wiki/Turkey"
+ },
+ "UKR": {
+  "title": "Ukraine",
+  "url": "https://en.wikipedia.org/wiki/Ukraine"
+ },
+ "URY": {
+  "title": "Uruguay",
+  "url": "https://en.wikipedia.org/wiki/Uruguay"
+ },
+ "USA": {
+  "title": "United States",
+  "url": "https://en.wikipedia.org/wiki/United_States"
+ },
+ "WLS": {
+  "title": "Wales",
+  "url": "https://en.wikipedia.org/wiki/Wales"
+ },
+ "XKX": {
+  "title": "Kosovo",
+  "url": "https://en.wikipedia.org/wiki/Kosovo"
+ }
+}

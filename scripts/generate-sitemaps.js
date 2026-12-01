@@ -31,14 +31,14 @@ const STICKERS_PER_FILE = 1000;
 
 const supabase = createSupabaseClient();
 
-async function fetchAll(table, select, order) {
+async function fetchAll(table, select, order, filter = q => q) {
     const PAGE = 1000;
     const out = [];
     let offset = 0;
     while (true) {
-        const { data, error } = await supabase
+        const { data, error } = await filter(supabase
             .from(table)
-            .select(select)
+            .select(select))
             .order(order, { ascending: true })
             .range(offset, offset + PAGE - 1);
         if (error) throw new Error(`${table}: ${error.message}`);
@@ -71,8 +71,8 @@ function imageBlock(sticker, club) {
     // location is the FIND place with its own country — never pair the find
     // city with the CLUB's country ("Prague, Japan" bug).
     const findLoc = sticker.location ? sticker.location.trim() : '';
-    const title = `${clubName} football sticker #${sticker.id}${countryName ? ' — ' + countryName : ''}`;
-    const caption = `${clubName} football fan sticker${findLoc ? ', found in ' + findLoc : (countryName ? ', ' + countryName : '')}.`;
+    const title = club ? `${clubName} football sticker #${sticker.id}${countryName ? ' — ' + countryName : ''}` : `Unidentified football sticker #${sticker.id}`;
+    const caption = `${club ? clubName : 'Unidentified'} football fan sticker${findLoc ? ', found in ' + findLoc : (countryName ? ', ' + countryName : '')}.`;
     const geoLoc = findLoc || '';
     let x = `<image:image><image:loc>${xmlEsc(imgAbs)}</image:loc>`;
     x += `<image:title>${xmlEsc(title)}</image:title>`;
@@ -133,7 +133,7 @@ async function main() {
     else console.log(`Preserving lastmod for ${prevLastmod.size} known URLs` + (touched.size ? `, touching ${touched.size}` : ''));
 
     console.log('Fetching from Supabase...');
-    const allStickers = await fetchAll('stickers', 'id, club_id, location, image_url', 'id');
+    const allStickers = await fetchAll('stickers', 'id, club_id, location, image_url', 'id', q => q.eq('status', 'approved'));
     // noindex'ed pages must not sit in the sitemap — contradictory signals.
     const stickers = allStickers.filter(s => !isNoindexedStickerId(s.id));
     if (allStickers.length !== stickers.length)
@@ -169,17 +169,28 @@ async function main() {
     const staticPages = [
         { loc: '/', changefreq: 'daily', priority: '1.0' },
         { loc: '/quiz.html', changefreq: 'weekly', priority: '0.9' },
-        { loc: '/catalogue.html', changefreq: 'daily', priority: '0.9' },
-        { loc: '/cities/', changefreq: 'weekly', priority: '0.7' },
         { loc: '/leaderboard.html', changefreq: 'hourly', priority: '0.7' },
-        { loc: '/map.html', changefreq: 'weekly', priority: '0.6' },
         { loc: '/stickerstat.html', changefreq: 'daily', priority: '0.6' },
         { loc: '/rating.html', changefreq: 'daily', priority: '0.7' },
         { loc: '/battle.html', changefreq: 'weekly', priority: '0.6' },
         { loc: '/about.html', changefreq: 'monthly', priority: '0.3' },
         { loc: '/privacy.html', changefreq: 'monthly', priority: '0.2' },
         { loc: '/terms.html', changefreq: 'monthly', priority: '0.2' },
+        // v3 (SPEC §6): catalogue.html, cities/ and map.html became redirects, so they are out. Quizzes deferred: quiz pages stay.
+        ...(stickers.some(s => s.club_id == null) && existsSync(join(PROJECT_ROOT, 'identify', 'index.html')) ? [{ loc: '/identify/', changefreq: 'daily', priority: '0.6' },
+            ...readdirSync(join(PROJECT_ROOT, 'identify')).filter(f => /^\d+\.html$/.test(f)).sort((x, y) => parseInt(x) - parseInt(y))
+                .map(f => ({ loc: `/identify/${f}`, changefreq: 'daily', priority: '0.5' }))] : []),
+        ...(existsSync(join(PROJECT_ROOT, 'collections', 'index.html')) ? [{ loc: '/collections/', changefreq: 'daily', priority: '0.8' },
+            ...readdirSync(join(PROJECT_ROOT, 'collections')).filter(f => /^\d+\.html$/.test(f)).sort((x, y) => parseInt(x) - parseInt(y))
+                .map(f => ({ loc: `/collections/${f}`, changefreq: 'weekly', priority: '0.5' }))] : []),
+        ...(existsSync(join(PROJECT_ROOT, 'blog', 'index.html')) ? [{ loc: '/blog/', changefreq: 'weekly', priority: '0.6' },
+            ...readdirSync(join(PROJECT_ROOT, 'blog')).filter(f => f.endsWith('.html') && f !== 'index.html').sort()
+                .map(f => ({ loc: `/blog/${f}`, changefreq: 'monthly', priority: '0.6' }))] : []),
     ];
+    // v3 numbered pages (<base>/<n>.html, self-canonical, indexable) and countries/<CODE>/clubs.html: mirror the filesystem,
+    // so only pages that exist go in, and a page removed when a collection shrank drops out by itself.
+    const subPages = (dir, base) => existsSync(join(PROJECT_ROOT, dir, base)) ? readdirSync(join(PROJECT_ROOT, dir, base))
+        .filter(f => /^(\d+|clubs)\.html$/.test(f)).sort((a, b) => (parseInt(a) || 0) - (parseInt(b) || 0)).map(f => `/${dir}/${base}/${f}`) : [];
     const maxLm = {}; // filename -> max lastmod used, for the index
     const track = (file, val) => { if (!maxLm[file] || val > maxLm[file]) maxLm[file] = val; };
 
@@ -193,11 +204,13 @@ async function main() {
         const loc = `${BASE_URL}/countries/${cc}.html`;
         const d = lm(loc); track('sitemap-main.xml', d);
         mainXml += urlEntry(loc, d, 'weekly', '0.8');
+        for (const sub of subPages('countries', cc)) { const l = `${BASE_URL}${sub}`, dd = lm(l); track('sitemap-main.xml', dd); mainXml += urlEntry(l, dd, 'weekly', '0.6'); }
     }
     for (const club of clubs) {
         const loc = `${BASE_URL}/clubs/${club.id}.html`;
         const d = lm(loc); track('sitemap-main.xml', d);
         mainXml += urlEntry(loc, d, 'weekly', '0.7');
+        for (const sub of subPages('clubs', String(club.id))) { const l = `${BASE_URL}${sub}`, dd = lm(l); track('sitemap-main.xml', dd); mainXml += urlEntry(l, dd, 'weekly', '0.5'); }
     }
     mainXml += '</urlset>\n';
     writeFileSync(join(PROJECT_ROOT, 'sitemap-main.xml'), mainXml, 'utf-8');
@@ -209,6 +222,7 @@ async function main() {
         const loc = `${BASE_URL}/cities/${slug}.html`;
         const d = lm(loc); track('sitemap-cities.xml', d);
         citiesXml += urlEntry(loc, d, 'weekly', '0.7');
+        for (const sub of subPages('cities', slug)) { const l = `${BASE_URL}${sub}`, dd = lm(l); track('sitemap-cities.xml', dd); citiesXml += urlEntry(l, dd, 'weekly', '0.5'); }
     }
     citiesXml += '</urlset>\n';
     writeFileSync(join(PROJECT_ROOT, 'sitemap-cities.xml'), citiesXml, 'utf-8');

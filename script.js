@@ -2134,6 +2134,20 @@ function hideLoading() {
  * The order is important: getSession() -> setupAuthStateListener()
  * This ensures we don't have race conditions where listener fires before we process the session
  */
+// /quizzes/ links: quiz.html?play=easy|medium|hard|ttr|hunt. Runs once, after the last updateAuthStateUI of the start
+// (it hides the game area). Medium and hard need an account: without one the usual screen with sign-in stays.
+let startedFromLink = false;
+function startFromLink(user) {
+    if (startedFromLink) return;
+    startedFromLink = true;
+    const play = new URLSearchParams(window.location.search).get('play');
+    const level = { medium: '2', hard: '3' }[play];
+    if (play === 'easy') startEasyGame();
+    else if (play === 'ttr') startTTRGame();
+    else if (play === 'hunt') startDailyGame();
+    else if (level && user) handleDifficultySelection({ target: { dataset: { difficulty: level } } });
+}
+
 function initializeApp() {
     hideLoading();
 
@@ -2186,6 +2200,7 @@ function initializeApp() {
             checkAndCreateUserProfile(user).then(() => {
                 SharedUtils.identifyAmplitudeUser(user, currentUserProfile); // Identify user in Amplitude
                 updateAuthStateUI(user);
+                startFromLink(user);
             }).catch(err => {
                 console.error("Profile load error:", err);
             });
@@ -2202,6 +2217,7 @@ function initializeApp() {
             );
         } else {
             updateAuthStateUI(null);
+            startFromLink(null);
         }
 
         // Step 4: NOW set up auth listener for FUTURE changes (logout, token refresh, etc.)
