@@ -12,7 +12,8 @@
     var im = function (u) { if (!u) return el('i'); var i = el('img'); i.src = u; i.alt = ''; i.width = i.height = 300; i.loading = 'lazy'; i.decoding = 'async'; return i; };
     cov.appendChild(im(it.imgs[0])); side.appendChild(im(it.imgs[1])); side.appendChild(im(it.imgs[2])); cov.appendChild(side);
     var b = el('span', it.k === 'club' || it.k === 'city' ? 'col-flag col-crest' : 'col-flag');
-    if (SH.ICON[it.k]) b.innerHTML = SH.ICON[it.k]; else b.textContent = it.k === 'country' ? SH.flag(it.cc) : (it.icon || '⚽');
+    if (it.iconUrl) { var ci = el('img'); ci.src = it.iconUrl; ci.alt = ''; ci.width = ci.height = 28; ci.loading = 'lazy'; b.appendChild(ci); } // crest / coat of arms
+    else if (SH.ICON[it.k]) b.innerHTML = SH.ICON[it.k]; else b.textContent = it.k === 'country' ? SH.flag(it.cc) : (it.icon || '⚽');
     b.setAttribute('aria-hidden', 'true'); cov.appendChild(b);
     var t1 = el('span', 't1');
     if (it.k === 'club' && SH.flag(it.cc)) { var f = el('span', 'flag', SH.flag(it.cc)); f.setAttribute('aria-hidden', 'true'); t1.appendChild(f); }

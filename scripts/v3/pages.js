@@ -755,7 +755,7 @@ export function renderHomeV3({ stickers, clubs, cityPages }) {
     for (const s of newest) { if (!byClub.has(s.club_id)) byClub.set(s.club_id, []); byClub.get(s.club_id).push(s); }
     const counts = new Map(); stickers.forEach(s => counts.set(s.club_id, (counts.get(s.club_id) || 0) + 1));
     const clubCards = [...byClub.keys()].sort((x, y) => counts.get(y) - counts.get(x) || x - y).slice(0, 6).map(id => { const c = clubOf(byClub.get(id)[0]);
-        return collectionCard({ url: `/clubs/${id}.html`, title: flagSpan(c.country) + escapeHtml(nfc(stripEmoji(c.name))), line: `Club, ${plural(counts.get(id), 'sticker')}`, stickers: byClub.get(id), icon: 'crest' }); });
+        return collectionCard({ url: `/clubs/${id}.html`, iconUrl: c.icon_url, title: flagSpan(c.country) + escapeHtml(nfc(stripEmoji(c.name))), line: `Club, ${plural(counts.get(id), 'sticker')}`, stickers: byClub.get(id), icon: 'crest' }); });
 
     const website = {
         "@context": "https://schema.org", "@type": "WebSite", "name": "StickerHunt", "alternateName": "Football Sticker Database",
@@ -876,7 +876,10 @@ export function searchIndex(list) {
     const p = sample.slice(0, at), sfx = sample.slice(at + 3);
     const tail = s => { const u = getThumbnailUrl(s.image_url); return u.startsWith(p) && u.endsWith(sfx) ? u.slice(p.length, u.length - sfx.length) : u; };
     const f = Object.fromEntries([...new Set(list.map(g => g.cc).filter(Boolean))].map(c => [c, getCountryFlag(c)]));
-    return JSON.stringify({ p, s: sfx, f, items: list.map(g => [g.k, g.key, g.name, g.cc, g.n, g.newest, g.stickers.map(tail)]) });
+    // 8th field: crest / coat of arms file under {i} (own Storage only, as collectionCard), '' when there is none
+    const i = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/';
+    const ico = g => g.icon && g.icon.startsWith(i) ? g.icon.slice(i.length) : '';
+    return JSON.stringify({ p, s: sfx, f, i, items: list.map(g => [g.k, g.key, g.name, g.cc, g.n, g.newest, g.stickers.map(tail), ico(g)]) });
 }
 
 /** /collections/ (folder: page 1 → collections/index.html, page n → collections/<n>.html), 24 cards a page. */

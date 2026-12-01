@@ -496,7 +496,7 @@
       SH.flags = d.f || {};
       return d.items.map(function (x) {
         var url = x[0] === 'club' ? '/clubs/' + x[1] + '.html' : x[0] === 'country' ? '/countries/' + x[1] + '.html' : '/cities/' + x[1] + '.html';
-        return { k: x[0], key: x[1], name: x[2], cc: x[3], n: x[4], newest: x[5], url: url, f: SH.fold(x[2]),
+        return { k: x[0], key: x[1], name: x[2], cc: x[3], n: x[4], newest: x[5], url: url, f: SH.fold(x[2]), iconUrl: x[7] ? d.i + x[7] : '',
           imgs: x[6].map(function (t) { return /^(\/|https?:)/.test(t) ? t : d.p + t + d.s; }) };
       });
     }, function (e) { index = null; throw e; });
@@ -537,6 +537,7 @@
       var s = SH.el('span', 'ico'); s.setAttribute('aria-hidden', 'true');
       if (it.k === 'country') s.textContent = SH.flag(it.cc);
       else if (it.k === 'collection') s.textContent = it.icon || '⚽';
+      else if (it.iconUrl) { var im = SH.el('img', 'crest'); im.src = it.iconUrl; im.alt = ''; s.appendChild(im); } // crest / coat of arms
       else s.innerHTML = SH.ICON[it.k]; // static markup only
       return s;
     };

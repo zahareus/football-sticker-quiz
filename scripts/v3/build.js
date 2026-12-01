@@ -150,7 +150,7 @@ export async function buildCities(names = null, out = ROOT) {
 }
 
 export async function buildHome(out = ROOT) {
-    const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location, latitude, longitude, clubs(name, country)')).order('id'));
+    const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location, latitude, longitude, clubs(name, country, icon_url)')).order('id'));
     const clubs = await all(() => sb.from('clubs').select('id').order('id'));
     const cityPages = new Set(readdirSync(join(ROOT, 'cities')).filter(f => f.endsWith('.html')).map(f => f.replace('.html', '')));
     write(out, 'index.html', renderHomeV3({ stickers, clubs, cityPages }));

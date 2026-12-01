@@ -66,7 +66,7 @@
           var x = byKey[r.target_type + ':' + r.target_key]; if (!x) return;
           var kind = r.target_type === 'club' ? 'Club' : r.target_type === 'city' ? 'City' : 'Country';
           c = { url: x.url, name: SH.noFlag ? SH.noFlag(x.name) : x.name, imgs: x.imgs.slice(0, 3), line: kind + ', ' + plural(x.n, 'sticker'),
-            flag: r.target_type === 'city' ? '' : SH.flag(x.cc), svg: r.target_type === 'city' ? SH.ICON.city : r.target_type === 'club' ? SH.ICON.club : '' };
+            flag: r.target_type === 'city' ? '' : SH.flag(x.cc), crest: x.iconUrl, svg: r.target_type === 'city' ? SH.ICON.city : r.target_type === 'club' ? SH.ICON.club : '' };
           if (r.target_type === 'country') { c.emoji = c.flag; c.flag = ''; }
         }
         c.fresh = res[2][i]; c.order = i; cards.push(c);
