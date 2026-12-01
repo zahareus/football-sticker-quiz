@@ -27,6 +27,7 @@
 @media (max-width: 40rem) { :root { --gutter: 16px; } }
 
 /* base */
+[hidden] { display: none !important; } /* hidden always wins over a component's display (admin row actions stayed after Approve, 01.12) */
 *, *::before, *::after { box-sizing: border-box; }
 html, body { overflow-x: clip; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--color-paper); color: var(--color-ink); font-family: var(--font); font-size: var(--text-md); line-height: 1.55; -webkit-font-smoothing: antialiased; }

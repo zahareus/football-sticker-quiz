@@ -24,7 +24,7 @@
       var rows = rr[0]; owner = !!rr[1];
       var s = rows && rows[0];
       if (!s) return notHere();
-      if (s.status === 'approved') { location.replace('/stickers/' + s.id + '.html'); return; }
+      if (s.status === 'approved') return built(s); // its page may still be building (≈1-2 min after Approve)
       var path = s.image_url.indexOf(PENDING) === 0 ? decodeURIComponent(s.image_url.slice(PENDING.length)) : null;
       (path ? SH.db().then(function (c) { return c.storage.from('stickers-pending').createSignedUrl(path, 3600); })
             .then(function (r) { return r.data && r.data.signedUrl; }) : Promise.resolve(s.image_url))
@@ -34,6 +34,20 @@
   }
   // this file runs after js/v3-app.js: sign-in may already be done
   SH.onMe(start);
+
+  // Approved: open its page once it exists; until then say so and check every 15 s (no 404 right after Approve, 01.12)
+  function built(s) {
+    var url = '/stickers/' + s.id + '.html', tries = 0;
+    (function check() {
+      fetch(url, { method: 'HEAD', cache: 'no-store' }).then(function (r) {
+        if (r.ok) return location.replace(url);
+        clearTimeout(stuck);
+        wait.textContent = 'Approved. Its page is being built and opens here by itself in a minute or two. ';
+        var a = SH.el('a', null, 'Try it now'); a.href = url; wait.appendChild(a);
+        if (++tries < 20) setTimeout(check, 15000);
+      }, function () { if (++tries < 20) setTimeout(check, 15000); });
+    })();
+  }
 
   function draw(s, src, path) {
     clearTimeout(stuck);
