@@ -157,7 +157,7 @@
         .catch(function () { b.disabled = false; msg.textContent = 'Sign-in did not finish. Try again'; msg.hidden = false; });
     });
     d.body.appendChild(b); d.body.appendChild(msg);
-    var p = SH.el('p', 'hint', 'We take your name, email and profile photo from Google, nothing else. Browsing, search and quizzes work without an account.');
+    var p = SH.el('p', 'hint', 'We take your name, email and profile photo from Google, nothing else. Browsing and search work without an account.');
     d.body.appendChild(p);
   }
   SH.handlers.signin = function () { signIn(null); };
@@ -214,6 +214,7 @@
       box.appendChild(prof);
       if (isOwner) { // the owner's review queue, with how many wait (Victor 01.12)
         var rev = SH.el('a', null, 'In review'); rev.href = '/admin.html'; box.appendChild(rev);
+        var st = SH.el('a', null, 'Statistics'); st.href = '/stickerstat.html'; box.appendChild(st); // owner-only page (01.12)
         SH.rpc('admin_queue').then(function (q) {
           var n = (q || []).length; if (n) { var c = SH.el('span', 'tag tag--do', String(n)); c.style.marginLeft = 'auto'; rev.appendChild(c); }
         }, function () {});

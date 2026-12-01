@@ -761,7 +761,7 @@ export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map()
 
     const website = {
         "@context": "https://schema.org", "@type": "WebSite", "name": "StickerHunt", "alternateName": "Football Sticker Database",
-        "description": "The world's football sticker database. Identify football clubs from fan-spotted stickers, play quizzes, explore sticker culture by city and country.",
+        "description": "The world's football sticker database. Identify football clubs from fan-spotted stickers, explore sticker culture by city and country.",
         "url": "https://stickerhunt.club/",
         "potentialAction": { "@type": "SearchAction", "target": "https://stickerhunt.club/search.html?q={search_term_string}", "query-input": "required name=search_term_string" }
     };
@@ -845,23 +845,32 @@ export function renderAppPagesV3() {
 // The text lives in templates/v3/content/<name>.html (moved once from the old pages); titles and descriptions are the
 // old pages' own, so nothing changes for search but the look. /about.html had 27 impressions at position 4.4 (GSC 90 d).
 const CONTENT_PAGES = {
-    'about.html': { name: 'about', crumb: 'About', title: 'About StickerHunt — Football Sticker Database & Quiz',
+    'about.html': { name: 'about', crumb: 'About', title: 'About StickerHunt — Football Sticker Database',
         description: 'Learn about StickerHunt — the global football sticker database with thousands of stickers from clubs worldwide, photographed on the street.',
-        after: '<p class="more"><a href="/collections/">See all collections</a> · <a href="/quiz.html">Play the quiz</a></p>' },
+        after: '<p class="more"><a href="/collections/">See all collections</a></p>' }, // quizzes unlinked until they are redone (Victor 01.12)
     'terms.html': { name: 'terms', crumb: 'Terms', title: 'Terms of Service - StickerHunt',
         description: 'Terms of use for StickerHunt — the community football sticker database, quiz and battle mode.' },
     'privacy.html': { name: 'privacy', crumb: 'Privacy', title: 'Privacy Policy - StickerHunt',
         description: 'How StickerHunt handles your data: what we store for accounts, uploads and gameplay, and how to delete it.' },
+    // Owner only (Victor 01.12): noindex, not linked except the owner's avatar menu; anyone else sees "This page is not here".
+    // Drawn in the browser from /search-index.json + stickers.found (js/v3-stats.js); that data is public anyway.
+    'stickerstat.html': { crumb: 'Statistics', title: 'Statistics | StickerHunt', description: '', noindex: true,
+        body: `<div class="task"><p class="muted" id="st-wait">Loading…</p></div><section class="stats" hidden><h1>Statistics</h1><p class="intro" id="st-sum">&nbsp;</p>
+<h2>Stickers</h2><figure class="st-chart" id="st-chart"><p class="muted">Loading…</p></figure>
+<div class="st-cols"><section><h2>Clubs</h2><ul class="part" id="st-clubs"></ul></section><section><h2>Countries</h2><ul class="part" id="st-countries"></ul></section></div>
+<noscript><p>The statistics need JavaScript. <a href="/collections/">See all collections</a></p></noscript></section>`,
+        scripts: '<script defer src="/js/v3-stats.js"></script>' },
 };
 export function renderContentPagesV3() {
     return Object.entries(CONTENT_PAGES).map(([path, p]) => {
-        const text = readFileSync(join(ROOT, 'templates', 'v3', 'content', `${p.name}.html`), 'utf8').trim();
+        const text = p.body ? '' : readFileSync(join(ROOT, 'templates', 'v3', 'content', `${p.name}.html`), 'utf8').trim();
         const canonicalUrl = `${BASE_URL}/${path}`;
         return { path, html: replacePlaceholders(loadPage('app.html'), common({
             PAGE_TITLE: escapeHtml(p.title), META_DESCRIPTION: escapeHtml(p.description), CANONICAL_URL: canonicalUrl,
-            OG_IMAGE: 'https://stickerhunt.club/metash.png', MULTILINGUAL_META: '', LCP_PRELOAD: '', NOINDEX_TAG: '',
-            BODY: crumbs([{ text: 'Home', url: '/' }, { text: p.crumb }]) + `<article class="prose">${text}${p.after || ''}</article>`,
-            SCRIPTS: '',
+            OG_IMAGE: 'https://stickerhunt.club/metash.png', MULTILINGUAL_META: '', LCP_PRELOAD: '',
+            NOINDEX_TAG: p.noindex ? '<meta name="robots" content="noindex, follow">' : '',
+            BODY: p.noindex ? p.body : crumbs([{ text: 'Home', url: '/' }, { text: p.crumb }]) + (p.body || `<article class="prose">${text}${p.after || ''}</article>`), // owner page: no crumbs, so others see a bare "not here"
+            SCRIPTS: p.scripts || '',
         })) };
     });
 }

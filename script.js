@@ -1897,11 +1897,7 @@ function endGame(dailyWin = false) {
         });
     }
 
-    // Set up leaderboard button to navigate to leaderboard
-    const leaderboardButton = document.getElementById('result-leaderboard-button');
-    if (leaderboardButton) {
-        leaderboardButton.onclick = () => window.location.href = '/leaderboard.html';
-    }
+    // ponytail: the percentile button no longer opens /leaderboard.html (hidden 01.12); restore the onclick if it comes back
 
     // Don't save score for Daily Quiz wins (no scoring system)
     if (!(currentGameMode === SharedUtils.CONFIG.GAME_MODE_DAILY && dailyWin)) {

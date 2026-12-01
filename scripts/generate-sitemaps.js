@@ -169,8 +169,6 @@ async function main() {
     const staticPages = [
         { loc: '/', changefreq: 'daily', priority: '1.0' },
         { loc: '/quiz.html', changefreq: 'weekly', priority: '0.9' },
-        { loc: '/leaderboard.html', changefreq: 'hourly', priority: '0.7' },
-        { loc: '/stickerstat.html', changefreq: 'daily', priority: '0.6' },
         { loc: '/rating.html', changefreq: 'daily', priority: '0.7' },
         { loc: '/battle.html', changefreq: 'weekly', priority: '0.6' },
         { loc: '/about.html', changefreq: 'monthly', priority: '0.3' },
