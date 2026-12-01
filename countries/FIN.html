@@ -5,10 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finland Football Stickers — 4 Clubs | StickerHunt</title>
     <link rel="icon" href="/favicon.ico?v=2" type="image/x-icon">
-
-    <!-- SEO Meta Tags - Pre-rendered for better indexing -->
     <meta name="description" content="Browse 11 football stickers from 4 clubs in Finland. Find stickers from Finland clubs in the StickerHunt database.">
     <link rel="canonical" href="https://stickerhunt.club/countries/FIN.html">
+    
     
     <meta property="og:locale" content="en_GB">
     <meta property="og:locale:alternate" content="de_DE">
@@ -18,16 +17,12 @@
     <meta property="og:locale:alternate" content="es_ES">
     <meta property="og:locale:alternate" content="pt_PT">
     <meta property="og:locale:alternate" content="fr_FR">
-
-    <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://stickerhunt.club/countries/FIN.html">
     <meta property="og:title" content="Finland Football Stickers — 4 Clubs | StickerHunt">
     <meta property="og:description" content="Browse 11 football stickers from 4 clubs in Finland. Find stickers from Finland clubs in the StickerHunt database.">
     <meta property="og:image" content="https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/stickers/HJK/IMG_7345_web.webp">
     <meta property="og:site_name" content="StickerHunt">
-
-    <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://stickerhunt.club/countries/FIN.html">
     <meta name="twitter:title" content="Finland Football Stickers — 4 Clubs | StickerHunt">
@@ -35,21 +30,9 @@
     <meta name="twitter:image" content="https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/stickers/HJK/IMG_7345_web.webp">
     <meta name="twitter:site" content="@StickerHunting">
     <meta name="twitter:creator" content="@StickerHunting">
-        <!-- Self-hosted Poppins fonts (cached by Vercel/Cloudflare). Preload + @font-face with swap.
-         Preload starts font fetch immediately so it's ready by first paint → no CLS from swap. -->
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-400.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-500.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-600.woff2" crossorigin>
-    <link rel="preload" as="font" type="font/woff2" href="/fonts/poppins-700.woff2" crossorigin>
-    <style>
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 400; font-display: block; src: url('/fonts/poppins-400.woff2') format('woff2'); }
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 500; font-display: block; src: url('/fonts/poppins-500.woff2') format('woff2'); }
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 600; font-display: block; src: url('/fonts/poppins-600.woff2') format('woff2'); }
-        @font-face { font-family: 'Poppins'; font-style: normal; font-weight: 700; font-display: block; src: url('/fonts/poppins-700.woff2') format('woff2'); }
-    </style>
-    <!-- Full stylesheet loaded async (non-blocking) -->
-    <link rel="stylesheet" href="/style.css?v=5">
-
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/epilogue-latin.woff2" crossorigin>
+    
+    <link rel="stylesheet" href="/v3.css?v=ccdf2431">
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4Y0MJKGDZS"></script>
     <script>
       window.dataLayer = window.dataLayer || [];
@@ -58,7 +41,6 @@
       gtag('config', 'G-4Y0MJKGDZS');
     </script>
 
-    <!-- Structured data for SEO -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -109,228 +91,47 @@
     {
       "@type": "ListItem",
       "position": 2,
-      "name": "Catalogue",
-      "item": "https://stickerhunt.club/catalogue.html"
-    },
-    {
-      "@type": "ListItem",
-      "position": 3,
       "name": "Finland",
       "item": "https://stickerhunt.club/countries/FIN.html"
     }
   ]
 }
     </script>
-
 </head>
 <body>
-    <header class="app-header">
-        <div class="logo-container">
-           <a href="/index.html"><img src="/logo.webp" alt="StickerHunt Logo" id="app-logo" width="126" height="32" fetchpriority="high"></a>
-        </div>
-        <div id="auth-section">
-             <button id="login-button" class="btn btn-primary google-login" style="display: none;">
-                 <span>Sign in with Google</span>
-             </button>
-             <div id="user-status" style="display: none;">
-                 <strong id="user-nickname" title="Click to edit nickname">Loading...</strong>
-                 <button id="logout-button" class="btn-link">Logout</button>
-                 <form id="edit-nickname-form" style="display: none;">
-                     <input type="text" id="nickname-input" placeholder="Enter new nickname" required minlength="3" maxlength="25" size="15">
-                     <button type="submit" class="btn btn-primary">Save</button>
-                     <button type="button" id="cancel-edit-nickname-button" class="btn btn-secondary">Cancel</button>
-                 </form>
-             </div>
-         </div>
-    </header>
+<header class="top">
+  <div class="container top-in">
+    <a class="brand" href="/"><img src="/logo.webp" alt="StickerHunt" width="120" height="32"></a>
+    <nav class="top-nav" aria-label="Main">
+      <a class="nav-wide" href="/collections/">Collections</a>
+      <form class="nav-search nav-wide" role="search" action="/search.html"><label class="visually-hidden" for="ns">Find a club, city or country</label><input id="ns" name="q" type="search" placeholder="Find a club, city or country" autocomplete="off"></form>
+      <a class="nav-icon nav-narrow" href="/search.html" aria-label="Find a club, city or country"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="9" r="5.5"/><path d="m13.5 13.5 4 4"/></svg></a>
+      <a class="nav-add" href="/add.html"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg><span class="nav-wide-i">Add a sticker</span><span class="nav-narrow-i">Add</span></a>
+      <a class="nav-wide" href="/me.html" data-auth="signin">Sign in</a><a class="nav-icon nav-narrow" href="/me.html" data-auth="signin" aria-label="Sign in"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="7" r="3.2"/><path d="M3.5 17c1-3.2 3.5-4.6 6.5-4.6s5.5 1.4 6.5 4.6"/></svg></a>
+    </nav>
+  </div>
+</header>
 
-    <main>
-        <div id="catalogue-breadcrumbs" style="max-width:1100px;margin:0 auto;padding:12px 24px 0;"><a href="/catalogue.html">Catalogue</a> → <a href="/countries/FIN.html">Finland</a></div>
+<main class="container">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Finland</span></nav>
+<section class="chead">
+  <span class="cover cover--icon" aria-hidden="true">🇫🇮</span>
+  <div class="chead-id"><p class="kind">Country</p><h1>Finland</h1><p class="sm muted num">11 stickers</p></div>
+  <div class="chead-body"><p class="about">Finland, officially the Republic of Finland, is a Nordic country in Northern Europe. It borders Sweden to the northwest, Norway to the north, and Russia to the east, with the Gulf of Bothnia to the west and the Gulf of Finland to the south, opposite Estonia. Its capital and largest city is Helsinki. <a href="https://en.wikipedia.org/wiki/Finland" rel="noopener">From Wikipedia</a></p></div>
+  <div class="chead-act"><a class="btn btn--primary" href="/me.html" data-action="follow" data-key="country:FIN">Follow</a><a class="btn btn--icon" href="https://stickerhunt.club/countries/FIN.html" data-action="share" aria-label="Share"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3v10M6 7l4-4 4 4"/><path d="M4 11v5h12v-5"/></svg></a></div>
+</section>
+<section aria-labelledby="c-rel"><div class="head"><h2 id="c-rel">Related</h2><a href="/countries/FIN/clubs.html">See all</a></div><ul class="grid grid--c grid--row"><li><a class="cc" href="/clubs/562.html"><span class="cover cover--col"><img src="/img/club_562/1773524121478_IMG_8366_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/stickers/HJK/IMG_7094_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/stickers/HJK/IMG_5682_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><svg viewBox="0 0 48 56" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 4h40v24c0 12-8 20-20 24C12 48 4 40 4 28z"/><path d="M24 4v48M4 24h40"/></svg></span></span><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HJK</span><span class="t2">Club, 4 stickers</span></a></li><li><a class="cc" href="/clubs/519.html"><span class="cover cover--col"><img src="/img/club_519/1772990390930_IMG_8057_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/stickers/IFK_Helsingfors/IMG_5679_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/stickers/IFK_Helsingfors/IMG_4682_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><img src="https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/club-519.png" alt="" width="28" height="28" loading="lazy"></span></span><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HIFK</span><span class="t2">Club, 3 stickers</span></a></li><li><a class="cc" href="/clubs/568.html"><span class="cover cover--col"><img src="/img/stickers/Lohjan_Pallo/IMG_4147_(1)_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><img src="/img/stickers/Lohjan_Pallo/IMG_4207_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><img src="/img/stickers/Lohjan_Pallo/IMG_4160_(1)_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"></span><span class="col-flag col-crest" aria-hidden="true"><img src="https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/club-568.png" alt="" width="28" height="28" loading="lazy"></span></span><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>Lohjan Pallo</span><span class="t2">Club, 3 stickers</span></a></li><li><a class="cc" href="/clubs/1169.html"><span class="cover cover--col"><img src="/img/club_1169/1775418502185_IMG_9100_thumb.webp?v=2026-05-27" alt="" width="300" height="300" loading="lazy" decoding="async"><span class="col-s"><i></i><i></i></span><span class="col-flag col-crest" aria-hidden="true"><img src="https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/icons/club-1169.png" alt="" width="28" height="28" loading="lazy"></span></span><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>Vaasan Palloseura</span><span class="t2">Club, 1 sticker</span></a></li></ul></section>
+<section aria-labelledby="c-st"><div class="head"><h2 id="c-st">Stickers</h2></div><ul class="grid"><li><a class="tile" href="/add.html?country=FIN"><span class="cover cover--empty"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 4v12M4 10h12"/></svg></span><span class="t1">Add a sticker</span><span class="t2">Found one? Add it here</span></a></li><li><a class="tile" href="/stickers/3206.html"><img src="/img/club_1169/1775418502185_IMG_9100_thumb.webp?v=2026-05-27" alt="Vaasan Palloseura sticker #3206, Torrevieja" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>Vaasan Palloseura</span><span class="t2">Torrevieja</span></a></li><li><a class="tile" href="/stickers/3120.html"><img src="/img/club_562/1773524121478_IMG_8366_thumb.webp?v=2026-05-27" alt="HJK sticker #3120, Seville" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HJK</span><span class="t2">Seville</span></a></li><li><a class="tile" href="/stickers/3040.html"><img src="/img/club_519/1772990390930_IMG_8057_thumb.webp?v=2026-05-27" alt="HIFK sticker #3040, Torrevieja" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HIFK</span><span class="t2">Torrevieja</span></a></li><li><a class="tile" href="/stickers/208.html"><img src="/img/stickers/Lohjan_Pallo/IMG_4147_(1)_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker #208" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>Lohjan Pallo</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/207.html"><img src="/img/stickers/Lohjan_Pallo/IMG_4207_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker #207" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>Lohjan Pallo</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/206.html"><img src="/img/stickers/Lohjan_Pallo/IMG_4160_(1)_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker #206" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>Lohjan Pallo</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/201.html"><img src="/img/stickers/IFK_Helsingfors/IMG_5679_thumb.webp?v=2026-05-27" alt="HIFK sticker #201" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HIFK</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/200.html"><img src="/img/stickers/IFK_Helsingfors/IMG_4682_thumb.webp?v=2026-05-27" alt="HIFK sticker #200" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HIFK</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/187.html"><img src="/img/stickers/HJK/IMG_7094_thumb.webp?v=2026-05-27" alt="HJK sticker #187" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HJK</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/186.html"><img src="/img/stickers/HJK/IMG_5682_thumb.webp?v=2026-05-27" alt="HJK sticker #186" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HJK</span><span class="t2">Finland</span></a></li><li><a class="tile" href="/stickers/185.html"><img src="/img/stickers/HJK/IMG_7345_thumb.webp?v=2026-05-27" alt="HJK sticker #185" width="300" height="300" loading="lazy" decoding="async"><span class="t1"><span class="flag" aria-hidden="true">🇫🇮</span>HJK</span><span class="t2">Finland</span></a></li></ul></section>
+</main>
+<footer class="foot">
+  <div class="container foot-in">
+    <p>StickerHunt is a catalogue of football stickers photographed on the street.</p>
+    <nav aria-label="Footer"><a href="/collections/">Collections</a><a href="/about.html">About</a><a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a></nav>
+  </div>
+</footer>
+<script src="/posthog-analytics.js"></script>
+<script defer src="/js/v3-app.js"></script>
 
-        <!-- Hero -->
-        <div class="cat-hero">
-            <h1>🇫🇮 Finland</h1>
-            <p>Football stickers from Finland clubs in the StickerHunt database</p>
-            <div class="hp-hero-stats">
-                <div><span class="hp-stat-num">4</span> clubs</div>
-                <div><span class="hp-stat-num">11</span> stickers</div>
-            </div>
-        </div>
 
-        <hr class="cat-divider">
-
-        <!-- Most Collected -->
-        
-        <div class="cat-section">
-            <div class="cat-section-header">
-                <h2>Most Collected</h2>
-                <span class="cat-section-meta">by number of stickers</span>
-            </div>
-            <div class="cat-clubs-strip">
-                <a href="/clubs/562.html" class="cat-club-card">
-                    <img src="/img/stickers/HJK/IMG_7345_thumb.webp?v=2026-05-27" alt="HJK sticker" data-sticker-id="185" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HJK</span>
-                    <span class="cat-club-count">4 stickers</span>
-                </a>
-                <a href="/clubs/519.html" class="cat-club-card">
-                    <img src="/img/stickers/IFK_Helsingfors/IMG_4682_thumb.webp?v=2026-05-27" alt="HIFK sticker" data-sticker-id="200" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HIFK</span>
-                    <span class="cat-club-count">3 stickers</span>
-                </a>
-                <a href="/clubs/568.html" class="cat-club-card">
-                    <img src="/img/stickers/Lohjan_Pallo/IMG_4147_(1)_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker" data-sticker-id="208" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">Lohjan Pallo</span>
-                    <span class="cat-club-count">3 stickers</span>
-                </a>
-                <a href="/clubs/1169.html" class="cat-club-card">
-                    <img src="/img/club_1169/1775418502185_IMG_9100_thumb.webp?v=2026-05-27" alt="Vaasan Palloseura sticker" data-sticker-id="3206" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">Vaasan Palloseura</span>
-                    <span class="cat-club-count">1 sticker</span>
-                </a></div>
-        </div>
-        <hr class="cat-divider">
-
-        <!-- Featured stickers (top by rating) — gives each top sticker a high-authority incoming link -->
-        
-        <div class="cat-section">
-            <div class="cat-section-header">
-                <h2>Featured Stickers</h2>
-                <span class="cat-section-meta">top 11 by rating</span>
-            </div>
-            <div class="cat-clubs-strip">
-                <a href="/stickers/185.html" class="cat-club-card">
-                    <img src="/img/stickers/HJK/IMG_7345_thumb.webp?v=2026-05-27" alt="HJK sticker -- rated 1540" data-sticker-id="185" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HJK</span>
-                    <span class="cat-club-count">⚡ 1540</span>
-                </a>
-                <a href="/stickers/186.html" class="cat-club-card">
-                    <img src="/img/stickers/HJK/IMG_5682_thumb.webp?v=2026-05-27" alt="HJK sticker -- rated 1539" data-sticker-id="186" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HJK</span>
-                    <span class="cat-club-count">⚡ 1539</span>
-                </a>
-                <a href="/stickers/200.html" class="cat-club-card">
-                    <img src="/img/stickers/IFK_Helsingfors/IMG_4682_thumb.webp?v=2026-05-27" alt="HIFK sticker -- rated 1520" data-sticker-id="200" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HIFK</span>
-                    <span class="cat-club-count">⚡ 1520</span>
-                </a>
-                <a href="/stickers/187.html" class="cat-club-card">
-                    <img src="/img/stickers/HJK/IMG_7094_thumb.webp?v=2026-05-27" alt="HJK sticker -- rated 1519" data-sticker-id="187" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HJK</span>
-                    <span class="cat-club-count">⚡ 1519</span>
-                </a>
-                <a href="/stickers/208.html" class="cat-club-card">
-                    <img src="/img/stickers/Lohjan_Pallo/IMG_4147_(1)_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker -- rated 1498" data-sticker-id="208" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">Lohjan Pallo</span>
-                    <span class="cat-club-count">⚡ 1498</span>
-                </a>
-                <a href="/stickers/201.html" class="cat-club-card">
-                    <img src="/img/stickers/IFK_Helsingfors/IMG_5679_thumb.webp?v=2026-05-27" alt="HIFK sticker -- rated 1498" data-sticker-id="201" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HIFK</span>
-                    <span class="cat-club-count">⚡ 1498</span>
-                </a>
-                <a href="/stickers/3206.html" class="cat-club-card">
-                    <img src="/img/club_1169/1775418502185_IMG_9100_thumb.webp?v=2026-05-27" alt="Vaasan Palloseura sticker -- rated 1481" data-sticker-id="3206" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">Vaasan Palloseura</span>
-                    <span class="cat-club-count">⚡ 1481</span>
-                </a>
-                <a href="/stickers/207.html" class="cat-club-card">
-                    <img src="/img/stickers/Lohjan_Pallo/IMG_4207_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker -- rated 1480" data-sticker-id="207" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">Lohjan Pallo</span>
-                    <span class="cat-club-count">⚡ 1480</span>
-                </a>
-                <a href="/stickers/206.html" class="cat-club-card">
-                    <img src="/img/stickers/Lohjan_Pallo/IMG_4160_(1)_thumb.webp?v=2026-05-27" alt="Lohjan Pallo sticker -- rated 1480" data-sticker-id="206" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">Lohjan Pallo</span>
-                    <span class="cat-club-count">⚡ 1480</span>
-                </a>
-                <a href="/stickers/3120.html" class="cat-club-card">
-                    <img src="/img/club_562/1773524121478_IMG_8366_thumb.webp?v=2026-05-27" alt="HJK sticker -- rated 1480" data-sticker-id="3120" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HJK</span>
-                    <span class="cat-club-count">⚡ 1480</span>
-                </a>
-                <a href="/stickers/3040.html" class="cat-club-card">
-                    <img src="/img/club_519/1772990390930_IMG_8057_thumb.webp?v=2026-05-27" alt="HIFK sticker -- rated 1480" data-sticker-id="3040" width="140" height="140" loading="lazy" decoding="async">
-                    <span class="cat-club-label">HIFK</span>
-                    <span class="cat-club-count">⚡ 1480</span>
-                </a></div>
-        </div>
-        <hr class="cat-divider">
-
-        <!-- All Clubs -->
-        <div class="cat-section">
-            <div class="cat-section-header">
-                <h2>All Clubs</h2>
-                <span class="cat-section-meta">4 clubs, alphabetical</span>
-            </div>
-            <div class="cat-country-grid">
-                
-                <a href="/clubs/519.html" class="cat-country-card" title="HIFK">
-                    <img src="/img/stickers/IFK_Helsingfors/IMG_4682_thumb.webp?v=2026-05-27" class="country-club-thumb" alt="HIFK stickers" data-sticker-id="200" width="44" height="44" loading="lazy" decoding="async">
-                    <div class="cat-country-info">
-                        <span class="cat-country-name">🇫🇮 HIFK</span>
-                        <span class="cat-country-meta">3 stickers</span>
-                    </div>
-                </a>
-                <a href="/clubs/562.html" class="cat-country-card" title="HJK">
-                    <img src="/img/stickers/HJK/IMG_7345_thumb.webp?v=2026-05-27" class="country-club-thumb" alt="HJK stickers" data-sticker-id="185" width="44" height="44" loading="lazy" decoding="async">
-                    <div class="cat-country-info">
-                        <span class="cat-country-name">🇫🇮 HJK</span>
-                        <span class="cat-country-meta">4 stickers</span>
-                    </div>
-                </a>
-                <a href="/clubs/568.html" class="cat-country-card" title="Lohjan Pallo">
-                    <img src="/img/stickers/Lohjan_Pallo/IMG_4147_(1)_thumb.webp?v=2026-05-27" class="country-club-thumb" alt="Lohjan Pallo stickers" data-sticker-id="208" width="44" height="44" loading="lazy" decoding="async">
-                    <div class="cat-country-info">
-                        <span class="cat-country-name">🇫🇮 Lohjan Pallo</span>
-                        <span class="cat-country-meta">3 stickers</span>
-                    </div>
-                </a>
-                <a href="/clubs/1169.html" class="cat-country-card" title="Vaasan Palloseura">
-                    <img src="/img/club_1169/1775418502185_IMG_9100_thumb.webp?v=2026-05-27" class="country-club-thumb" alt="Vaasan Palloseura stickers" data-sticker-id="3206" width="44" height="44" loading="lazy" decoding="async">
-                    <div class="cat-country-info">
-                        <span class="cat-country-name">🇫🇮 Vaasan Palloseura</span>
-                        <span class="cat-country-meta">1 sticker</span>
-                    </div>
-                </a>
-            </div>
-        </div>
-
-        <hr class="cat-divider">
-
-        <!-- SEO Description -->
-        <div class="cat-seo-text">
-            <h2>Football Stickers from Finland</h2>
-            <p>StickerHunt features stickers from clubs across Finland. The most collected clubs include HJK, HIFK, Lohjan Pallo, Vaasan Palloseura. Each club page shows all stickers found, their map locations, and community ratings. Browse the complete Finland collection and discover fan-spotted stickers from across the country.</p>
-        </div>
-    </main>
-
-    <footer class="app-footer">
-        <p>
-            <a href="/about.html">About</a> |
-            <a href="/catalogue.html">Catalogue</a> |
-            <a href="/clubs.html">All Clubs</a> |
-            <a href="/cities/">Cities</a> |
-            <a href="/terms.html">Terms</a> |
-            <a href="/privacy.html">Privacy</a>
-        </p>
-        <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:4px;opacity:0.5;"><img src="/logo.webp" alt="StickerHunt" width="55" height="14" loading="lazy" decoding="async" style="height:14px;width:auto;"> <span>&copy; 2026</span></div>
-    </footer>
-
-    <!-- Scripts -->
-    <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-    <script defer src="/shared.js"></script>
-    <script defer src="/js/view-tracker.js"></script>
-
-    <!-- PostHog Analytics -->
-    <script>
-        !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host.replace(".i.posthog.com","-assets.i.posthog.com")+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+" (stub)"},o="init capture register register_once register_for_session unregister unregister_for_session getFeatureFlag getFeatureFlagPayload isFeatureFlagEnabled reloadFeatureFlags updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures on onFeatureFlags onSessionId getSurveys getActiveMatchingSurveys renderSurvey canRenderSurvey identify alias setPersonProperties groupIdentify".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
-        posthog.init("phc_vCytndcOuQlIFqf3BGRcoERk2lzpS8w72vA14Hx5qDV", {
-            api_host: "https://eu.i.posthog.com",
-            person_profiles: "identified_only",
-            capture_pageview: true,
-            capture_pageleave: true,
-        });
-    </script>
-    <script src="/posthog-analytics.js"></script>
 </body>
 </html>
