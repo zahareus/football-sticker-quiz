@@ -5,6 +5,18 @@ Deferred items with context. A major functional + visual overhaul is planned
 against that backdrop; pick these up during or after the overhaul touches
 the same area.
 
+## Security (after 3.0 launch)
+
+- **Close public read of `profiles.can_upload` / `can_edit`** (SPEC 009 planned it for the 3.0 launch; deferred by Victor 01.12).
+  Today anyone can read who holds them (1 profile: the owner), nothing else leaks. Not a plain `REVOKE SELECT (can_*)`:
+  5 RLS policies read these columns as the invoker and would fail with permission denied, breaking owner uploads
+  (Storage "Users with can_upload can upload files", crest upload on club pages) and the club/sticker editor policies:
+  `stickers` "Users with can_upload can insert stickers", "Allow editors to update stickers"; `clubs` "Allow editors to
+  update clubs", "Allow insert for editors". Plan (migration 029): SECURITY DEFINER helpers `public.can_upload_me()` /
+  `public.can_edit_me()`, rewrite the 5 policies to use them, then revoke column SELECT from anon/authenticated.
+  `api/enrich-club.js` reads `can_upload` with the user token: switch it to the helper (its only caller `club-create.html`
+  redirects to /add.html). Premortem agent + owner test (crest upload, Add a sticker, Act as) + `/claude-security` scan.
+
 ## Upload UX (after 3.0)
 
 - **Dither reveal while a sticker uploads** (idea 01.12.2026, Victor). Reference:

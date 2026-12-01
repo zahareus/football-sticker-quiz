@@ -321,7 +321,8 @@
       row.appendChild(SH.el('span', 'ico', m.icon_emoji || '⚽'));
       if (!m.collection_items[0]) m.collection_items[0] = { count: 0 };
       var small = SH.el('small');
-      txt.appendChild(SH.el('b', null, m.name)); txt.appendChild(small);
+      var nm = SH.el('a', null, m.name); nm.href = '/c.html?id=' + m.id; // open the collection straight from the Save window
+      var bb = SH.el('b'); bb.appendChild(nm); txt.appendChild(bb); txt.appendChild(small);
       row.appendChild(txt);
       var b = SH.el('button', 'btn btn--sm'); b.type = 'button';
       var paint = function () {
