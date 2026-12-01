@@ -183,13 +183,7 @@
   }
   function sendBatch() {
     var now = batch.splice(0, 10); if (!now.length) return;
-    SH.db().then(function (c) { return c.auth.getSession(); }).then(function (r) {
-      var t = r.data.session && r.data.session.access_token;
-      return fetch(SH.SB + '/functions/v1/approve-sticker', { method: 'POST',
-        headers: { apikey: SH.KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sticker_ids: now.map(function (x) { return x.id; }) }) })
-        .then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || x.status); return j; }); });
-    }).then(function (res) {
+    SH.approve(now.map(function (x) { return x.id; })).then(function (res) {
       now.forEach(function (x) {
         var ok = res.approved.indexOf(x.id) >= 0;
         x.done(ok ? (res.pages_not_generated.indexOf(x.id) >= 0 ? 'Approved. Its page was not generated: tell Claude the id ' + x.id : 'Approved') : 'Not approved: ' + (res.skipped[x.id] || 'unknown'), ok);
@@ -203,7 +197,8 @@
     var where = [s.location, month(s.found)].filter(Boolean).join(', ');
     var o = row(src, club, (where ? where + '.' : 'Place not given.') + ' Sent by ' + dot(author));
     var ok = btn('btn btn--strong', 'Approve'), no = btn('btn', 'Reject'), said = el('p', 'sm');
-    o.a.appendChild(ok); o.a.appendChild(no); o.h.appendChild(said);
+    var view = el('a', 'btn', 'View page'); view.href = '/s.html?id=' + s.id; // the sticker as a page, In review (Victor 01.12)
+    o.a.appendChild(view); o.a.appendChild(ok); o.a.appendChild(no); o.h.appendChild(said);
     var finish = function (t, good) { said.textContent = t; said.className = good ? 'sm' : 'err'; o.a.hidden = good; if (!good) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; } };
     ok.addEventListener('click', function () { ok.disabled = no.disabled = true; ok.textContent = 'Approving…'; approveLater(s.id, finish); });
     no.addEventListener('click', function () {
@@ -219,7 +214,7 @@
       field.appendChild(lab); field.appendChild(ta); f.appendChild(chips); f.appendChild(field); o.r.appendChild(f);
       var cancel = btn('btn', 'Cancel'), send = btn('btn btn--strong', 'Send rejection');
       o.a.textContent = ''; o.a.appendChild(cancel); o.a.appendChild(send); ta.focus();
-      cancel.addEventListener('click', function () { f.remove(); o.a.textContent = ''; o.a.appendChild(ok); o.a.appendChild(no); });
+      cancel.addEventListener('click', function () { f.remove(); o.a.textContent = ''; o.a.appendChild(view); o.a.appendChild(ok); o.a.appendChild(no); });
       send.addEventListener('click', function () {
         var why = ta.value.trim(); if (!why) { ta.focus(); return; }
         send.disabled = true;

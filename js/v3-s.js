@@ -16,11 +16,12 @@
     wait.textContent = 'This takes too long. '; var a = SH.el('a', null, 'Reload the page'); a.href = location.href; wait.appendChild(a);
   }, 15000);
 
-  var started = false;
+  var started = false, owner = false;
   function start() {
     if (started) return; started = true;
     clearTimeout(gone);
-    SH.rpc('my_sticker', { p_id: id }, true).then(function (rows) {
+    Promise.all([SH.rpc('my_sticker', { p_id: id }, true), SH.rpc('is_owner').catch(function () { return false; })]).then(function (rr) {
+      var rows = rr[0]; owner = !!rr[1];
       var s = rows && rows[0];
       if (!s) return notHere();
       if (s.status === 'approved') { location.replace('/stickers/' + s.id + '.html'); return; }
@@ -53,7 +54,37 @@
     side.appendChild(act); side.appendChild(t);
 
     var foot = SH.el('div', 'pin-foot' + (review ? '' : ' pin-foot--do'));
-    if (review) {
+    if (review && owner) { // the owner reviews right here: Approve, or Reject with the reason the author reads (Victor 01.12)
+      var ok = SH.el('button', 'btn btn--primary', 'Approve'), no = SH.el('button', 'btn', 'Reject'), said = SH.el('p', 'sm');
+      ok.type = no.type = 'button'; act.textContent = '';
+      var tg = SH.el('span', 'tag', 'In review'); tg.style.alignSelf = 'center'; tg.style.marginRight = 'auto';
+      act.appendChild(tg); act.appendChild(ok); act.appendChild(no);
+      ok.addEventListener('click', function () {
+        ok.disabled = no.disabled = true; ok.textContent = 'Approving…';
+        SH.approve([s.id]).then(function (res) {
+          if (res.approved.indexOf(s.id) < 0) throw new Error(res.skipped[s.id] || 'unknown');
+          act.textContent = ''; act.appendChild(SH.el('span', 'tag tag--do', 'Approved'));
+          said.textContent = res.pages_not_generated.indexOf(s.id) >= 0 ? 'Approved. Its page was not generated: tell Claude the id ' + s.id + '.' : 'Approved. Its page is being built and opens here in a few minutes: ';
+          if (res.pages_not_generated.indexOf(s.id) < 0) { var a = SH.el('a', null, 'sticker ' + s.id); a.href = '/stickers/' + s.id + '.html'; said.appendChild(a); }
+        }).catch(function (e) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; said.textContent = 'Not approved: ' + e.message; said.className = 'err'; });
+      });
+      no.addEventListener('click', function () {
+        if (foot.querySelector('textarea')) return;
+        var f = SH.el('div', 'field'), l = SH.el('label', null, 'Reason the author will read'), ta = SH.el('textarea');
+        ta.id = 'why'; l.htmlFor = 'why'; ta.maxLength = 300; ta.value = 'This photo is not clear enough to show the sticker.';
+        var send = SH.el('button', 'btn btn--primary', 'Send rejection'); send.type = 'button';
+        f.appendChild(l); f.appendChild(ta); foot.insertBefore(f, said); foot.insertBefore(send, said); ta.focus(); ta.select();
+        send.addEventListener('click', function () {
+          var why = ta.value.trim(); if (!why) { ta.focus(); return; }
+          send.disabled = true;
+          SH.rpc('reject_sticker', { p_sticker_id: s.id, p_reason: why }).then(function () {
+            f.remove(); send.remove(); act.textContent = ''; act.appendChild(SH.el('span', 'tag tag--do', 'Not accepted'));
+            said.textContent = 'Rejected. The author gets the reason.';
+          }, function (err) { send.disabled = false; if (!SH.lost(err, send)) { said.textContent = err.code === 'P0002' ? 'It is no longer waiting: reload the page' : 'Not rejected. Try again'; said.className = 'err'; } });
+        });
+      });
+      foot.appendChild(said);
+    } else if (review) {
       var w = SH.el('button', 'linkish', 'Withdraw this sticker'); w.type = 'button';
       var armed = false;
       w.addEventListener('click', function () {

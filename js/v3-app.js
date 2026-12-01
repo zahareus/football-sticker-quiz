@@ -37,6 +37,17 @@
   };
   // Run fn once signed in: now if the session is already there, else on the sh:me event (page scripts load after
   // this file, so the event can come first; a missed event left pages on "Loading…", Victor 01.12).
+  // Approve waiting stickers (owner): Edge Function approve-sticker copies the photo to the public bucket, sets
+  // approved and builds the pages. One helper for /admin.html and the sticker's own In review page (/s.html).
+  SH.approve = function (ids) {
+    return SH.db().then(function (c) { return c.auth.getSession(); }).then(function (r) {
+      var t = r.data.session && r.data.session.access_token;
+      return fetch(SB + '/functions/v1/approve-sticker', { method: 'POST',
+        headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sticker_ids: ids }) })
+        .then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || x.status); return j; }); });
+    });
+  };
   SH.onMe = function (fn) { if (SH.me) fn(); else document.addEventListener('sh:me', fn); };
   SH.el = function (tag, cls, text) {
     var e = document.createElement(tag);
