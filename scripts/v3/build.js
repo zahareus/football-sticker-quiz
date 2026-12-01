@@ -10,7 +10,7 @@ import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
 import {
-    renderStickerV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3, renderIdentifyPagesV3,
+    renderStickerV3, renderContentPagesV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3, renderIdentifyPagesV3,
     renderAppPagesV3, collectionsList, searchIndex, renderCollectionsPagesV3,
 } from './pages.js';
 
@@ -163,6 +163,7 @@ export async function buildIdentify(out = ROOT) {
 
 export function buildAppPages(out = ROOT) {
     for (const p of renderAppPagesV3()) write(out, p.path, p.html);
+    for (const p of renderContentPagesV3()) write(out, p.path, p.html); // about / terms / privacy (indexed)
 }
 
 // /collections/ + /search-index.json. Throws before writing anything when the fetch came back thin, so an empty read

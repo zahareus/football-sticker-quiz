@@ -839,6 +839,31 @@ export function renderAppPagesV3() {
     })) }));
 }
 
+// ─── about / terms / privacy (indexed text pages, 01.12) ──────────────────────
+// The text lives in templates/v3/content/<name>.html (moved once from the old pages); titles and descriptions are the
+// old pages' own, so nothing changes for search but the look. /about.html had 27 impressions at position 4.4 (GSC 90 d).
+const CONTENT_PAGES = {
+    'about.html': { name: 'about', crumb: 'About', title: 'About StickerHunt — Football Sticker Database & Quiz',
+        description: 'Learn about StickerHunt — the global football sticker database with thousands of stickers from clubs worldwide, photographed on the street.',
+        after: '<p class="more"><a href="/collections/">See all collections</a> · <a href="/quiz.html">Play the quiz</a></p>' },
+    'terms.html': { name: 'terms', crumb: 'Terms', title: 'Terms of Service - StickerHunt',
+        description: 'Terms of use for StickerHunt — the community football sticker database, quiz and battle mode.' },
+    'privacy.html': { name: 'privacy', crumb: 'Privacy', title: 'Privacy Policy - StickerHunt',
+        description: 'How StickerHunt handles your data: what we store for accounts, uploads and gameplay, and how to delete it.' },
+};
+export function renderContentPagesV3() {
+    return Object.entries(CONTENT_PAGES).map(([path, p]) => {
+        const text = readFileSync(join(ROOT, 'templates', 'v3', 'content', `${p.name}.html`), 'utf8').trim();
+        const canonicalUrl = `${BASE_URL}/${path}`;
+        return { path, html: replacePlaceholders(loadPage('app.html'), common({
+            PAGE_TITLE: escapeHtml(p.title), META_DESCRIPTION: escapeHtml(p.description), CANONICAL_URL: canonicalUrl,
+            OG_IMAGE: 'https://stickerhunt.club/metash.png', MULTILINGUAL_META: '', LCP_PRELOAD: '', NOINDEX_TAG: '',
+            BODY: crumbs([{ text: 'Home', url: '/' }, { text: p.crumb }]) + `<article class="prose">${text}${p.after || ''}</article>`,
+            SCRIPTS: '',
+        })) };
+    });
+}
+
 // ─── all collections (/collections/) and the search index ────────────────────
 
 /**
