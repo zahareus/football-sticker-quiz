@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-07",
+  "formFactor": "PHONE",
+  "cruxBudget": {
+    "lcpMs": 2500,
+    "inpMs": 200,
+    "cls": 0.1
+  },
+  "labBudget": {
+    "lcpMs": 7000,
+    "performance": 0.6
+  },
+  "labRuns": 3,
+  "results": [
+    {
+      "url": "https://stickerhunt.club/",
+      "source": "lab",
+      "runs": 3,
+      "performance": 0.67,
+      "lcpMs": 9925.229331721632,
+      "cls": 0,
+      "tbtMs": 87
+    },
+    {
+      "url": "https://stickerhunt.club/stickers/3201.html",
+      "source": "lab",
+      "runs": 3,
+      "performance": 0.72,
+      "lcpMs": 7296.091984657434,
+      "cls": 0,
+      "tbtMs": 213
+    },
+    {
+      "url": "https://stickerhunt.club/clubs/695.html",
+      "source": "lab",
+      "runs": 3,
+      "performance": 0.99,
+      "lcpMs": 906.5980436714344,
+      "cls": 0,
+      "tbtMs": 121.00000000000045
+    }
+  ]
+}
