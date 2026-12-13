@@ -205,9 +205,12 @@
       }).then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || x.status); return j.data || {}; }); })
         .then(function (d) {
           var keys = Object.keys(d); if (!keys.length) return '';
-          return c.from('clubs').update(d).eq('id', id).then(function (u) { if (u.error) throw u.error; return keys.join(', '); });
+          return c.from('clubs').update(d).eq('id', id).select('id').then(function (u) { // RLS can match 0 rows silently
+            if (u.error) throw u.error; if (!u.data || !u.data.length) throw new Error('the club was not updated');
+            return keys.map(function (k) { return d[k]; }).join(' · '); // the values, so a wrong link is seen at once
+          });
         });
-    }).then(function (what) { done('Approved. The club is created' + (what ? '; filled: ' + what : '; no city or links found, fill them on its page'), true); },
+    }).then(function (what) { done(what ? 'Approved. The club is created. Filled: ' + what + '. Wrong? Fix it on the club page' : 'Approved. The club is created; no city or links found, fill them on its page', true); },
       function (e) { done('Approved. The club is created, but its city and links were not filled (' + e.message + '): fill them on its page', true); });
   }
   window.addEventListener('beforeunload', function (e) { if (batch.length) { e.preventDefault(); e.returnValue = ''; } });
