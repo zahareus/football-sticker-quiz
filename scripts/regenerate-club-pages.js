@@ -11,6 +11,7 @@
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
+import { fetchClubWiki, hasWikiLink, wikiIsCurrent } from './club-wiki.js';
 
 import {
     createSupabaseClient,
@@ -542,12 +543,19 @@ async function generateCountryPage(countryCode, clubs, stickerCountsByClub, coun
 // v3 (SPEC §4): club pages (+ numbered pages) and their country pages come from scripts/v3/build.js.
 async function regenerateClubPages() {
     try {
-        const { data: clubs, error: clubsError } = await supabase.from('clubs').select('id, country').in('id', clubIds);
+        const { data: clubs, error: clubsError } = await supabase.from('clubs').select('id, name, country, web').in('id', clubIds);
         if (clubsError) throw clubsError;
         if (!clubs || clubs.length === 0) {
             console.log('No clubs found with provided IDs');
             return;
         }
+        let fetched = 0; // Wikipedia intro for clubs whose link arrived after their sticker page was built
+        for (const c of clubs) {
+            if (wikiIsCurrent(c, wikiCache[c.id]) || !hasWikiLink(c)) continue;
+            const entry = await fetchClubWiki(c);
+            if (entry) { wikiCache[c.id] = entry; fetched++; }
+        }
+        if (fetched) writeFileSync(join(PROJECT_ROOT, 'scripts/wiki-cache.json'), JSON.stringify(wikiCache, null, 2)); // build.js re-reads it
         const { buildClubs, buildCountries } = await import('./v3/build.js');
         await buildClubs(clubs.map(c => c.id));
         await buildCountries([...new Set(clubs.map(c => c.country.toUpperCase()))]);

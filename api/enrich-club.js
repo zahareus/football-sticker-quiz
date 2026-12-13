@@ -42,6 +42,12 @@ module.exports = async function handler(req, res) {
 
     try {
         const found = await askClaude(key, clubName.trim(), countryCode.toUpperCase());
+        // The club page's description comes from Wikipedia via `web`; the model's search sometimes misses
+        // an article that exists (Oțelul Galați, 13.12.2026), so look it up directly before giving up.
+        if (!/wikipedia\.org\/wiki\//.test(found.web || '')) {
+            const wiki = await findWikipedia(clubName.trim()).catch(() => null);
+            if (wiki) found.web = wiki;
+        }
         const data = {};
         for (const f of ['city', 'media', 'web']) if ((field === f || field === 'all') && found[f]) data[f] = found[f];
         return res.status(200).json({ success: true, clubName, countryCode, data });
@@ -84,6 +90,28 @@ function clean(text) {
         try { const u = new URL(j.web.trim()); if (u.protocol === 'https:' || u.protocol === 'http:') out.web = u.href; } catch (e) { /* not a URL */ }
     }
     return out;
+}
+
+// English Wikipedia article of a football club, or null. Taken only when Wikidata calls the page an
+// association football club (Q476028) and its title shares a distinctive word of 4+ letters with the name
+// (generic words like "real", "city", "united" alone would hand back Real Madrid or Manchester City).
+const WIKI_UA = { headers: { 'User-Agent': 'StickerHuntBot/1.0 (https://stickerhunt.club)' } };
+const GENERIC = new Set(['club', 'real', 'city', 'united', 'sporting', 'athletic', 'athletico', 'atletico', 'football', 'futbol', 'futebol', 'calcio', 'sport', 'sports', 'sportclub', 'rovers', 'town', 'county', 'association', 'clube', 'klub', 'dinamo', 'dynamo', 'olympique', 'racing', 'union', 'borussia', 'internacional', 'deportivo', 'deportiva']);
+const words = (t) => (t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().match(/[a-z0-9]{4,}/g) || []).filter((w) => !GENERIC.has(w));
+async function findWikipedia(name) {
+    const get = async (u) => (await fetch(u, { ...WIKI_UA, signal: AbortSignal.timeout(8000) })).json();
+    const q = encodeURIComponent(name + ' football club');
+    const hits = (await get(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${q}&srlimit=3&format=json`)).query?.search || [];
+    const own = new Set(words(name));
+    for (const h of hits) {
+        if (!words(h.title).some((w) => own.has(w))) continue;
+        const page = Object.values((await get(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(h.title)}&redirects=1&prop=pageprops&format=json`)).query?.pages || {})[0];
+        const qid = page?.pageprops?.wikibase_item;
+        if (!qid) continue;
+        const p31 = (await get(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${qid}&props=claims&format=json`)).entities?.[qid]?.claims?.P31 || [];
+        if (p31.some((c) => c.mainsnak?.datavalue?.value?.id === 'Q476028')) return 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page.title.replace(/ /g, '_'));
+    }
+    return null;
 }
 
 // Supabase URL and publishable key are public by design (served to every browser); env vars win when set.
