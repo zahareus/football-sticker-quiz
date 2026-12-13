@@ -104,7 +104,7 @@
         if (!ctry.options.length) SH.countries().then(function (cs) {
           var opt = function (v, t) { var o = SH.el('option', null, t); o.value = v; ctry.appendChild(o); };
           opt('', 'Choose the country');
-          cs.list.forEach(function (c) { opt(c.code, (c.flag ? c.flag + ' ' : '') + c.name); });
+          cs.list.forEach(function (c) { opt(c.code, c.name + (c.flag ? ' ' + c.flag : '')); }); // name first: typing "Ita" finds Italy
           opt('other', 'It is not in this list');
         }).catch(function () { ctryF.hint.textContent = 'Could not load the countries. Try again'; ctryF.hint.className = 'err'; });
         ctry.focus();

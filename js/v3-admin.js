@@ -272,7 +272,7 @@
       chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(!!c && x.dataset.id === String(c.id))); });
     };
     SH.countries().then(function (cs) {
-      cs.list.forEach(function (c) { ct.appendChild(new Option((c.flag ? c.flag + ' ' : '') + c.name, c.code)); });
+      cs.list.forEach(function (c) { ct.appendChild(new Option(c.name + (c.flag ? ' ' + c.flag : ''), c.code)); });
       ct.value = s.proposed_club_country || ''; say();
     }, function () {});
     SH.rpc('search_clubs', { q: s.proposed_club_name }).then(function (rows) {
