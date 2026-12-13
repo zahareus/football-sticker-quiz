@@ -45,12 +45,12 @@ def call(tok, body):
     try: return st, json.loads(b)
     except ValueError: return st, b
 
-def seed(author, club, name):
+def seed(author, club, name, proposed=None):
     path = "pending/%s/%s" % (author, name)
     st, b = http("POST", SB + "/storage/v1/object/stickers-pending/" + path,
                  {"apikey": S, "Authorization": "Bearer " + S, "Content-Type": "image/jpeg"}, JPEG)
     assert st == 200, (st, b)
-    st, b = rest("POST", "/rest/v1/stickers", S, body={"club_id": club, "difficulty": 1, "status": "pending",
+    st, b = rest("POST", "/rest/v1/stickers", S, body={"club_id": club, "proposed_club_name": proposed, "difficulty": 1, "status": "pending",
                  "approved_at": None, "author_id": author,
                  "image_url": SB + "/storage/v1/object/stickers-pending/" + path},
                  extra={"Prefer": "return=representation"})
@@ -62,6 +62,7 @@ def check(name, ok, info=""): res.append((name, bool(ok), info))
 
 O = M = None; rows = []; objs_pending = []; objs_public = []
 club = 797
+club2 = 630  # 037: 🇵🇹 Sporting CP, the target of the "new club that already exists" case
 try:
     O = user("o"); M = user("m")
     st, b = sql("insert into public.owners (user_id) values ('%s')" % O[0])
@@ -105,16 +106,41 @@ try:
 
     st, b = call(O[1], {"sticker_ids": [s1], "no_dispatch": True})
     check("second approve -> skipped", st == 200 and b.get("approved") == [] and str(s1) in b.get("skipped", {}), b)
+
+    # 037: club picks at approval. No new club is created live (004 would publish its page): the new_name case
+    # names an existing club in another spelling, so set_pending_sticker_club must reuse it (created_clubs empty).
+    s3, p3 = seed(M[0], None, "t_c.jpg", proposed="Sportin Lisbon"); rows.append(s3); objs_pending.append(p3)
+    s4, p4 = seed(M[0], club, "t_d.jpg"); rows.append(s4); objs_pending.append(p4)
+    objs_public += ["club_%d/%d_t_c.jpg" % (club2, s3), "club_%d/%d_t_d.jpg" % (club2, s4)]
+    st, b = call(O[1], {"sticker_ids": [s3], "no_dispatch": True})
+    check("no club and no pick -> skipped 'no club'", st == 200 and (b.get("skipped") or {}).get(str(s3)) == "no club", b)
+    st, b = call(O[1], {"sticker_ids": [s3], "clubs": {"999999999": {"club_id": club2}}, "no_dispatch": True})
+    check("pick for a sticker not in the call -> 400", st == 400, b)
+    st, b = call(O[1], {"sticker_ids": [s3], "clubs": {str(s3): {"club_id": club2, "new_name": "x"}}, "no_dispatch": True})
+    check("pick with both club and new name -> 400", st == 400, b)
+    st, b = call(O[1], {"sticker_ids": [s3], "clubs": {str(s3): {"new_name": "X", "new_country": "prt"}}, "no_dispatch": True})
+    check("pick with a lowercase country -> 400", st == 400, b)
+    st, b = call(O[1], {"sticker_ids": [s3, s4], "no_dispatch": True,
+                        "clubs": {str(s3): {"new_name": "  sporting   CP ", "new_country": "PRT"}, str(s4): {"club_id": club2}}})
+    check("picks -> both approved, no club created", st == 200 and sorted(b.get("approved") or []) == sorted([s3, s4])
+          and b.get("created_clubs") == {}, b)
+    r = json.loads(rest("GET", "/rest/v1/stickers?id=in.(%d,%d)&select=id,club_id,proposed_club_name,image_url&order=id" % (s3, s4), S)[1])
+    check("both in the picked club, proposal cleared, public path club_%d" % club2,
+          all(x["club_id"] == club2 and x["proposed_club_name"] is None and "/club_%d/" % club2 in x["image_url"] for x in r), r)
 finally:
     if rows: rest("DELETE", "/rest/v1/stickers?id=in.(%s)" % ",".join(map(str, rows)), S)
+    if rows:  # 031 notified every real owner about the test stickers: take those back
+        sql("delete from public.notifications where kind = 'review_new' and target_type = 'sticker' and target_key in (%s)"
+            % ",".join("'%d'" % r for r in rows))
     # optimize-images may have made _web/_thumb variants while s1 was approved: remove every
     # object in the club folder whose name starts with a test sticker id
-    for sid in rows:
+    for c in (club, club2):
+      for sid in rows:
         st, lst = http("POST", SB + "/storage/v1/object/list/stickers",
                        {"apikey": S, "Authorization": "Bearer " + S, "Content-Type": "application/json"},
-                       json.dumps({"prefix": "club_%d/%d_" % (club, sid)}).encode())
+                       json.dumps({"prefix": "club_%d/%d_" % (c, sid)}).encode())
         if st == 200:
-            objs_public += ["club_%d/%s" % (club, o["name"]) for o in json.loads(lst)]
+            objs_public += ["club_%d/%s" % (c, o["name"]) for o in json.loads(lst)]
     for bucket, names in (("stickers-pending", objs_pending), ("stickers", sorted(set(objs_public)))):
         if names:
             http("DELETE", SB + "/storage/v1/object/" + bucket,
@@ -124,13 +150,13 @@ finally:
     for U in (O, M):
         if U: rest("DELETE", "/auth/v1/admin/users/" + U[0], S)
     st, b = sql("select (select count(*) from public.owners) owners,"
-                " (select count(*) from public.stickers where image_url like '%%t_a.jpg' or image_url like '%%t_b.jpg') rows,"
-                " (select count(*) from storage.objects where name like '%%t_a.jpg' or name like '%%t_b.jpg') objs")
+                " (select count(*) from public.stickers where image_url ~ '/[0-9_]*t_[abcd]\\.jpg$') rows,"
+                " (select count(*) from storage.objects where name ~ '(^|/)([0-9]+_)?t_[abcd]\\.jpg$') objs")
     left = json.loads(b)[0] if st in (200, 201) else b
     check("nothing left (1 owner, 0 rows, 0 objects)", left == {"owners": 1, "rows": 0, "objs": 0}, left)
     if rows:
         st, lst = sql("select count(*) n from storage.objects where bucket_id='stickers' and (%s)"
-                      % " or ".join("name like 'club_%d/%d\\_%%'" % (club, r) for r in rows))
+                      % " or ".join("name like 'club_%d/%d\\_%%'" % (c, r) for r in rows for c in (club, club2)))
         check("no variants left in stickers bucket", st in (200, 201) and json.loads(lst)[0]["n"] == 0, lst)
     print("test sticker ids:", rows, "(check no stickers/<id>.html commit appears)")
 

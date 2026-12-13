@@ -21,7 +21,12 @@
 // Not here: social posting (the n8n sticker-uploaded webhook also dispatches generation,
 // so it would generate twice), HEIC (the upload pages accept JPEG only today).
 //
-// Body: { "sticker_ids": [1, 2], "no_dispatch": false }   (no_dispatch: tests only)
+// Body: { "sticker_ids": [1, 2], "clubs": { "1": { "club_id": 5 }, "2": { "new_name": "Abc FC", "new_country": "PRT" } },
+//         "no_dispatch": false }   (no_dispatch: tests only)
+// clubs (037, optional, per sticker): give the pending sticker its club BEFORE the copy — an existing club, or a new
+// one that rpc set_pending_sticker_club creates (advisory lock, same name+country → the existing club). A sticker
+// with no club and no entry here is skipped ("no club"). New club ids come back in created_clubs; the club INSERT
+// itself fires 004 (club page), the dispatch below adds the sticker.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const SB = Deno.env.get("SUPABASE_URL")!;
@@ -59,21 +64,43 @@ Deno.serve(async (req) => {
   // PostgREST has just verified this same token, so reading its sub is safe.
   const reviewer = JSON.parse(atob(token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))).sub as string;
 
-  let body: { sticker_ids?: unknown; no_dispatch?: unknown };
+  let body: { sticker_ids?: unknown; clubs?: unknown; no_dispatch?: unknown };
   try { body = await req.json(); } catch { return json(400, { error: "bad json" }); }
   const ids = Array.isArray(body.sticker_ids) ? body.sticker_ids : [];
   if (ids.length === 0 || ids.length > MAX_IDS || !ids.every((x) => Number.isInteger(x) && x > 0)) {
     return json(400, { error: `sticker_ids: 1-${MAX_IDS} positive integers` });
   }
 
+  const picks = (body.clubs && typeof body.clubs === "object" && !Array.isArray(body.clubs) ? body.clubs : {}) as
+    Record<string, { club_id?: unknown; new_name?: unknown; new_country?: unknown }>;
+  for (const [k, v] of Object.entries(picks)) {
+    const okExisting = v && Number.isInteger(v.club_id) && (v.club_id as number) > 0 && v.new_name === undefined;
+    const okNew = v && v.club_id === undefined && typeof v.new_name === "string" && v.new_name.length <= 80
+      && typeof v.new_country === "string" && /^[A-Z]{3}$/.test(v.new_country);
+    if (!ids.includes(Number(k)) || !(okExisting || okNew)) {
+      return json(400, { error: `clubs.${k}: { club_id } or { new_name, new_country } for one of sticker_ids` });
+    }
+  }
+
   const db = createClient(SB, SERVICE, { auth: { persistSession: false } });
   const approved: number[] = [], clubs = new Set<number>(), skipped: Record<number, string> = {};
+  const created_clubs: Record<number, number> = {};
 
   for (const id of [...new Set(ids as number[])]) {
     try {
       const { data: s } = await db.from("stickers")
         .select("id, club_id, image_url, author_id, status").eq("id", id).maybeSingle();
       if (!s || s.status !== "pending") { skipped[id] = "not pending"; continue; }
+      const pick = picks[String(id)];
+      if (pick) {  // 037: set the club first (the public path needs club_<id>)
+        const { data: set, error: setErr } = await db.rpc("set_pending_sticker_club", pick.club_id !== undefined
+          ? { p_sticker_id: id, p_club_id: pick.club_id }
+          : { p_sticker_id: id, p_new_name: pick.new_name, p_new_country: pick.new_country });
+        const row = Array.isArray(set) ? set[0] : set;
+        if (setErr || !row?.out_club_id) { skipped[id] = "club: " + (setErr?.message || "not set"); continue; }
+        s.club_id = row.out_club_id;
+        if (row.out_created) created_clubs[id] = row.out_club_id;
+      }
       if (!s.club_id) { skipped[id] = "no club"; continue; }
       if (!s.image_url.startsWith(PENDING_PREFIX)) { skipped[id] = "image not in stickers-pending"; continue; }
       const src = decodeURIComponent(s.image_url.slice(PENDING_PREFIX.length));
@@ -144,5 +171,5 @@ Deno.serve(async (req) => {
       console.error(`approve: dispatch ${dispatch}; pages not generated for ${approved.join(",")}`);
     }
   }
-  return json(200, { approved, skipped, dispatch, pages_not_generated });
+  return json(200, { approved, skipped, dispatch, pages_not_generated, created_clubs });
 });
