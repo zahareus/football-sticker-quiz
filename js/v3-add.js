@@ -1,7 +1,7 @@
 // v3 /add.html on top of js/v3-app.js (SH). Step 1: the whole page is a drop field; step 2: club, place, month → submit_sticker.
 // Everyone, the owner too (030, Victor 01.12): private bucket pending/<author id>/ → submit_sticker (pending) →
 // /s.html?id=… "In review"; the owner approves in /admin.html (approve-sticker builds the page). Nothing is posted
-// anywhere. The owner picks who adds it: themself or a virtual author ("Add as"); members are closed (027).
+// anywhere. The owner picks who adds it: themself or a virtual author ("Add as"); members add as themselves (043).
 // Difficulty is 1 for every new sticker (Victor 30.11).
 (function () {
   if (!window.SH) return;
@@ -12,7 +12,7 @@
   var file = null, meta = {}, sent = false, owner = false, authors = [], who = null; // who: author id (null = me)
   var line = function (t) { wait.textContent = t; wait.hidden = !t; };
 
-  // Who is here: no session → sign in; a member → not open yet; the owner → the drop field.
+  // Who is here: no session → sign in; a member or the owner → the drop field (043: open to members).
   var hasToken = false; try { hasToken = !!localStorage.getItem('sb-rbmeslzlbsolkxnvesqb-auth-token'); } catch (e) {}
   var ask = null;
   var askSignIn = function () {
@@ -28,10 +28,7 @@
     if (ask) { ask.remove(); ask = null; }
     SH.rpc('is_owner').then(function (own) {
       owner = own; line('');
-      if (!own) { // 027: member submissions closed for the 3.0 launch; owners (and Act as) still add
-        var p = SH.el('p', null, 'Adding stickers opens soon. Until then, follow your club to see new stickers first.');
-        wait.after(p); return;
-      }
+      if (!own) return drop(); // 043: members add as themselves, into the review queue
       who = SH.actAs(); // the Act as in use, if any, is the default author
       SH.rpc('virtual_authors_list').then(function (r) { authors = r || []; }, function () {}).then(drop);
     }).catch(function () { line('Could not load. Try again'); });
