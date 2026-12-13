@@ -39,12 +39,12 @@
   // this file, so the event can come first; a missed event left pages on "Loading…", Victor 01.12).
   // Approve waiting stickers (owner): Edge Function approve-sticker copies the photo to the public bucket, sets
   // approved and builds the pages. One helper for /admin.html and the sticker's own In review page (/s.html).
-  SH.approve = function (ids) {
+  SH.approve = function (ids, clubs) { // clubs: { id: {club_id} | {new_name, new_country} } for stickers with a new club (037)
     return SH.db().then(function (c) { return c.auth.getSession(); }).then(function (r) {
       var t = r.data.session && r.data.session.access_token;
       return fetch(SB + '/functions/v1/approve-sticker', { method: 'POST',
         headers: { apikey: KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sticker_ids: ids }) })
+        body: JSON.stringify(clubs && Object.keys(clubs).length ? { sticker_ids: ids, clubs: clubs } : { sticker_ids: ids }) })
         .then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || x.status); return j; }); });
     });
   };

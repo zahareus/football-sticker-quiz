@@ -178,15 +178,16 @@
   // Approvals go out in one call a few seconds after the last press: GitHub keeps one queued page run, so
   // one dispatch per press would lose pages (approve-sticker header). Up to 10 ids per call (MAX_IDS there).
   var batch = [], timer = 0;
-  function approveLater(id, done) {
-    batch.push({ id: id, done: done }); clearTimeout(timer); timer = setTimeout(sendBatch, batch.length >= 10 ? 0 : 4000);
+  function approveLater(id, done, pick) {
+    batch.push({ id: id, done: done, pick: pick }); clearTimeout(timer); timer = setTimeout(sendBatch, batch.length >= 10 ? 0 : 4000);
   }
   function sendBatch() {
     var now = batch.splice(0, 10); if (!now.length) return;
-    SH.approve(now.map(function (x) { return x.id; })).then(function (res) {
+    var picks = {}; now.forEach(function (x) { if (x.pick) picks[x.id] = x.pick; });
+    SH.approve(now.map(function (x) { return x.id; }), picks).then(function (res) {
       now.forEach(function (x) {
-        var ok = res.approved.indexOf(x.id) >= 0;
-        x.done(ok ? (res.pages_not_generated.indexOf(x.id) >= 0 ? 'Approved. Its page was not generated: tell Claude the id ' + x.id : 'Approved') : 'Not approved: ' + (res.skipped[x.id] || 'unknown'), ok);
+        var ok = res.approved.indexOf(x.id) >= 0, made = res.created_clubs && res.created_clubs[x.id];
+        x.done(ok ? (res.pages_not_generated.indexOf(x.id) >= 0 ? 'Approved. Its page was not generated: tell Claude the id ' + x.id : made ? 'Approved. The club is created' : 'Approved') : 'Not approved: ' + (res.skipped[x.id] || 'unknown'), ok);
       });
     }, function (e) { now.forEach(function (x) { x.done('Not approved: ' + e.message, false); }); });
     if (batch.length) timer = setTimeout(sendBatch, 0);
@@ -195,12 +196,17 @@
 
   function upload(s, src, author, club) {
     var where = [s.location, month(s.found)].filter(Boolean).join(', ');
-    var o = row(src, club, (where ? where + '.' : 'Place not given.') + ' Sent by ' + dot(author));
+    var fresh = !s.club_id && s.proposed_club_name; // a new club proposed with the sticker (037)
+    var o = row(src, fresh ? 'New club: ' + s.proposed_club_name : club, (where ? where + '.' : 'Place not given.') + ' Sent by ' + dot(author));
+    var pick = fresh ? newClub(o, s) : null;
     var ok = btn('btn btn--strong', 'Approve'), no = btn('btn', 'Reject'), said = el('p', 'sm');
     var view = el('a', 'btn', 'View page'); view.href = '/s.html?id=' + s.id; // the sticker as a page, In review (Victor 01.12)
     o.a.appendChild(view); o.a.appendChild(ok); o.a.appendChild(no); o.h.appendChild(said);
-    var finish = function (t, good) { said.textContent = t; said.className = good ? 'sm' : 'err'; o.a.hidden = good; if (!good) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; } };
-    ok.addEventListener('click', function () { ok.disabled = no.disabled = true; ok.textContent = 'Approving…'; approveLater(s.id, finish); });
+    var finish = function (t, good) { said.textContent = t; said.className = good ? 'sm' : 'err'; o.a.hidden = good; if (good && o.nc) o.nc.remove(); if (!good) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; } };
+    ok.addEventListener('click', function () {
+      var p = pick && pick(); if (pick && !p) return;
+      ok.disabled = no.disabled = true; ok.textContent = 'Approving…'; approveLater(s.id, finish, p);
+    });
     no.addEventListener('click', function () {
       if (o.r.querySelector('.rowi-f')) return;
       var f = el('div', 'rowi-f'), chips = el('div', 'chips'), field = el('div', 'field'), lab = el('label', null, 'Reason the member will read'), ta = el('textarea');
@@ -225,6 +231,48 @@
       });
     });
     return o.r;
+  }
+
+  // New club (037): Approve creates it from the name and country below (both editable), or puts the sticker in one of
+  // the similar clubs already in the catalogue. The server reuses a club with the same name and country, never a copy.
+  function newClub(o, s) {
+    var f = el('div', 'rowi-f'), sim = el('p', 'sm', 'Similar in the catalogue'), chips = el('div', 'chips'), note = el('p', 'sm muted');
+    var nm = el('input'), ct = el('select'), chosen = null;
+    var field = function (fid, label, x) { var w = el('div', 'field'), l = el('label', null, label); l.htmlFor = x.id = fid; w.appendChild(l); w.appendChild(x); return w; };
+    nm.value = s.proposed_club_name; nm.maxLength = 80; nm.autocomplete = 'off';
+    ct.appendChild(new Option('Choose the country', ''));
+    chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Similar clubs'); sim.hidden = chips.hidden = true;
+    var say = function () { note.className = 'sm muted';
+      note.textContent = chosen ? 'Approve puts the sticker in ' + chosen.name + '.'
+        : 'Approve creates the club ' + nm.value.trim() + (ct.value ? ', ' + ct.options[ct.selectedIndex].text : '') + '.';
+    };
+    var press = function (c) {
+      chosen = c; say();
+      chips.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(!!c && x.dataset.id === String(c.id))); });
+    };
+    SH.countries().then(function (cs) {
+      cs.list.forEach(function (c) { ct.appendChild(new Option((c.flag ? c.flag + ' ' : '') + c.name, c.code)); });
+      ct.value = s.proposed_club_country || ''; say();
+    }, function () {});
+    SH.rpc('search_clubs', { q: s.proposed_club_name }).then(function (rows) {
+      (rows || []).slice(0, 3).forEach(function (c) {
+        var b = btn('chip', SH.noFlag(c.name)); b.dataset.id = c.id; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () { press(chosen && chosen.id === c.id ? null : { id: c.id, name: SH.noFlag(c.name) }); });
+        chips.appendChild(b);
+      });
+      sim.hidden = chips.hidden = !chips.childElementCount;
+    }, function () {});
+    nm.addEventListener('input', function () { press(null); }); ct.addEventListener('change', function () { press(null); });
+    [sim, chips, field('nc-n-' + s.id, 'Club name', nm), field('nc-c-' + s.id, 'Country', ct), note].forEach(function (x) { f.appendChild(x); });
+    o.r.appendChild(f); o.nc = f; say();
+    return function () { // the pick for approve-sticker, or null (and a hint) when the new club is not ready
+      if (chosen) return { club_id: chosen.id };
+      var n = nm.value.trim().replace(/\s+/g, ' ');
+      note.className = 'err';
+      if (n.length < 2 || /[<>"]/.test(n)) { note.textContent = 'Write the club name: 2 to 80 letters, no < > "'; nm.focus(); return null; }
+      if (!ct.value) { note.textContent = 'Choose the country'; ct.focus(); return null; }
+      note.className = 'sm muted'; return { new_name: n, new_country: ct.value };
+    };
   }
 
   // Change the club: the server does the RPC and the page dispatch (Edge Function change-club, 022 rule)
