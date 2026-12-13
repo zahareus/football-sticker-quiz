@@ -302,6 +302,8 @@ jobs:
           for p in stickers/ clubs/ countries/ cities/ identify/ blog/ index.html add.html s.html me.html u.html c.html search.html admin.html 404.html search-index.json collections/ catalogue.html scripts/wiki-cache.json sitemap*.xml; do
             [ -e "$p" ] && git add "$p"
           done
+          # Only files outside the list changed (e.g. about.html drift after a club-only run, 13.12.2026): nothing to commit is not a failure
+          if git diff --cached --quiet; then echo "::notice::Nothing staged (only files outside the list changed)"; exit 0; fi
 
           # Create commit message (STICKER_IDS / CLUB_IDS come from env)
           if [ -n "$STICKER_IDS" ]; then
