@@ -222,7 +222,12 @@
   function upload(s, src, author, club) {
     var where = [s.location, month(s.found)].filter(Boolean).join(', ');
     var fresh = !s.club_id && s.proposed_club_name; // a new club proposed with the sticker (037)
-    var o = row(src, fresh ? 'New club: ' + s.proposed_club_name : club, (where ? where + '.' : 'Place not given.') + ' Sent by ' + dot(author));
+    var o = row(src, fresh ? 'New club: ' + s.proposed_club_name : club, where ? where + '.' : 'Place not given.');
+    // When it came in (absolute, the owner's clock) and who sent it; the name opens the profile in a new tab (Victor 13.12)
+    var sent = el('span', 'sm muted', 'Added ' + new Date(s.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' by ');
+    var who = el(s.author_id ? 'a' : 'span', null, author); // a deleted account leaves author_id empty: no link then
+    if (s.author_id) { who.href = '/u.html?id=' + s.author_id; who.target = '_blank'; who.rel = 'noopener'; }
+    sent.appendChild(who); o.h.appendChild(sent);
     var pick = fresh ? newClub(o, s) : null;
     // Difficulty is set here, at review (Victor 13.12): 1 by default, the owner switches it before Approve
     var level = s.difficulty || 1, lv = el('div', 'chips chips--lv'); lv.setAttribute('role', 'group'); lv.setAttribute('aria-label', 'Difficulty');
