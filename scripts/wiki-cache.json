@@ -6732,5 +6732,14 @@
     "capacity": "25,136",
     "league": "EFL League One",
     "website": "https://www.bradfordcityfc.co.uk/"
+  },
+  "1318": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Udinese_Calcio",
+    "intro": "Udinese Calcio (Italian pronunciation: [udiˈneːze ˈkaltʃo, -eːse -]; \"Udinese Football\") is a professional football club based in Udine, Friuli-Venezia Giulia, Italy. The team currently competes in Serie A, the first tier of Italian football.",
+    "founded": "1896",
+    "stadium": "Stadio Friuli",
+    "capacity": "25,312",
+    "league": null,
+    "website": "https://www.udinese.it"
   }
 }
