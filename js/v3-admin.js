@@ -187,10 +187,28 @@
     SH.approve(now.map(function (x) { return x.id; }), picks).then(function (res) {
       now.forEach(function (x) {
         var ok = res.approved.indexOf(x.id) >= 0, made = res.created_clubs && res.created_clubs[x.id];
+        if (ok && made) return enrichClub(made, x.pick.new_name, x.pick.new_country, x.done);
         x.done(ok ? (res.pages_not_generated.indexOf(x.id) >= 0 ? 'Approved. Its page was not generated: tell Claude the id ' + x.id : made ? 'Approved. The club is created' : 'Approved') : 'Not approved: ' + (res.skipped[x.id] || 'unknown'), ok);
       });
     }, function (e) { now.forEach(function (x) { x.done('Not approved: ' + e.message, false); }); });
     if (batch.length) timer = setTimeout(sendBatch, 0);
+  }
+  // A club created at approval gets its city, hashtags and link from /api/enrich-club (Claude + web search); the
+  // update rebuilds the club page (trigger 004). A failure only leaves them empty, to fill on the club page.
+  function enrichClub(id, name, country, done) {
+    done('Approved. The club is created. Looking up its city and links…', true);
+    SH.db().then(function (c) {
+      return c.auth.getSession().then(function (r) {
+        return fetch('/api/enrich-club', { method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (r.data.session && r.data.session.access_token) },
+          body: JSON.stringify({ clubName: name, countryCode: country, field: 'all' }) });
+      }).then(function (x) { return x.json().then(function (j) { if (!x.ok) throw new Error(j.error || x.status); return j.data || {}; }); })
+        .then(function (d) {
+          var keys = Object.keys(d); if (!keys.length) return '';
+          return c.from('clubs').update(d).eq('id', id).then(function (u) { if (u.error) throw u.error; return keys.join(', '); });
+        });
+    }).then(function (what) { done('Approved. The club is created' + (what ? '; filled: ' + what : '; no city or links found, fill them on its page'), true); },
+      function (e) { done('Approved. The club is created, but its city and links were not filled (' + e.message + '): fill them on its page', true); });
   }
   window.addEventListener('beforeunload', function (e) { if (batch.length) { e.preventDefault(); e.returnValue = ''; } });
 
