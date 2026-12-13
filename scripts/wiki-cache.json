@@ -6768,5 +6768,14 @@
     "capacity": "14,200",
     "league": null,
     "website": "http://www.csu-vointa-sibiu.ro/Default.aspx"
+  },
+  "1329": {
+    "wikiUrl": "https://hu.wikipedia.org/wiki/Mez%C5%91k%C3%B6vesd_Zs%C3%B3ry_FC",
+    "intro": "Mezőkövesdi Sport Egyesület (Hungarian: [ˈmɛzøːkøvɛʒd]) is a professional football club located in Mezőkövesd, Hungary. The team's colors are yellow and blue.",
+    "founded": "1975",
+    "stadium": "Mezőkövesdi Városi Stadion",
+    "capacity": "2,571",
+    "league": "Nemzeti Bajnokság II",
+    "website": "https://mezokovesdzsory.hu/"
   }
 }
