@@ -161,6 +161,13 @@ export async function buildHome(out = ROOT) {
 export async function buildIdentify(out = ROOT) {
     const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location')).is('club_id', null).order('id'));
     writePages(out, renderIdentifyPagesV3({ stickers }), 'identify');
+    // Every club-less sticker page carries "Also unidentified" (the other club-less stickers): a new one, or one that got
+    // its club, changes that strip on all of them, and the dispatch only names the sticker itself. This runs on every
+    // page run (--homepage-only step), so the strips follow /identify/.
+    // ponytail: rebuilds all of them each run (~2 queries per sticker); diff against the previous list if they reach hundreds
+    for (const s of stickers) { // one failed page must not stop the rest of the --homepage-only step (collections, sitemaps)
+        try { await buildSticker(s.id, out); } catch (e) { console.error(`❌ sticker ${s.id} (Also unidentified): ${e.message}`); process.exitCode = 1; }
+    }
 }
 
 export function buildAppPages(out = ROOT) {
