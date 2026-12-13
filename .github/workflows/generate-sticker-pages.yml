@@ -45,6 +45,8 @@ jobs:
       - name: Get IDs and flags
         id: get-ids
         env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           # Payload values go through env, never direct ${{ }} interpolation
           # inside run: — GitHub substitutes those before the shell runs, which
           # is a script-injection vector (audit 2026-08-15).
@@ -118,6 +120,21 @@ jobs:
             echo "::warning::club_ids had no usable numeric IDs, nothing to regenerate"
           fi
           [ "$REGENERATE_STICKERS" = "true" ] && REGENERATE_STICKERS=true || REGENERATE_STICKERS=false
+          # Lost dispatches (13.12.2026: 5 of 8 approvals in one minute were cancelled, the concurrency
+          # group keeps one pending run): every run also takes stickers approved in the last 2 days whose
+          # page is not in the repo. Anon read of approved rows only; a failed query just adds nothing.
+          # reconcile-stickers.yml does the same on cron, but GitHub runs that cron ~twice a day.
+          # ponytail: 2-day window, max 30 per run; widen if approvals sit unbuilt longer than that
+          SINCE=$(date -u -d '2 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          LOST=$(curl -sf --max-time 15 "$SUPABASE_URL/rest/v1/stickers?select=id&status=eq.approved&approved_at=gte.$SINCE&order=id" \
+            -H "apikey: $SUPABASE_ANON_KEY" -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            | grep -oE '"id":[0-9]+' | cut -d: -f2 | while read -r i; do [ -f "stickers/$i.html" ] || echo "$i"; done | awk 'NR<=30' | paste -sd, -) \
+            || { LOST=""; echo "::warning::Could not check for approved stickers without a page"; }
+          if [ -n "$LOST" ]; then
+            echo "::notice::Approved stickers without a page, added to this run: $LOST"
+            # payload ids first: a failing old page must not cost the fresh upload its page
+            STICKER_IDS=$(normalize_ids "${STICKER_IDS:+$STICKER_IDS,}$LOST" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -)
+          fi
           echo "sticker_ids=$STICKER_IDS" >> $GITHUB_OUTPUT
           echo "club_ids=$CLUB_IDS" >> $GITHUB_OUTPUT
           echo "regenerate_stickers=$REGENERATE_STICKERS" >> $GITHUB_OUTPUT
