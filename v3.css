@@ -394,6 +394,12 @@ img.colimg { display: block; width: 100%; height: 100%; object-fit: cover; paddi
 .sug .prow[aria-selected="true"], .sug .prow:hover { background: var(--color-paper-2); }
 .sug > p { margin-top: var(--space-md); font-size: var(--text-sm); }
 .sug .more { display: inline-block; margin-top: var(--space-md); }
+/* the same list under a "Start typing a club" field (037): full field width, rows are buttons */
+.ac-wrap { position: relative; }
+.sug--field { left: 0; right: 0; width: auto; max-height: min(420px, 60vh); }
+.sug button.prow { width: 100%; border: 0; background: none; font: inherit; color: var(--color-ink); text-align: left; cursor: pointer; }
+.sug button.prow:hover b, .sug button.prow:focus-visible b { text-decoration: underline; }
+.sug button.prow:focus { background: var(--color-paper-2); outline: none; }
 .find--page + .intro, .find--page + .chips { margin-top: var(--space-lg); }
 .find--page + .more { display: inline-block; margin-top: var(--space-md); }
 

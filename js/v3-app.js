@@ -526,12 +526,69 @@
     }, function (e) { clubs = null; throw e; });
     return clubs;
   };
-  SH.clubField = function (input, listId) { // fills a <datalist> on first focus
-    var dl = SH.el('datalist'); dl.id = listId; input.setAttribute('list', listId); input.after(dl);
-    input.addEventListener('focus', function () {
-      if (dl.childElementCount) return;
-      SH.clubs().then(function (c) { c.list.forEach(function (x) { var o = SH.el('option'); o.value = x.clean; dl.appendChild(o); }); }).catch(function () {});
+  var countries = null;
+  SH.countries = function () {
+    if (!countries) countries = SH.get('countries?select=code,name,flag&order=name').then(function (r) {
+      var by = {}; r.forEach(function (c) { by[c.code] = c; }); return { list: r, by: by };
+    }, function (e) { countries = null; throw e; });
+    return countries;
+  };
+  // "Start typing a club" (037): the .sug list of the top bar, fed by rpc search_clubs (typos, accents; a local
+  // substring match if it fails). Picking a row puts the clean name in the field, so callers keep SH.clubs().find().
+  // opts.onNew(name) adds a last row "Add a new club" (the add page); opts.onType() runs on every edit.
+  SH.clubField = function (input, id, opts) {
+    opts = opts || {};
+    var box = SH.el('div', 'sug sug--field'), timer = 0, seq = 0;
+    box.id = id; box.hidden = true; input.parentNode.classList.add('ac-wrap'); input.after(box);
+    input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', id); input.setAttribute('aria-expanded', 'false');
+    var close = function () { box.hidden = true; input.setAttribute('aria-expanded', 'false'); };
+    function pick(v, isNew) { input.value = v; close(); if (isNew) opts.onNew(v); else input.focus(); }
+    function row(main, sub, icon, fn) {
+      var li = SH.el('li'), b = SH.el('button', 'prow'), ic = SH.el('span', 'ico', icon), t = SH.el('span');
+      b.type = 'button'; ic.setAttribute('aria-hidden', 'true');
+      t.appendChild(SH.el('b', null, main)); t.appendChild(SH.el('small', null, sub));
+      b.appendChild(ic); b.appendChild(t); b.addEventListener('click', fn); li.appendChild(b); return li;
+    }
+    function draw(q, rows, cs) {
+      box.textContent = '';
+      var ul = SH.el('ul');
+      rows.forEach(function (c) {
+        var clean = SH.noFlag(c.name), co = cs.by[c.country];
+        ul.appendChild(row(clean, co ? co.name : (c.country || 'Club'), (co && co.flag) || '⚽', function () { pick(clean); }));
+      });
+      if (!rows.length) box.appendChild(SH.el('p', null, opts.onNew ? 'No club found. Check the spelling or add it' : 'No club found'));
+      if (opts.onNew) {
+        var n = q.replace(/\s+/g, ' ');
+        ul.appendChild(row('Add a new club', n + '. We check it before it appears', '+', function () { pick(n, true); }));
+      }
+      if (ul.childElementCount) box.appendChild(ul);
+      box.hidden = false; input.setAttribute('aria-expanded', 'true');
+    }
+    function run() {
+      var q = input.value.trim(), my = ++seq;
+      if (SH.fold(q).length < 2) return close();
+      var hits = SH.rpc('search_clubs', { q: q }).catch(function () {
+        return SH.clubs().then(function (c) { var f = SH.fold(q); return c.list.filter(function (x) { return SH.fold(x.name).indexOf(f) >= 0; }).slice(0, 10); });
+      });
+      Promise.all([hits, SH.countries().catch(function () { return { by: {} }; })]).then(function (r) {
+        if (my === seq) draw(q, r[0] || [], r[1]); // a slower old answer never overwrites a newer one
+      }, function () { if (my === seq) close(); });
+    }
+    input.addEventListener('input', function () { if (opts.onType) opts.onType(); clearTimeout(timer); timer = setTimeout(run, 150); });
+    input.addEventListener('focus', function () { if (input.value.trim().length >= 2 && box.hidden) run(); });
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') return close();
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      var bs = [].slice.call(box.querySelectorAll('button')); if (box.hidden || !bs.length) return;
+      e.preventDefault(); bs[e.key === 'ArrowDown' ? 0 : bs.length - 1].focus();
     });
+    box.addEventListener('keydown', function (e) {
+      var bs = [].slice.call(box.querySelectorAll('button')), i = bs.indexOf(document.activeElement);
+      if (e.key === 'Escape') { close(); input.focus(); }
+      else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var k = i + (e.key === 'ArrowDown' ? 1 : -1); (k < 0 ? input : bs[Math.min(k, bs.length - 1)]).focus(); }
+    });
+    document.addEventListener('click', function (e) { if (!input.parentNode.contains(e.target)) close(); });
   };
 
   // ── Report a mistake (sticker page) ──

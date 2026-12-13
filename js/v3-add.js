@@ -93,7 +93,24 @@
     var go = SH.el('button', 'btn btn--primary btn--wide', label); go.type = 'submit';
     var terms = SH.el('p', 'hint', 'By sending you confirm you took the photo yourself. ');
     var ta = SH.el('a', null, 'Terms'); ta.href = '/terms.html'; terms.appendChild(ta);
-    clubF.appendChild(cerr); SH.clubField(club, 'ac-list');
+    // 037: a club that is not in the list → its country; both go to review with the sticker
+    var newClub = null, ctry = SH.el('select');
+    var ctryF = field('an', 'Country of the new club', ctry, 'We check every new club before it appears on the site'); ctryF.hidden = true;
+    ctry.addEventListener('change', function () { ctryF.hint.className = 'hint'; ctryF.hint.textContent = 'We check every new club before it appears on the site'; });
+    clubF.appendChild(cerr);
+    SH.clubField(club, 'ac-list', {
+      onNew: function (n) {
+        newClub = n; ctryF.hidden = false; cerr.hidden = true;
+        if (!ctry.options.length) SH.countries().then(function (cs) {
+          var opt = function (v, t) { var o = SH.el('option', null, t); o.value = v; ctry.appendChild(o); };
+          opt('', 'Choose the country');
+          cs.list.forEach(function (c) { opt(c.code, (c.flag ? c.flag + ' ' : '') + c.name); });
+          opt('other', 'It is not in this list');
+        }).catch(function () { ctryF.hint.textContent = 'Could not load the countries. Try again'; ctryF.hint.className = 'err'; });
+        ctry.focus();
+      },
+      onType: function () { if (newClub !== null && club.value.trim() !== newClub) { newClub = null; ctryF.hidden = true; } }
+    });
     var asF = null;
     if (owner && authors.length) { // "Add as": me or a virtual author; remembered for the next sticker
       var as = SH.el('select');
@@ -107,7 +124,7 @@
       as.addEventListener('change', function () { who = as.value || null; try { localStorage.setItem('sh-add-as', as.value); } catch (e) {} });
       asF = field('aw', 'Add as', as);
     }
-    [asF, clubF, placeF, monthF, fail, go, terms].filter(Boolean).forEach(function (x) { fm.appendChild(x); });
+    [asF, clubF, ctryF, placeF, monthF, fail, go, terms].filter(Boolean).forEach(function (x) { fm.appendChild(x); });
     wrap.appendChild(ph); wrap.appendChild(fm); sec.appendChild(wrap);
     club.focus();
 
@@ -119,9 +136,10 @@
     fm.addEventListener('submit', function (e) {
       e.preventDefault();
       cerr.hidden = fail.hidden = true;
+      if (newClub !== null && !ctry.value) { ctryF.hint.textContent = 'Choose the country'; ctryF.hint.className = 'err'; ctryF.hint.hidden = false; ctry.focus(); return; }
       SH.clubs().then(function (c) {
-        var cl = c.find(club.value);
-        if (!cl) { cerr.textContent = club.value.trim() ? 'Pick a club from the list' : 'Choose the club'; cerr.hidden = false; club.focus(); return; }
+        var cl = newClub !== null ? { name: newClub, country: ctry.value === 'other' ? null : ctry.value } : c.find(club.value);
+        if (!cl) { cerr.textContent = club.value.trim() ? 'Pick a club from the list or add a new one' : 'Choose the club'; cerr.hidden = false; club.focus(); return; }
         go.disabled = true; go.textContent = 'Sending…';
         var slow = setTimeout(function () { go.textContent = 'Sending… still uploading'; }, 10000);
         var found = month.value ? (meta.date && meta.date.slice(0, 7) === month.value ? meta.date : month.value + '-01') : null;
@@ -186,7 +204,8 @@
       return c.storage.from('stickers-pending').upload(path, file, { contentType: file.type }).then(function (u) {
         if (u.error) throw u.error;
         return SH.rpc('submit_sticker', {
-          p_club_id: cl.id, p_image_url: url, p_difficulty: 1, p_location: location,
+          p_club_id: cl.id || null, p_new_club_name: cl.id ? null : cl.name, p_new_club_country: cl.id ? null : cl.country,
+          p_image_url: url, p_difficulty: 1, p_location: location,
           p_latitude: coords ? meta.lat : null, p_longitude: coords ? meta.lng : null, p_found: found, p_photo_hash: hash,
           p_act_as: owner && who ? who : null // explicit: "Add as" wins over the page-wide Act as
         }, true);
