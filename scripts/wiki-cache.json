@@ -6741,5 +6741,14 @@
     "capacity": "25,312",
     "league": null,
     "website": "https://www.udinese.it"
+  },
+  "1321": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/ASC_O%C8%9Belul_Gala%C8%9Bi",
+    "intro": "Asociația Clubul Sportiv Supporter Club Oțelul Galați (Romanian pronunciation: [oˈt͡selul ɡaˈlat͡sʲ]), commonly known as Oțelul Galați or simply as Oțelul, is a Romanian football club based in the city of Galați, Galați County, which competes in the Liga I, the top tier of Romanian football.\nFounded in 1964 as the team of the Galați steel works, Oțelul spent the first two decades of its existence in the lower leagues. It reached the Liga I for the first time in 1986, and has since amassed 27 seasons in the competition.",
+    "founded": "1964",
+    "stadium": "Stadionul Oțelul",
+    "capacity": "13,500",
+    "league": "Liga I",
+    "website": "https://ascotelul.ro/"
   }
 }
