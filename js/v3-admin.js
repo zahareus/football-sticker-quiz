@@ -36,7 +36,11 @@
     var rows = el('div', 'rows rows--flush'); s.appendChild(rows); root.appendChild(s); return rows;
   }
   function row(src, club, line) {
-    var r = el('div', 'rowi rowi--q'), img = el('img'); img.alt = ''; if (src) img.src = src; r.appendChild(img);
+    var r = el('div', 'rowi rowi--q'), img = el('img'); img.alt = ''; if (src) img.src = src;
+    if (src) { // click the photo: the whole sticker as large as the screen allows
+      var zoom = btn('rowi-zoom'); zoom.setAttribute('aria-label', 'Open the photo large'); zoom.appendChild(img); r.appendChild(zoom);
+      zoom.addEventListener('click', function () { var d = SH.dialog(club ? SH.noFlag(club) : 'Sticker', 'dlg--photo'), big = el('img'); big.src = src; big.alt = ''; d.body.appendChild(big); });
+    } else r.appendChild(img);
     var h = el('div', 'rowi-h'), b = el('b'), f = flagOf(club);
     if (f) { var fs = el('span', 'flag', f); fs.setAttribute('aria-hidden', 'true'); b.appendChild(fs); }
     b.appendChild(document.createTextNode(club ? SH.noFlag(club) : 'Club unknown')); h.appendChild(b);
@@ -220,13 +224,27 @@
     var fresh = !s.club_id && s.proposed_club_name; // a new club proposed with the sticker (037)
     var o = row(src, fresh ? 'New club: ' + s.proposed_club_name : club, (where ? where + '.' : 'Place not given.') + ' Sent by ' + dot(author));
     var pick = fresh ? newClub(o, s) : null;
+    // Difficulty is set here, at review (Victor 13.12): 1 by default, the owner switches it before Approve
+    var level = s.difficulty || 1, lv = el('div', 'chips chips--lv'); lv.setAttribute('role', 'group'); lv.setAttribute('aria-label', 'Difficulty');
+    lv.appendChild(el('span', 'sm muted', 'Difficulty'));
+    [1, 2, 3].forEach(function (n) {
+      var c = btn('chip', String(n)); c.setAttribute('aria-pressed', String(n === level));
+      c.addEventListener('click', function () { level = n; lv.querySelectorAll('.chip').forEach(function (x) { x.setAttribute('aria-pressed', String(x === c)); }); });
+      lv.appendChild(c);
+    });
+    o.r.insertBefore(lv, o.a); // its own row above the buttons: three 44px targets do not fit beside a phone thumbnail
     var ok = btn('btn btn--strong', 'Approve'), no = btn('btn', 'Reject'), said = el('p', 'sm');
     var view = el('a', 'btn', 'View page'); view.href = '/s.html?id=' + s.id; // the sticker as a page, In review (Victor 01.12)
     o.a.appendChild(view); o.a.appendChild(ok); o.a.appendChild(no); o.h.appendChild(said);
-    var finish = function (t, good) { said.textContent = t; said.className = good ? 'sm' : 'err'; o.a.hidden = good; if (good && o.nc) o.nc.remove(); if (!good) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; } };
+    var finish = function (t, good) { said.textContent = t; said.className = good ? 'sm' : 'err'; o.a.hidden = good; lv.querySelectorAll('button').forEach(function (b) { b.disabled = good; }); if (good && o.nc) o.nc.remove(); if (!good) { ok.disabled = no.disabled = false; ok.textContent = 'Approve'; } };
     ok.addEventListener('click', function () {
       var p = pick && pick(); if (pick && !p) return;
-      ok.disabled = no.disabled = true; ok.textContent = 'Approving…'; approveLater(s.id, finish, p);
+      ok.disabled = no.disabled = true; ok.textContent = 'Approving…';
+      if (level === (s.difficulty || 1)) return approveLater(s.id, finish, p);
+      // rpc, not a client UPDATE: a pending row is invisible to the client under RLS (039)
+      SH.rpc('set_pending_sticker_difficulty', { p_sticker_id: s.id, p_difficulty: level }).then(function () {
+        s.difficulty = level; approveLater(s.id, finish, p);
+      }, function (e) { finish('Not approved: the difficulty was not saved (' + (e.message || e.code) + ')', false); });
     });
     no.addEventListener('click', function () {
       if (o.r.querySelector('.rowi-f')) return;
