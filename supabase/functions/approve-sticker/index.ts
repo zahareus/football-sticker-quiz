@@ -22,6 +22,7 @@
 // so it would generate twice), HEIC (the upload pages accept JPEG only today).
 //
 // Body: { "sticker_ids": [1, 2], "clubs": { "1": { "club_id": 5 }, "2": { "new_name": "Abc FC", "new_country": "PRT" } },
+//         a club-less sticker may also get { "unknown": true }: published to stickers/unknown/ for "Help identify" (041)
 //         "no_dispatch": false }   (no_dispatch: tests only)
 // clubs (037, optional, per sticker): give the pending sticker its club BEFORE the copy — an existing club, or a new
 // one that rpc set_pending_sticker_club creates (advisory lock, same name+country → the existing club). A sticker
@@ -72,13 +73,15 @@ Deno.serve(async (req) => {
   }
 
   const picks = (body.clubs && typeof body.clubs === "object" && !Array.isArray(body.clubs) ? body.clubs : {}) as
-    Record<string, { club_id?: unknown; new_name?: unknown; new_country?: unknown }>;
+    Record<string, { club_id?: unknown; new_name?: unknown; new_country?: unknown; unknown?: unknown }>;
   for (const [k, v] of Object.entries(picks)) {
+    // 041: { unknown: true } = publish with no club to "Help identify" (stickers/unknown/, /identify/)
+    const okUnknown = v && v.unknown === true && v.club_id === undefined && v.new_name === undefined && v.new_country === undefined;
     const okExisting = v && Number.isInteger(v.club_id) && (v.club_id as number) > 0 && v.new_name === undefined;
     const okNew = v && v.club_id === undefined && typeof v.new_name === "string" && v.new_name.length <= 80
       && typeof v.new_country === "string" && /^[A-Z]{3}$/.test(v.new_country);
-    if (!ids.includes(Number(k)) || !(okExisting || okNew)) {
-      return json(400, { error: `clubs.${k}: { club_id } or { new_name, new_country } for one of sticker_ids` });
+    if (!ids.includes(Number(k)) || !(okExisting || okNew || okUnknown)) {
+      return json(400, { error: `clubs.${k}: { club_id }, { new_name, new_country } or { unknown: true } for one of sticker_ids` });
     }
   }
 
@@ -92,7 +95,9 @@ Deno.serve(async (req) => {
         .select("id, club_id, image_url, author_id, status").eq("id", id).maybeSingle();
       if (!s || s.status !== "pending") { skipped[id] = "not pending"; continue; }
       const pick = picks[String(id)];
-      if (pick) {  // 037: set the club first (the public path needs club_<id>)
+      const unknown = pick?.unknown === true;
+      if (unknown && s.club_id) { skipped[id] = "already has a club"; continue; }
+      if (pick && !unknown) {  // 037: set the club first (the public path needs club_<id>)
         const { data: set, error: setErr } = await db.rpc("set_pending_sticker_club", pick.club_id !== undefined
           ? { p_sticker_id: id, p_club_id: pick.club_id }
           : { p_sticker_id: id, p_new_name: pick.new_name, p_new_country: pick.new_country });
@@ -101,14 +106,14 @@ Deno.serve(async (req) => {
         s.club_id = row.out_club_id;
         if (row.out_created) created_clubs[id] = row.out_club_id;
       }
-      if (!s.club_id) { skipped[id] = "no club"; continue; }
+      if (!s.club_id && !unknown) { skipped[id] = "no club"; continue; }
       if (!s.image_url.startsWith(PENDING_PREFIX)) { skipped[id] = "image not in stickers-pending"; continue; }
       const src = decodeURIComponent(s.image_url.slice(PENDING_PREFIX.length));
       const file = src.split("/").pop()!;
       if (!s.author_id || !src.startsWith(`pending/${s.author_id}/`) || src.includes("..") || !/^[\w.\-]+$/.test(file)) {
         skipped[id] = "bad pending path"; continue;
       }
-      const dst = `club_${s.club_id}/${id}_${file}`;
+      const dst = unknown ? `unknown/${id}_${file}` : `club_${s.club_id}/${id}_${file}`;
       const publicUrl = `${SB}/storage/v1/object/public/stickers/${dst}`;
       const dropCopyUnlessUsed = async () => {
         const { data: now } = await db.from("stickers").select("image_url").eq("id", id).maybeSingle();
@@ -130,13 +135,14 @@ Deno.serve(async (req) => {
       // 3. approve only if still pending
       const stamp = new Date().toISOString();
       const { data: upd, error: updErr } = await db.from("stickers")
-        .update({ image_url: publicUrl, status: "approved", approved_at: stamp, reviewed_at: stamp, reviewed_by: reviewer })
+        .update({ image_url: publicUrl, status: "approved", approved_at: stamp, reviewed_at: stamp, reviewed_by: reviewer,
+                  ...(unknown ? { proposed_club_name: null, proposed_club_country: null } : {}) })
         .eq("id", id).eq("status", "pending").select("id");
       if (updErr || !upd || upd.length === 0) {
         await dropCopyUnlessUsed();
         skipped[id] = updErr ? "update: " + updErr.message : "no longer pending"; continue;
       }
-      approved.push(id); clubs.add(s.club_id);
+      approved.push(id); if (s.club_id) clubs.add(s.club_id);
 
       // 4. clean up and notify (failures here do not undo the approval)
       const rm = await db.storage.from("stickers-pending").remove([src]);

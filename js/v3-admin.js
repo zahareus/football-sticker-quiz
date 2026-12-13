@@ -90,6 +90,16 @@
       queue.forEach(function (s, i) { up.appendChild(upload(s, paths[i] ? r[1][paths[i]] : SH.thumb(s.image_url), r[0][s.author_id] || 'a member', clubName[s.club_id])); });
     });
 
+    // ── Waiting for a club (041): approved "Help identify" stickers; people's guesses, then the owner gives the club ──
+    var wfc = section('Waiting for a club', 'q-wfc');
+    SH.get('stickers?select=id,image_url,location,found&club_id=is.null&status=eq.approved&order=id').then(function (list) {
+      if (!list.length) { wfc.appendChild(el('p', 'muted', 'Nothing waiting')); return; }
+      return SH.get('guesses?select=sticker_id,name_key,club_id,new_club_name,confirmed_at,hidden&sticker_id=in.(' + list.map(function (x) { return x.id; }).join(',') + ')')
+        .catch(function () { return []; }).then(function (gs) {
+          list.forEach(function (st) { wfc.appendChild(waiting(st, gs.filter(function (g) { return g.sticker_id === st.id && !g.hidden; }), clubName)); });
+        });
+    }, function () { wfc.appendChild(el('p', 'err', 'Could not load. Try again')); });
+
     // ── Reports ──
     var rep = section('Reports', 'q-rep');
     qs = sections; root.appendChild(autoBox); root.appendChild(vaBox); show();
@@ -287,7 +297,8 @@
     ct.appendChild(new Option('Choose the country', ''));
     chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Similar clubs'); sim.hidden = chips.hidden = true;
     var say = function () { note.className = 'sm muted';
-      note.textContent = chosen ? 'Approve puts the sticker in ' + chosen.name + '.'
+      note.textContent = hiBox.checked ? 'Approve publishes it to Help identify. When people name the club, give it in Waiting for a club.'
+        : chosen ? 'Approve puts the sticker in ' + chosen.name + '.'
         : !nm.value.trim() ? 'Type the club: pick a similar one from the catalogue or create it.'
         : 'Approve creates the club ' + nm.value.trim() + (ct.value ? ', ' + ct.options[ct.selectedIndex].text : '') + '.';
     };
@@ -313,10 +324,19 @@
       }, function () {});
     }, wait = null;
     find(nm.value);
+    // 041: no club yet — publish to "Help identify" (/identify/); people name the club, the owner gives it later
+    var hi = el('label', 'check'), hiBox = el('input'); hiBox.type = 'checkbox';
+    hi.appendChild(hiBox); hi.appendChild(document.createTextNode(' Publish to Help identify, without a club'));
+    hiBox.addEventListener('change', function () {
+      press(null); nm.disabled = ct.disabled = hiBox.checked;
+      chips.querySelectorAll('.chip').forEach(function (x) { x.disabled = hiBox.checked; });
+      say();
+    });
     nm.addEventListener('input', function () { press(null); clearTimeout(wait); wait = setTimeout(function () { find(nm.value); }, 300); }); ct.addEventListener('change', function () { press(null); });
-    [sim, chips, field('nc-n-' + s.id, 'Club name', nm), field('nc-c-' + s.id, 'Country', ct), note].forEach(function (x) { f.appendChild(x); });
+    [sim, chips, field('nc-n-' + s.id, 'Club name', nm), field('nc-c-' + s.id, 'Country', ct), hi, note].forEach(function (x) { f.appendChild(x); });
     o.r.appendChild(f); o.nc = f; say();
     return function () { // the pick for approve-sticker, or null (and a hint) when the new club is not ready
+      if (hiBox.checked) return { unknown: true };
       if (chosen) return { club_id: chosen.id };
       var n = nm.value.trim().replace(/\s+/g, ' ');
       note.className = 'err';
@@ -326,13 +346,31 @@
     };
   }
 
+  // A "Help identify" sticker: the names people gave (most first, the author's confirmed one marked), then Give the club.
+  function waiting(st, gs, clubName) {
+    var by = {};
+    gs.forEach(function (g) {
+      var k = g.name_key, b = by[k] || (by[k] = { n: 0, club_id: g.club_id, name: g.club_id ? clubName[g.club_id] || 'club ' + g.club_id : g.new_club_name + ' (not in the catalogue)', ok: false });
+      b.n++; if (g.confirmed_at) b.ok = true;
+    });
+    var top = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return (b.ok - a.ok) || (b.n - a.n); });
+    var line = top.length ? 'Named: ' + top.map(function (b) { return SH.noFlag(b.name) + ' ×' + b.n + (b.ok ? ', confirmed by the author' : ''); }).join('; ') + '.' : 'Nobody has named the club yet.';
+    var where = [st.location, month(st.found)].filter(Boolean).join(', ');
+    var o = row(SH.thumb(st.image_url), 'Club unknown', (where ? where + '. ' : '') + line);
+    var a = el('a', 'more', 'Open the sticker'); a.href = '/stickers/' + st.id + '.html'; o.h.appendChild(a);
+    var give = btn('btn btn--strong', 'Give the club'), said = el('p', 'sm'); o.a.appendChild(give); o.h.appendChild(said);
+    var best = top.filter(function (b) { return b.club_id; })[0];
+    give.addEventListener('click', function () { changeClub(o, { id: null, key: 's' + st.id, suggested_club_id: best && best.club_id }, { id: st.id, club_id: null }, clubName, said); });
+    return o.r;
+  }
+
   // Change the club: the server does the RPC and the page dispatch (Edge Function change-club, 022 rule)
   function changeClub(o, x, s, clubName, said) {
     if (o.r.querySelector('.rowi-f')) return;
     var f = el('div', 'rowi-f'), field = el('div', 'field'), lab = el('label', null, 'The right club'), inp = el('input');
-    inp.id = 'club-' + x.id; lab.htmlFor = inp.id; inp.autocomplete = 'off'; inp.placeholder = 'Start typing a club';
+    inp.id = 'club-' + (x.key || x.id); lab.htmlFor = inp.id; inp.autocomplete = 'off'; inp.placeholder = 'Start typing a club';
     if (x.suggested_club_id && clubName[x.suggested_club_id]) inp.value = SH.noFlag(clubName[x.suggested_club_id]);
-    field.appendChild(lab); field.appendChild(inp); f.appendChild(field); o.r.appendChild(f); SH.clubField(inp, 'clubs-' + x.id);
+    field.appendChild(lab); field.appendChild(inp); f.appendChild(field); o.r.appendChild(f); SH.clubField(inp, 'clubs-' + (x.key || x.id));
     var keep = [].slice.call(o.a.children), cancel = btn('btn', 'Cancel'), go = btn('btn btn--strong', 'Move the sticker');
     o.a.textContent = ''; o.a.appendChild(cancel); o.a.appendChild(go); inp.focus();
     cancel.addEventListener('click', function () { f.remove(); o.a.textContent = ''; keep.forEach(function (k) { o.a.appendChild(k); }); });

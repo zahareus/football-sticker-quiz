@@ -599,7 +599,8 @@ async function getStickerCount(difficulty) {
     const { count, error } = await supabaseClient
         .from('stickers')
         .select('*', { count: 'exact', head: true })
-        .eq('difficulty', difficulty);
+        .eq('difficulty', difficulty)
+        .not('club_id', 'is', null); // same set as the random pick below (041)
 
     if (error) {
         throw new Error(`Sticker count error: ${error.message}`);
@@ -1419,6 +1420,7 @@ async function loadNewQuestionInternal() {
             .from('stickers')
             .select(`id, image_url, clubs ( id, name )`)
             .eq('difficulty', selectedDifficulty)
+            .not('club_id', 'is', null) // 041: Help identify stickers have no club to guess
             .order('id', { ascending: true })
             .range(randomIndex, randomIndex)
             .single();
@@ -1640,6 +1642,7 @@ async function loadNewQuestionInternalWithDifficulty(difficulty) {
             .from('stickers')
             .select(`id, image_url, clubs ( id, name )`)
             .eq('difficulty', difficulty)
+            .not('club_id', 'is', null) // 041: Help identify stickers have no club to guess
             .order('id', { ascending: true })
             .range(randomIndex, randomIndex)
             .single();

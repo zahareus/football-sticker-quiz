@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
     try { e = JSON.parse(text); } catch { /* not json */ }
     return json(r.status === 401 ? 401 : r.status === 403 ? 403 : 400, { error: e.message || text.slice(0, 200), code: e.code });
   }
-  const oldClub = Number(text);
+  const oldClub = text.trim() === "null" ? null : Number(text); // 041: a "Help identify" sticker had no club
 
   // 2. one dispatch: the sticker page, both clubs (+ their countries) and the homepage set
   let dispatch = "sent";
@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       method: "POST",
       headers: { Authorization: `token ${GITHUB_TOKEN}`, Accept: "application/vnd.github.v3+json", "Content-Type": "application/json" },
       body: JSON.stringify({ event_type: "generate-sticker-pages",
-        client_payload: { sticker_ids: String(b.sticker_id), club_ids: `${oldClub},${b.club_id}` } }),
+        client_payload: { sticker_ids: String(b.sticker_id), club_ids: oldClub ? `${oldClub},${b.club_id}` : String(b.club_id) } }),
     });
     if (!d.ok) dispatch = `failed ${d.status}`;
   } catch (e) {
