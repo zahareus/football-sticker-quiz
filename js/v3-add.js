@@ -111,6 +111,14 @@
       },
       onType: function () { if (newClub !== null && club.value.trim() !== newClub) { newClub = null; ctryF.hidden = true; } }
     });
+    // 040: "I don't know the club" — the sticker waits in the queue with no club; the owner picks it in /admin.html
+    var unk = SH.el('label', 'check'), unkBox = SH.el('input'); unkBox.type = 'checkbox';
+    unk.appendChild(unkBox); unk.appendChild(document.createTextNode(" I don't know the club"));
+    unkBox.addEventListener('change', function () {
+      club.disabled = ctry.disabled = unkBox.checked; cerr.hidden = true;
+      ctryF.hint.className = 'hint'; ctryF.hint.textContent = 'We check every new club before it appears on the site';
+      if (!unkBox.checked) club.focus();
+    });
     var asF = null;
     if (owner && authors.length) { // "Add as": me or a virtual author; remembered for the next sticker
       var as = SH.el('select');
@@ -124,7 +132,7 @@
       as.addEventListener('change', function () { who = as.value || null; try { localStorage.setItem('sh-add-as', as.value); } catch (e) {} });
       asF = field('aw', 'Add as', as);
     }
-    [asF, clubF, ctryF, placeF, monthF, fail, go, terms].filter(Boolean).forEach(function (x) { fm.appendChild(x); });
+    [asF, clubF, unk, ctryF, placeF, monthF, fail, go, terms].filter(Boolean).forEach(function (x) { fm.appendChild(x); });
     wrap.appendChild(ph); wrap.appendChild(fm); sec.appendChild(wrap);
     club.focus();
 
@@ -136,10 +144,15 @@
     fm.addEventListener('submit', function (e) {
       e.preventDefault();
       cerr.hidden = fail.hidden = true;
+      if (unkBox.checked) return submit(null);
       if (newClub !== null && !ctry.value) { ctryF.hint.textContent = 'Choose the country'; ctryF.hint.className = 'err'; ctryF.hint.hidden = false; ctry.focus(); return; }
       SH.clubs().then(function (c) {
         var cl = newClub !== null ? { name: newClub, country: ctry.value === 'other' ? null : ctry.value } : c.find(club.value);
-        if (!cl) { cerr.textContent = club.value.trim() ? 'Pick a club from the list or add a new one' : 'Choose the club'; cerr.hidden = false; club.focus(); return; }
+        if (!cl) { cerr.textContent = club.value.trim() ? 'Pick a club from the list or add a new one' : "Choose the club, or tick I don't know the club"; cerr.hidden = false; club.focus(); return; }
+        return submit(cl);
+      }).catch(function () { cerr.textContent = 'Could not load the clubs. Try again'; cerr.hidden = false; });
+    });
+    function submit(cl) {
         go.disabled = true; go.textContent = 'Sending…';
         var slow = setTimeout(function () { go.textContent = 'Sending… still uploading'; }, 10000);
         var found = month.value ? (meta.date && meta.date.slice(0, 7) === month.value ? meta.date : month.value + '-01') : null;
@@ -160,8 +173,7 @@
           } else fail.textContent = 'Not sent. Try again';
           fail.hidden = false;
         });
-      }).catch(function () { cerr.textContent = 'Could not load the clubs. Try again'; cerr.hidden = false; });
-    });
+    }
   }
 
   function readPhoto() {
@@ -204,7 +216,7 @@
       return c.storage.from('stickers-pending').upload(path, file, { contentType: file.type }).then(function (u) {
         if (u.error) throw u.error;
         return SH.rpc('submit_sticker', {
-          p_club_id: cl.id || null, p_new_club_name: cl.id ? null : cl.name, p_new_club_country: cl.id ? null : cl.country,
+          p_club_id: cl && cl.id || null, p_new_club_name: cl && !cl.id ? cl.name : null, p_new_club_country: cl && !cl.id ? cl.country : null, // cl null: club unknown (040)
           p_image_url: url, p_difficulty: 1, p_location: location,
           p_latitude: coords ? meta.lat : null, p_longitude: coords ? meta.lng : null, p_found: found, p_photo_hash: hash,
           p_act_as: owner && who ? who : null // explicit: "Add as" wins over the page-wide Act as

@@ -221,8 +221,8 @@
 
   function upload(s, src, author, club) {
     var where = [s.location, month(s.found)].filter(Boolean).join(', ');
-    var fresh = !s.club_id && s.proposed_club_name; // a new club proposed with the sticker (037)
-    var o = row(src, fresh ? 'New club: ' + s.proposed_club_name : club, where ? where + '.' : 'Place not given.');
+    var fresh = !s.club_id; // a new club proposed with the sticker (037), or no club at all: "I don't know the club" (040)
+    var o = row(src, fresh ? (s.proposed_club_name ? 'New club: ' + s.proposed_club_name : 'Club unknown') : club, where ? where + '.' : 'Place not given.');
     // When it came in (absolute, the owner's clock) and who sent it; the name opens the profile in a new tab (Victor 13.12)
     var sent = el('span', 'sm muted', 'Added ' + new Date(s.created_at).toLocaleString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' by ');
     var who = el(s.author_id ? 'a' : 'span', null, author); // a deleted account leaves author_id empty: no link then
@@ -283,11 +283,12 @@
     var f = el('div', 'rowi-f'), sim = el('p', 'sm', 'Similar in the catalogue'), chips = el('div', 'chips'), note = el('p', 'sm muted');
     var nm = el('input'), ct = el('select'), chosen = null;
     var field = function (fid, label, x) { var w = el('div', 'field'), l = el('label', null, label); l.htmlFor = x.id = fid; w.appendChild(l); w.appendChild(x); return w; };
-    nm.value = s.proposed_club_name; nm.maxLength = 80; nm.autocomplete = 'off';
+    nm.value = s.proposed_club_name || ''; nm.maxLength = 80; nm.autocomplete = 'off';
     ct.appendChild(new Option('Choose the country', ''));
     chips.setAttribute('role', 'group'); chips.setAttribute('aria-label', 'Similar clubs'); sim.hidden = chips.hidden = true;
     var say = function () { note.className = 'sm muted';
       note.textContent = chosen ? 'Approve puts the sticker in ' + chosen.name + '.'
+        : !nm.value.trim() ? 'Type the club: pick a similar one from the catalogue or create it.'
         : 'Approve creates the club ' + nm.value.trim() + (ct.value ? ', ' + ct.options[ct.selectedIndex].text : '') + '.';
     };
     var press = function (c) {
@@ -298,15 +299,21 @@
       cs.list.forEach(function (c) { ct.appendChild(new Option(c.name + (c.flag ? ' ' + c.flag : ''), c.code)); });
       ct.value = s.proposed_club_country || ''; say();
     }, function () {});
-    SH.rpc('search_clubs', { q: s.proposed_club_name }).then(function (rows) {
+    var find = function (q) { // the 3 nearest catalogue clubs for the typed name
+      if (q.trim().length < 2) { chips.textContent = ''; sim.hidden = chips.hidden = true; return; }
+      SH.rpc('search_clubs', { q: q.trim() }).then(function (rows) {
+      if (q !== nm.value) return; // an older answer
+      chips.textContent = '';
       (rows || []).slice(0, 3).forEach(function (c) {
         var b = btn('chip', SH.noFlag(c.name)); b.dataset.id = c.id; b.setAttribute('aria-pressed', 'false');
         b.addEventListener('click', function () { press(chosen && chosen.id === c.id ? null : { id: c.id, name: SH.noFlag(c.name) }); });
         chips.appendChild(b);
       });
       sim.hidden = chips.hidden = !chips.childElementCount;
-    }, function () {});
-    nm.addEventListener('input', function () { press(null); }); ct.addEventListener('change', function () { press(null); });
+      }, function () {});
+    }, wait = null;
+    find(nm.value);
+    nm.addEventListener('input', function () { press(null); clearTimeout(wait); wait = setTimeout(function () { find(nm.value); }, 300); }); ct.addEventListener('change', function () { press(null); });
     [sim, chips, field('nc-n-' + s.id, 'Club name', nm), field('nc-c-' + s.id, 'Country', ct), note].forEach(function (x) { f.appendChild(x); });
     o.r.appendChild(f); o.nc = f; say();
     return function () { // the pick for approve-sticker, or null (and a hint) when the new club is not ready
