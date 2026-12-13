@@ -589,7 +589,7 @@ export function renderIdentifyV3(ctx) {
         BREADCRUMB_SCHEMA: generateBreadcrumbSchema([{ text: 'Help identify', url: '/identify/' }, ...(page === 1 ? [] : [{ text: `Page ${page}`, url: pageUrl(page) }])]),
         LCP_PRELOAD: '',
         CRUMBS: crumbs([{ text: 'Home', url: '/' }, ...(page === 1 ? [{ text: 'Help identify' }] : [{ text: 'Help identify', url: '/identify/' }, { text: `Page ${page}` }])]),
-        HEAD_ICON: '<span class="cover cover--icon" aria-hidden="true">?</span>',
+        HEAD_ICON: '<span class="cover cover--icon"><img src="/identify-icon.png" alt=""></span>', // question-mark icon (Victor 13.12)
         NAME: 'Help identify', COUNT_LINE: plural(stickers.length, 'sticker'),
         ABOUT: '<div class="chead-body"><p class="about">Stickers whose club nobody has named yet. Open one and name the club if you recognise a crest, a slogan or a date. A sticker leaves this collection when its club is confirmed and checked.</p></div>',
         EXTRA: '',
