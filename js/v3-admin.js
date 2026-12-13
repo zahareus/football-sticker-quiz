@@ -209,8 +209,9 @@
   }
   // A club created at approval gets its city, hashtags and link from /api/enrich-club (Claude + web search); the
   // update rebuilds the club page (trigger 004). A failure only leaves them empty, to fill on the club page.
-  function enrichClub(id, name, country, done) {
-    done('Approved. The club is created. Looking up its city and links…', true);
+  function enrichClub(id, name, country, done, lead) {
+    lead = lead || 'Approved. The club is created';
+    done(lead + '. Looking up its city and links…', true);
     SH.db().then(function (c) {
       return c.auth.getSession().then(function (r) {
         return fetch('/api/enrich-club', { method: 'POST',
@@ -224,8 +225,8 @@
             return keys.map(function (k) { return d[k]; }).join(' · '); // the values, so a wrong link is seen at once
           });
         });
-    }).then(function (what) { done(what ? 'Approved. The club is created. Filled: ' + what + '. Wrong? Fix it on the club page' : 'Approved. The club is created; no city or links found, fill them on its page', true); },
-      function (e) { done('Approved. The club is created, but its city and links were not filled (' + e.message + '): fill them on its page', true); });
+    }).then(function (what) { done(what ? lead + '. Filled: ' + what + '. Wrong? Fix it on the club page' : lead + '; no city or links found, fill them on its page', true); },
+      function (e) { done(lead + ', but its city and links were not filled (' + e.message + '): fill them on its page', true); });
   }
   window.addEventListener('beforeunload', function (e) { if (batch.length) { e.preventDefault(); e.returnValue = ''; } });
 
@@ -350,7 +351,7 @@
   function waiting(st, gs, clubName) {
     var by = {};
     gs.forEach(function (g) {
-      var k = g.name_key, b = by[k] || (by[k] = { n: 0, club_id: g.club_id, name: g.club_id ? clubName[g.club_id] || 'club ' + g.club_id : g.new_club_name + ' (not in the catalogue)', ok: false });
+      var k = g.name_key, b = by[k] || (by[k] = { n: 0, club_id: g.club_id, raw: g.new_club_name, name: g.club_id ? clubName[g.club_id] || 'club ' + g.club_id : g.new_club_name + ' (not in the catalogue)', ok: false });
       b.n++; if (g.confirmed_at) b.ok = true;
     });
     var top = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return (b.ok - a.ok) || (b.n - a.n); });
@@ -359,8 +360,10 @@
     var o = row(SH.thumb(st.image_url), 'Club unknown', (where ? where + '. ' : '') + line);
     var a = el('a', 'more', 'Open the sticker'); a.href = '/stickers/' + st.id + '.html'; o.h.appendChild(a);
     var give = btn('btn btn--strong', 'Give the club'), said = el('p', 'sm'); o.a.appendChild(give); o.h.appendChild(said);
-    var best = top.filter(function (b) { return b.club_id; })[0];
-    give.addEventListener('click', function () { changeClub(o, { id: null, key: 's' + st.id, suggested_club_id: best && best.club_id }, { id: st.id, club_id: null }, clubName, said); });
+    var best = top.filter(function (b) { return b.club_id; })[0], fresh = top.filter(function (b) { return !b.club_id; })[0];
+    give.addEventListener('click', function () {
+      changeClub(o, { id: null, key: 's' + st.id, suggested_club_id: best && best.club_id, allowNew: true, newName: fresh && fresh.raw }, { id: st.id, club_id: null }, clubName, said);
+    });
     return o.r;
   }
 
@@ -371,16 +374,37 @@
     inp.id = 'club-' + (x.key || x.id); lab.htmlFor = inp.id; inp.autocomplete = 'off'; inp.placeholder = 'Start typing a club';
     if (x.suggested_club_id && clubName[x.suggested_club_id]) inp.value = SH.noFlag(clubName[x.suggested_club_id]);
     field.appendChild(lab); field.appendChild(inp); f.appendChild(field); o.r.appendChild(f); SH.clubField(inp, 'clubs-' + (x.key || x.id));
+    var mk = null; // 042: "Waiting for a club" may create the club people named (not in the catalogue yet)
+    if (x.allowNew) {
+      mk = el('label', 'check'); mk.box = el('input'); mk.box.type = 'checkbox';
+      mk.appendChild(mk.box); mk.appendChild(document.createTextNode(' Not in the catalogue: create the club'));
+      var nf = el('div', 'stack'), nfield = function (fid, label, xx) { var w = el('div', 'field'), l = el('label', null, label); l.htmlFor = xx.id = fid; w.appendChild(l); w.appendChild(xx); return w; };
+      mk.nm = el('input'); mk.nm.maxLength = 80; mk.nm.autocomplete = 'off'; mk.nm.value = x.newName || '';
+      mk.ct = el('select'); mk.ct.appendChild(new Option('Choose the country', ''));
+      SH.countries().then(function (cs) { cs.list.forEach(function (c) { mk.ct.appendChild(new Option(c.name + (c.flag ? ' ' + c.flag : ''), c.code)); }); }, function () {});
+      nf.appendChild(nfield('nn-' + x.key, 'Club name, without the flag', mk.nm)); nf.appendChild(nfield('nc-' + x.key, 'Country', mk.ct)); nf.hidden = true;
+      mk.box.addEventListener('change', function () { nf.hidden = !mk.box.checked; inp.disabled = mk.box.checked; (mk.box.checked ? mk.nm : inp).focus(); });
+      f.appendChild(mk); f.appendChild(nf);
+      if (x.newName && !x.suggested_club_id) { mk.box.checked = true; nf.hidden = false; inp.disabled = true; }
+    }
     var keep = [].slice.call(o.a.children), cancel = btn('btn', 'Cancel'), go = btn('btn btn--strong', 'Move the sticker');
     o.a.textContent = ''; o.a.appendChild(cancel); o.a.appendChild(go); inp.focus();
     cancel.addEventListener('click', function () { f.remove(); o.a.textContent = ''; keep.forEach(function (k) { o.a.appendChild(k); }); });
     go.addEventListener('click', function () {
+      var bad = function (t, el2) { said.className = 'err'; said.textContent = t; if (el2) el2.focus(); };
+      var making = mk && mk.box.checked, mkName = making ? mk.nm.value.trim().replace(/\s+/g, ' ') : '';
+      if (making && (mkName.length < 2 || /[<>"]/.test(mkName))) return bad('Write the club name: 2 to 80 letters, no < > "', mk.nm);
+      if (making && !mk.ct.value) return bad('Choose the country', mk.ct);
       SH.clubs().then(function (c) {
-        var club = c.find(inp.value);
-        if (!club) { said.className = 'err'; said.textContent = 'Pick a club from the list'; return; }
-        if (club.id === s.club_id) { said.className = 'err'; said.textContent = 'The sticker is already in this club'; return; }
+        var club = making ? null : c.find(inp.value);
+        if (!making && !club) return bad('Pick a club from the list');
+        if (club && club.id === s.club_id) return bad('The sticker is already in this club');
         go.disabled = cancel.disabled = true; go.textContent = 'Moving…';
-        return SH.db().then(function (cl) { return cl.auth.getSession(); }).then(function (r) {
+        // the club first (reused if one with this name and country exists), then the move; a failed move leaves the club, a retry reuses it
+        return (making ? SH.rpc('create_club', { p_name: mkName, p_country: mk.ct.value }).then(function (rows) {
+          var row = Array.isArray(rows) ? rows[0] : rows; if (!row || !row.out_club_id) throw new Error('the club was not created');
+          club = { id: row.out_club_id, clean: mkName, created: row.out_created, country: mk.ct.value };
+        }) : Promise.resolve()).then(function () { return SH.db(); }).then(function (cl) { return cl.auth.getSession(); }).then(function (r) {
           return fetch(SH.SB + '/functions/v1/change-club', { method: 'POST',
             headers: { apikey: SH.KEY, Authorization: 'Bearer ' + (r.data.session && r.data.session.access_token), 'Content-Type': 'application/json' },
             body: JSON.stringify({ sticker_id: s.id, club_id: club.id, report_id: x.id }) });
@@ -388,9 +412,10 @@
           .then(function (j) {
             f.remove(); o.a.hidden = true; said.className = 'sm';
             said.textContent = 'Moved to ' + club.clean + (j.dispatch === 'sent' ? '. Pages update in a few minutes' : '. Its pages were not regenerated: tell Claude the id ' + s.id);
+            if (club.created) enrichClub(club.id, club.clean, club.country, function (t) { said.textContent = t; }, 'Moved to ' + club.clean + '. The club is created');
           }, function (e) {
             go.disabled = cancel.disabled = false; go.textContent = 'Move the sticker';
-            if (!SH.lost(e, go)) { said.className = 'err'; said.textContent = 'Not moved: ' + e.message; }
+            if (!SH.lost(e, go)) { said.className = 'err'; said.textContent = 'Not moved: ' + e.message + (club && club.created ? '. The club is created: press Move again, it is reused' : ''); }
           });
       });
     });
