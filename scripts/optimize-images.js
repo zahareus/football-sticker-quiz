@@ -31,6 +31,7 @@ function parseArgs() {
         force: process.argv.includes('--force'),
         fromId: null,
         onlyIds: null,
+        clubIds: null,
         days: null
     };
 
@@ -40,6 +41,9 @@ function parseArgs() {
         }
         if (arg.startsWith('--only=')) {
             args.onlyIds = arg.split('=')[1].split(',').map(id => parseInt(id.trim(), 10));
+        }
+        if (arg.startsWith('--clubs=')) {
+            args.clubIds = arg.split('=')[1].split(',').map(id => parseInt(id.trim(), 10)).filter(Number.isInteger);
         }
         if (arg.startsWith('--days=')) {
             args.days = parseInt(arg.split('=')[1], 10);
@@ -96,7 +100,8 @@ const CONFIG = {
     ONLY_IDS: ARGS.onlyIds,
     MISSING_ONLY: ARGS.missingOnly,
     FORCE: ARGS.force,
-    DAYS: ARGS.days
+    DAYS: ARGS.days,
+    CLUB_IDS: ARGS.clubIds
 };
 
 // Validate configuration
@@ -156,6 +161,11 @@ async function getAllStickers() {
         // Apply --from filter
         if (CONFIG.FROM_ID) {
             query = query.gte('id', CONFIG.FROM_ID);
+        }
+
+        // --clubs: a club-only page run (generate-sticker-pages.yml) — its own stickers only
+        if (CONFIG.CLUB_IDS && CONFIG.CLUB_IDS.length > 0) {
+            query = query.in('club_id', CONFIG.CLUB_IDS);
         }
 
         if (sinceIso) {

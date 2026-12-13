@@ -211,6 +211,21 @@ jobs:
 
           echo "image_optimization=success" >> $GITHUB_OUTPUT
 
+      # A run that carries only club_ids can evict, from the one-pending-slot `generate-pages` group, the
+      # sticker run that would have made the _web.webp (2026-12-13: approving #4872 with a NEW club fired the
+      # sticker dispatch, then club INSERT and club UPDATE (AI fill) dispatches; #4872 was left with a broken
+      # image). So a club run fills the missing webp of its own stickers approved in the last day: a new club
+      # means 1 sticker, a bulk club edit checks only the fresh ones (Storage load, see the note below).
+      - name: Optimize images for club stickers
+        if: ${{ !cancelled() && steps.get-ids.outputs.club_ids != '' }}
+        continue-on-error: true # Storage only: a Supabase blip here must not skip the guard + commit of the club pages
+        working-directory: ./scripts
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          CLUB_IDS: ${{ steps.get-ids.outputs.club_ids }}
+        run: node optimize-images.js --clubs="$CLUB_IDS" --days=1 --missing-only
+
       # The safety-net sweep that used to sit here (optimize-images --missing-only
       # --days=2, if: always()) was removed on 2026-08-16. reconcile-images.yml
       # runs the identical command on a schedule with a wider window, so this was
