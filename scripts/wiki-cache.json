@@ -6750,5 +6750,23 @@
     "capacity": "13,500",
     "league": "Liga I",
     "website": "https://ascotelul.ro/"
+  },
+  "1324": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FK_Borac_Banja_Luka",
+    "intro": "Fudbalski klub Borac Banja Luka pronounced [bǒːrat͡s]) is a professional football club, based in the city of Banja Luka, Republika Srpska, Bosnia and Herzegovina, and is the main part of the Borac Banja Luka Sports Society. Borac Banja Luka is one of the more popular football clubs in Bosnia and Herzegovina.",
+    "founded": "1926",
+    "stadium": "Gradski stadion",
+    "capacity": "9,730",
+    "league": "Premier League of Bosnia and Herzegovina",
+    "website": "https://www.fkborac.net/"
+  },
+  "1327": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/CSU_Voin%C8%9Ba_Sibiu",
+    "intro": "CSU Voința Sibiu was a Romanian football team from Sibiu, Sibiu County, founded in 1965 and dissolved in the autumn of 2012. In the summer of 2007, to continue the football tradition of Sibiu after the dissolution of Inter Sibiu in 2001 and FC Sibiu in 2007, the Romanian businessman Ioan Hămbășan took control over the club managed three consecutive promotions from Liga IV to Liga I.",
+    "founded": "2007",
+    "stadium": "Municipal stadium in Sibiu",
+    "capacity": "14,200",
+    "league": null,
+    "website": "http://www.csu-vointa-sibiu.ro/Default.aspx"
   }
 }
