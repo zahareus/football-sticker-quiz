@@ -6780,11 +6780,47 @@
   },
   "1332": {
     "wikiUrl": "https://en.wikipedia.org/wiki/SC_Fortuna_K%C3%B6ln",
-    "intro": "SC Fortuna Köln is a German association football club based in the city of Cologne, North Rhine-Westphalia.\n\n.",
+    "intro": "SC Fortuna Köln is a German association football club based in the city of Cologne, North Rhine-Westphalia..",
     "founded": "1948",
     "stadium": "Südstadion",
     "capacity": "13,750",
     "league": "Regionalliga West",
     "website": "https://www.fortuna-koeln.de/"
+  },
+  "1333": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FK_Sarajevo",
+    "intro": "Fudbalski klub Sarajevo (Bosnian pronunciation: [fǔdbaːlskiː klûːb sarajěʋo]; lit. ' Football Club Sarajevo'), is a professional football club based in Sarajevo, the capital city of Bosnia and Herzegovina and is one of the most successful clubs in the country.\nFounded on 24 October 1946, FK Sarajevo was the most successful club from SR Bosnia and Herzegovina in Yugoslavia, winning two Yugoslav First League titles, finishing runners-up on two other occasions, reaching the Yugoslav Cup final twice and placing 6th in the Yugoslav First League all-time table.\nToday, FK Sarajevo is one of the most prominent members of the Premier League of Bosnia and Herzegovina, where it has won five Bosnian championships, eight Bosnian Cups and one Bosnian Supercup. Furthermore, the club finished runners-up in the national championship another seven times.",
+    "founded": "1946",
+    "stadium": "Asim Ferhatović Hase Stadium",
+    "capacity": "30,121",
+    "league": "Premier League of Bosnia and Herzegovina",
+    "website": "https://www.fksarajevo.ba/"
+  },
+  "1334": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FK_Pardubice",
+    "intro": "FK Pardubice is a Czech football club located in the city of Pardubice. Since 2020, the club has played in the Czech First League.\nThe club is the successor of TJ Tesla Pardubice, which merged with FC Loko Pardubice in 2008..",
+    "founded": "2008",
+    "stadium": "Pod Vinicí",
+    "capacity": "2,500",
+    "league": "Czech First League",
+    "website": "https://www.fkpardubice.cz/"
+  },
+  "1335": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_Petrolul_Ploie%C8%99ti",
+    "intro": "Asociația Clubul Sportiv Petrolul 52, commonly known as FC Petrolul Ploiești (Romanian pronunciation: [peˈtrolul ploˈjeʃtʲ]), Petrolul Ploiești, or simply Petrolul, is a Romanian professional football club based in Ploiești, Prahova County. It competes in the Liga I, the top tier of the Romanian league system.\nThe team was founded in 1924 in Bucharest as Juventus, following the merger of Triumf and Romcomit, and won its first national championship in the 1929–30 season.",
+    "founded": "1924",
+    "stadium": "Stadionul Ilie Oană",
+    "capacity": "15,500",
+    "league": "Liga I",
+    "website": "https://fcpetrolul.ro/"
+  },
+  "1336": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/PAS_Giannina_F.C.",
+    "intro": "PAS Giannina Football Club (Greek: ΠΑΣ Γιάννινα), or with its full name Panipirotikós Athlitikós Síllogos Giánnina (Greek: Πανηπειρωτικός Αθλητικός Σύλλογος Γιάννινα, Panepirotic Athletic Club Giannina) is a Greek football club based in the city of Ioannina, the capital of Epirus region. Part of the major multi-sport club PAS Giannina.",
+    "founded": "1966",
+    "stadium": "Zosimades Stadium",
+    "capacity": "7,534",
+    "league": "Gamma Ethniki",
+    "website": "https://fcpasgiannina.gr/"
   }
 }
