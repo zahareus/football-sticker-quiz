@@ -47,6 +47,7 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
           # Payload values go through env, never direct ${{ }} interpolation
           # inside run: — GitHub substitutes those before the shell runs, which
           # is a script-injection vector (audit 2026-08-15).
@@ -55,6 +56,7 @@ jobs:
           CP_CLUB_IDS: ${{ github.event.client_payload.club_ids }}
           CP_REGENERATE: ${{ github.event.client_payload.regenerate_stickers }}
           CP_NOTIFY: ${{ github.event.client_payload.notify }}
+          CP_CHAIN: ${{ github.event.client_payload.chain }}
           CP_N_STICKERS: ${{ github.event.client_payload.n_stickers }}
           CP_N_CLUBS: ${{ github.event.client_payload.n_clubs }}
           CP_N_COUNTRIES: ${{ github.event.client_payload.n_countries }}
@@ -135,9 +137,35 @@ jobs:
             # payload ids first: a failing old page must not cost the fresh upload its page
             STICKER_IDS=$(normalize_ids "${STICKER_IDS:+$STICKER_IDS,}$LOST" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -)
           fi
+          # 046: the durable queue (page_jobs). Triggers write every approval and club edit there, so a dispatch
+          # GitHub cancels as the evicted pending run loses nothing: this run claims all waiting jobs. A failed
+          # claim keeps the old behaviour (payload + catch-up above) and the jobs wait for the next run.
+          CLAIM_OK=false
+          if JOBS=$(curl -sf --max-time 20 -X POST "$SUPABASE_URL/rest/v1/rpc/claim_page_jobs" \
+              -H "apikey: $SUPABASE_SERVICE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" \
+              -H "Content-Type: application/json" -d "{\"p_run\":\"$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT\"}") \
+             && printf '%s' "$JOBS" | jq -e 'type=="array"' >/dev/null; then
+            CLAIM_OK=true
+          else
+            JOBS='[]'; echo "::warning::Could not claim page jobs"
+          fi
+          Q_STICKERS=$(printf '%s' "$JOBS" | jq -r '[.[]|select(.kind=="sticker")|.ref_id]|join(",")')
+          Q_CLUBS=$(printf '%s' "$JOBS" | jq -r '[.[]|select(.kind!="sticker")|.ref_id]|unique|join(",")')
+          Q_CLUB_STICKERS=$(printf '%s' "$JOBS" | jq -r '[.[]|select(.kind=="club_stickers")|.ref_id]|join(",")')
+          [ -n "$Q_STICKERS$Q_CLUBS" ] && echo "::notice::Queue: stickers [$Q_STICKERS], clubs [$Q_CLUBS], club sticker pages [$Q_CLUB_STICKERS]"
+          merge_ids() { normalize_ids "$1" | tr ',' '\n' | awk '!seen[$0]++' | paste -sd, -; }
+          STICKER_IDS=$(merge_ids "${STICKER_IDS:+$STICKER_IDS,}$Q_STICKERS")
+          # all sticker pages of a club: the payload flag means every payload club, the queue names its own clubs
+          [ "$REGENERATE_STICKERS" = true ] && CLUB_STICKER_IDS="$CLUB_IDS" || CLUB_STICKER_IDS=""
+          CLUB_STICKER_IDS=$(merge_ids "${CLUB_STICKER_IDS:+$CLUB_STICKER_IDS,}$Q_CLUB_STICKERS")
+          CLUB_IDS=$(merge_ids "${CLUB_IDS:+$CLUB_IDS,}$Q_CLUBS")
+          CHAIN=$(printf '%s' "$CP_CHAIN" | tr -cd '0-9')
           echo "sticker_ids=$STICKER_IDS" >> $GITHUB_OUTPUT
           echo "club_ids=$CLUB_IDS" >> $GITHUB_OUTPUT
+          echo "club_sticker_ids=$CLUB_STICKER_IDS" >> $GITHUB_OUTPUT
           echo "regenerate_stickers=$REGENERATE_STICKERS" >> $GITHUB_OUTPUT
+          echo "claim_ok=$CLAIM_OK" >> $GITHUB_OUTPUT
+          echo "chain=${CHAIN:-0}" >> $GITHUB_OUTPUT
 
           if [ -n "$STICKER_IDS" ]; then
             echo "Processing sticker IDs: $STICKER_IDS"
@@ -161,11 +189,13 @@ jobs:
           IFS=',' read -ra IDS <<< "$STICKER_IDS"
 
           GENERATED_URLS=""
+          FAILED=""
           for id in "${IDS[@]}"; do
             echo "=========================================="
             echo "Generating pages for sticker #$id"
             echo "=========================================="
-            node generate-single-sticker.js "$id"
+            # 046: one bad sticker no longer stops the others; it is named so only it loses a queue attempt
+            if ! node generate-single-sticker.js "$id"; then FAILED="${FAILED:+$FAILED,}$id"; continue; fi
 
             if [ -z "$GENERATED_URLS" ]; then
               GENERATED_URLS="https://stickerhunt.club/stickers/$id.html"
@@ -174,6 +204,9 @@ jobs:
             fi
           done
 
+          # the good pages still get committed; the failed ones go back to the queue (Close page jobs)
+          echo "failed_ids=$FAILED" >> $GITHUB_OUTPUT
+          [ -z "$FAILED" ] || echo "::warning::Sticker pages failed, back to the queue: $FAILED"
           echo "page_generation=success" >> $GITHUB_OUTPUT
           echo "generated_urls=$GENERATED_URLS" >> $GITHUB_OUTPUT
 
@@ -189,12 +222,12 @@ jobs:
           node regenerate-club-pages.js "$CLUB_IDS"
 
       - name: Regenerate sticker pages for clubs
-        if: steps.get-ids.outputs.regenerate_stickers == 'true' && steps.get-ids.outputs.club_ids != ''
+        if: steps.get-ids.outputs.club_sticker_ids != ''
         working-directory: ./scripts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
-          CLUB_IDS: ${{ steps.get-ids.outputs.club_ids }}
+          CLUB_IDS: ${{ steps.get-ids.outputs.club_sticker_ids }}
         run: |
           echo "Regenerating sticker pages for clubs: $CLUB_IDS"
           IFS=',' read -ra IDS <<< "$CLUB_IDS"
@@ -356,6 +389,47 @@ jobs:
           if [ "$PUSHED" != "1" ]; then
             echo "::error::git push failed after 5 attempts"
             exit 1
+          fi
+
+      # 046: close this run's queue jobs. Success = done, except stickers whose page failed; those and every job of a
+      # failed or cancelled run go back to the queue. Only named failed stickers lose an attempt (5 and out).
+      # Jobs that came in while this run worked wake the next run (GITHUB_TOKEN may send repository_dispatch),
+      # but only from a healthy run, only if nothing waits in the group already (a dispatch would evict it:
+      # rebuild-city, a batch with notify) and at most 20 runs in a chain.
+      # A job open over 30 minutes means the queue is stuck: one Telegram message per job.
+      - name: Close page jobs
+        if: always() && steps.get-ids.outputs.claim_ok == 'true'
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          JOB_STATUS: ${{ job.status }}
+          FAILED_IDS: ${{ steps.generate-pages.outputs.failed_ids }}
+          CHAIN: ${{ steps.get-ids.outputs.chain }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          rpc() { curl -sf --max-time 20 -X POST "$SUPABASE_URL/rest/v1/rpc/$1" -H "apikey: $SUPABASE_SERVICE_KEY" \
+            -H "Authorization: Bearer $SUPABASE_SERVICE_KEY" -H "Content-Type: application/json" -d "$2"; }
+          RUN="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          FAILED=$(printf '%s' "$FAILED_IDS" | tr -cd '0-9,')
+          [ "$JOB_STATUS" = success ] && OK=true || OK=false
+          rpc finish_page_jobs "{\"p_run\":\"$RUN\",\"p_ok\":$OK,\"p_failed\":[$FAILED]}" && echo " jobs handed back" \
+            || echo "::warning::Could not close page jobs; they are reclaimed after 30 minutes"
+          if [ "$JOB_STATUS" = success ]; then
+            WAITING=$(rpc page_jobs_waiting '{}' || echo 0)
+            BUSY=$(gh run list -R "$GITHUB_REPOSITORY" --status pending --json databaseId -q length; gh run list -R "$GITHUB_REPOSITORY" --status queued --json databaseId -q length)
+            BUSY=$(printf '%s\n' "$BUSY" | awk '{s+=$1} END {print s+0}')
+            NEXT=$(( ${CHAIN:-0} + 1 ))
+            echo "waiting=$WAITING busy=$BUSY chain=$NEXT"
+            if [ "${WAITING:-0}" -gt 0 ] && [ "$BUSY" -eq 0 ] && [ "$NEXT" -le 20 ]; then
+              gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=generate-sticker-pages -F "client_payload[chain]=$NEXT" \
+                && echo "Next run dispatched for waiting jobs"
+            fi
+          fi
+          STUCK=$(rpc page_jobs_stuck '{}' | jq -r 'map(.kind+" "+(.ref_id|tostring)+" (спроб "+(.attempts|tostring)+")")|join(", ")')
+          if [ -n "$STUCK" ] && [ -n "$TG_TOKEN" ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=292048 \
+              --data-urlencode "text=🟠 StickerHunt: черга сторінок стоїть понад 30 хв: $STUCK. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
           fi
 
       - name: Output result
