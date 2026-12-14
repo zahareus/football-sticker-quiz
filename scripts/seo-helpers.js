@@ -70,7 +70,9 @@ export const COUNTRY_NAMES = {
     'GBR': 'United Kingdom', 'USA': 'United States', 'URY': 'Uruguay',
     'UZB': 'Uzbekistan', 'VEN': 'Venezuela', 'VNM': 'Vietnam', 'YEM': 'Yemen',
     'ZMB': 'Zambia', 'ZWE': 'Zimbabwe',
-    'ENG': 'England', 'SCO': 'Scotland', 'WLS': 'Wales', 'NIR': 'Northern Ireland'
+    'ENG': 'England', 'SCO': 'Scotland', 'WLS': 'Wales', 'NIR': 'Northern Ireland',
+    // FIFA members added 14.12.2026 (countries table seed)
+    'FRO': 'Faroe Islands', 'GIB': 'Gibraltar', 'SMR': 'San Marino', 'AIA': 'Anguilla', 'ATG': 'Antigua and Barbuda', 'ABW': 'Aruba', 'BRB': 'Barbados', 'BMU': 'Bermuda', 'VGB': 'British Virgin Islands', 'CYM': 'Cayman Islands', 'CUW': 'Curaçao', 'DMA': 'Dominica', 'GRD': 'Grenada', 'GUY': 'Guyana', 'MSR': 'Montserrat', 'PRI': 'Puerto Rico', 'KNA': 'Saint Kitts and Nevis', 'LCA': 'Saint Lucia', 'VCT': 'Saint Vincent and the Grenadines', 'SUR': 'Suriname', 'TTO': 'Trinidad and Tobago', 'TCA': 'Turks and Caicos Islands', 'VIR': 'U.S. Virgin Islands', 'BDI': 'Burundi', 'COM': 'Comoros', 'COD': 'DR Congo', 'ERI': 'Eritrea', 'SWZ': 'Eswatini', 'GNB': 'Guinea-Bissau', 'LSO': 'Lesotho', 'MUS': 'Mauritius', 'NAM': 'Namibia', 'STP': 'São Tomé and Príncipe', 'SYC': 'Seychelles', 'SSD': 'South Sudan', 'BTN': 'Bhutan', 'BRN': 'Brunei', 'GUM': 'Guam', 'HKG': 'Hong Kong', 'LAO': 'Laos', 'MAC': 'Macau', 'MDV': 'Maldives', 'MMR': 'Myanmar', 'PSE': 'Palestine', 'TJK': 'Tajikistan', 'TLS': 'Timor-Leste', 'TKM': 'Turkmenistan', 'ASM': 'American Samoa', 'COK': 'Cook Islands', 'NCL': 'New Caledonia', 'WSM': 'Samoa', 'SLB': 'Solomon Islands', 'PYF': 'Tahiti', 'TON': 'Tonga', 'VUT': 'Vanuatu',
 };
 
 export function getCountryName(code) {
@@ -106,7 +108,9 @@ export const COUNTRY_FLAGS = {
     'TGO':'🇹🇬','TUN':'🇹🇳','TUR':'🇹🇷','UGA':'🇺🇬','UKR':'🇺🇦','ARE':'🇦🇪',
     'GBR':'🇬🇧','USA':'🇺🇸','URY':'🇺🇾','UZB':'🇺🇿','VEN':'🇻🇪','VNM':'🇻🇳',
     'YEM':'🇾🇪','ZMB':'🇿🇲','ZWE':'🇿🇼',
-    'ENG':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','SCO':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','WLS':'🏴󠁧󠁢󠁷󠁬󠁳󠁿','NIR':'🇬🇧'
+    'ENG':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','SCO':'🏴󠁧󠁢󠁳󠁣󠁴󠁿','WLS':'🏴󠁧󠁢󠁷󠁬󠁳󠁿','NIR':'🇬🇧',
+    // FIFA members added 14.12.2026 (countries table seed)
+    'FRO':'🇫🇴', 'GIB':'🇬🇮', 'SMR':'🇸🇲', 'AIA':'🇦🇮', 'ATG':'🇦🇬', 'ABW':'🇦🇼', 'BRB':'🇧🇧', 'BMU':'🇧🇲', 'VGB':'🇻🇬', 'CYM':'🇰🇾', 'CUW':'🇨🇼', 'DMA':'🇩🇲', 'GRD':'🇬🇩', 'GUY':'🇬🇾', 'MSR':'🇲🇸', 'PRI':'🇵🇷', 'KNA':'🇰🇳', 'LCA':'🇱🇨', 'VCT':'🇻🇨', 'SUR':'🇸🇷', 'TTO':'🇹🇹', 'TCA':'🇹🇨', 'VIR':'🇻🇮', 'BDI':'🇧🇮', 'COM':'🇰🇲', 'COD':'🇨🇩', 'ERI':'🇪🇷', 'SWZ':'🇸🇿', 'GNB':'🇬🇼', 'LSO':'🇱🇸', 'MUS':'🇲🇺', 'NAM':'🇳🇦', 'STP':'🇸🇹', 'SYC':'🇸🇨', 'SSD':'🇸🇸', 'BTN':'🇧🇹', 'BRN':'🇧🇳', 'GUM':'🇬🇺', 'HKG':'🇭🇰', 'LAO':'🇱🇦', 'MAC':'🇲🇴', 'MDV':'🇲🇻', 'MMR':'🇲🇲', 'PSE':'🇵🇸', 'TJK':'🇹🇯', 'TLS':'🇹🇱', 'TKM':'🇹🇲', 'ASM':'🇦🇸', 'COK':'🇨🇰', 'NCL':'🇳🇨', 'WSM':'🇼🇸', 'SLB':'🇸🇧', 'PYF':'🇵🇫', 'TON':'🇹🇴', 'VUT':'🇻🇺',
 };
 
 export function getCountryFlag(code) {

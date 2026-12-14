@@ -1,4 +1,32 @@
 {
+ "ABW": {
+  "title": "Aruba",
+  "url": "https://en.wikipedia.org/wiki/Aruba"
+ },
+ "AFG": {
+  "title": "Afghanistan",
+  "url": "https://en.wikipedia.org/wiki/Afghanistan"
+ },
+ "AGO": {
+  "title": "Angola",
+  "url": "https://en.wikipedia.org/wiki/Angola"
+ },
+ "AIA": {
+  "title": "Anguilla",
+  "url": "https://en.wikipedia.org/wiki/Anguilla"
+ },
+ "ALB": {
+  "title": "Albania",
+  "url": "https://en.wikipedia.org/wiki/Albania"
+ },
+ "AND": {
+  "title": "Andorra",
+  "url": "https://en.wikipedia.org/wiki/Andorra"
+ },
+ "ARE": {
+  "title": "United Arab Emirates",
+  "url": "https://en.wikipedia.org/wiki/United_Arab_Emirates"
+ },
  "ARG": {
   "title": "Argentina",
   "url": "https://en.wikipedia.org/wiki/Argentina"
@@ -7,17 +35,57 @@
   "title": "Armenia",
   "url": "https://en.wikipedia.org/wiki/Armenia"
  },
+ "ASM": {
+  "title": "American Samoa",
+  "url": "https://en.wikipedia.org/wiki/American_Samoa"
+ },
+ "ATG": {
+  "title": "Antigua and Barbuda",
+  "url": "https://en.wikipedia.org/wiki/Antigua_and_Barbuda"
+ },
+ "AUS": {
+  "title": "Australia",
+  "url": "https://en.wikipedia.org/wiki/Australia"
+ },
  "AUT": {
   "title": "Austria",
   "url": "https://en.wikipedia.org/wiki/Austria"
+ },
+ "AZE": {
+  "title": "Azerbaijan",
+  "url": "https://en.wikipedia.org/wiki/Azerbaijan"
+ },
+ "BDI": {
+  "title": "Burundi",
+  "url": "https://en.wikipedia.org/wiki/Burundi"
  },
  "BEL": {
   "title": "Belgium",
   "url": "https://en.wikipedia.org/wiki/Belgium"
  },
+ "BEN": {
+  "title": "Benin",
+  "url": "https://en.wikipedia.org/wiki/Benin"
+ },
+ "BFA": {
+  "title": "Burkina Faso",
+  "url": "https://en.wikipedia.org/wiki/Burkina_Faso"
+ },
+ "BGD": {
+  "title": "Bangladesh",
+  "url": "https://en.wikipedia.org/wiki/Bangladesh"
+ },
  "BGR": {
   "title": "Bulgaria",
   "url": "https://en.wikipedia.org/wiki/Bulgaria"
+ },
+ "BHR": {
+  "title": "Bahrain",
+  "url": "https://en.wikipedia.org/wiki/Bahrain"
+ },
+ "BHS": {
+  "title": "The Bahamas",
+  "url": "https://en.wikipedia.org/wiki/The_Bahamas"
  },
  "BIH": {
   "title": "Bosnia and Herzegovina",
@@ -27,6 +95,14 @@
   "title": "Belarus",
   "url": "https://en.wikipedia.org/wiki/Belarus"
  },
+ "BLZ": {
+  "title": "Belize",
+  "url": "https://en.wikipedia.org/wiki/Belize"
+ },
+ "BMU": {
+  "title": "Bermuda",
+  "url": "https://en.wikipedia.org/wiki/Bermuda"
+ },
  "BOL": {
   "title": "Bolivia",
   "url": "https://en.wikipedia.org/wiki/Bolivia"
@@ -34,6 +110,26 @@
  "BRA": {
   "title": "Brazil",
   "url": "https://en.wikipedia.org/wiki/Brazil"
+ },
+ "BRB": {
+  "title": "Barbados",
+  "url": "https://en.wikipedia.org/wiki/Barbados"
+ },
+ "BRN": {
+  "title": "Brunei",
+  "url": "https://en.wikipedia.org/wiki/Brunei"
+ },
+ "BTN": {
+  "title": "Bhutan",
+  "url": "https://en.wikipedia.org/wiki/Bhutan"
+ },
+ "BWA": {
+  "title": "Botswana",
+  "url": "https://en.wikipedia.org/wiki/Botswana"
+ },
+ "CAF": {
+  "title": "Central African Republic",
+  "url": "https://en.wikipedia.org/wiki/Central_African_Republic"
  },
  "CAN": {
   "title": "Canada",
@@ -47,9 +143,57 @@
   "title": "Chile",
   "url": "https://en.wikipedia.org/wiki/Chile"
  },
+ "CHN": {
+  "title": "China",
+  "url": "https://en.wikipedia.org/wiki/China"
+ },
+ "CIV": {
+  "title": "Ivory Coast",
+  "url": "https://en.wikipedia.org/wiki/Ivory_Coast"
+ },
+ "CMR": {
+  "title": "Cameroon",
+  "url": "https://en.wikipedia.org/wiki/Cameroon"
+ },
+ "COD": {
+  "title": "Democratic Republic of the Congo",
+  "url": "https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo"
+ },
+ "COG": {
+  "title": "Republic of the Congo",
+  "url": "https://en.wikipedia.org/wiki/Republic_of_the_Congo"
+ },
+ "COK": {
+  "title": "Cook Islands",
+  "url": "https://en.wikipedia.org/wiki/Cook_Islands"
+ },
  "COL": {
   "title": "Colombia",
   "url": "https://en.wikipedia.org/wiki/Colombia"
+ },
+ "COM": {
+  "title": "Comoros",
+  "url": "https://en.wikipedia.org/wiki/Comoros"
+ },
+ "CPV": {
+  "title": "Cape Verde",
+  "url": "https://en.wikipedia.org/wiki/Cape_Verde"
+ },
+ "CRI": {
+  "title": "Costa Rica",
+  "url": "https://en.wikipedia.org/wiki/Costa_Rica"
+ },
+ "CUB": {
+  "title": "Cuba",
+  "url": "https://en.wikipedia.org/wiki/Cuba"
+ },
+ "CUW": {
+  "title": "Curaçao",
+  "url": "https://en.wikipedia.org/wiki/Cura%C3%A7ao"
+ },
+ "CYM": {
+  "title": "Cayman Islands",
+  "url": "https://en.wikipedia.org/wiki/Cayman_Islands"
  },
  "CYP": {
   "title": "Cyprus",
@@ -63,13 +207,29 @@
   "title": "Germany",
   "url": "https://en.wikipedia.org/wiki/Germany"
  },
+ "DJI": {
+  "title": "Djibouti",
+  "url": "https://en.wikipedia.org/wiki/Djibouti"
+ },
+ "DMA": {
+  "title": "Dominica",
+  "url": "https://en.wikipedia.org/wiki/Dominica"
+ },
  "DNK": {
   "title": "Denmark",
   "url": "https://en.wikipedia.org/wiki/Denmark"
  },
+ "DOM": {
+  "title": "Dominican Republic",
+  "url": "https://en.wikipedia.org/wiki/Dominican_Republic"
+ },
  "DZA": {
   "title": "Algeria",
   "url": "https://en.wikipedia.org/wiki/Algeria"
+ },
+ "ECU": {
+  "title": "Ecuador",
+  "url": "https://en.wikipedia.org/wiki/Ecuador"
  },
  "EGY": {
   "title": "Egypt",
@@ -79,6 +239,10 @@
   "title": "England",
   "url": "https://en.wikipedia.org/wiki/England"
  },
+ "ERI": {
+  "title": "Eritrea",
+  "url": "https://en.wikipedia.org/wiki/Eritrea"
+ },
  "ESP": {
   "title": "Spain",
   "url": "https://en.wikipedia.org/wiki/Spain"
@@ -87,33 +251,121 @@
   "title": "Estonia",
   "url": "https://en.wikipedia.org/wiki/Estonia"
  },
+ "ETH": {
+  "title": "Ethiopia",
+  "url": "https://en.wikipedia.org/wiki/Ethiopia"
+ },
  "FIN": {
   "title": "Finland",
   "url": "https://en.wikipedia.org/wiki/Finland"
+ },
+ "FJI": {
+  "title": "Fiji",
+  "url": "https://en.wikipedia.org/wiki/Fiji"
  },
  "FRA": {
   "title": "France",
   "url": "https://en.wikipedia.org/wiki/France"
  },
+ "FRO": {
+  "title": "Faroe Islands",
+  "url": "https://en.wikipedia.org/wiki/Faroe_Islands"
+ },
+ "GAB": {
+  "title": "Gabon",
+  "url": "https://en.wikipedia.org/wiki/Gabon"
+ },
  "GEO": {
   "title": "Georgia (country)",
   "url": "https://en.wikipedia.org/wiki/Georgia_(country)"
+ },
+ "GHA": {
+  "title": "Ghana",
+  "url": "https://en.wikipedia.org/wiki/Ghana"
+ },
+ "GIB": {
+  "title": "Gibraltar",
+  "url": "https://en.wikipedia.org/wiki/Gibraltar"
+ },
+ "GIN": {
+  "title": "Guinea",
+  "url": "https://en.wikipedia.org/wiki/Guinea"
+ },
+ "GMB": {
+  "title": "The Gambia",
+  "url": "https://en.wikipedia.org/wiki/The_Gambia"
+ },
+ "GNB": {
+  "title": "Guinea-Bissau",
+  "url": "https://en.wikipedia.org/wiki/Guinea-Bissau"
+ },
+ "GNQ": {
+  "title": "Equatorial Guinea",
+  "url": "https://en.wikipedia.org/wiki/Equatorial_Guinea"
  },
  "GRC": {
   "title": "Greece",
   "url": "https://en.wikipedia.org/wiki/Greece"
  },
+ "GRD": {
+  "title": "Grenada",
+  "url": "https://en.wikipedia.org/wiki/Grenada"
+ },
+ "GTM": {
+  "title": "Guatemala",
+  "url": "https://en.wikipedia.org/wiki/Guatemala"
+ },
+ "GUM": {
+  "title": "Guam",
+  "url": "https://en.wikipedia.org/wiki/Guam"
+ },
+ "GUY": {
+  "title": "Guyana",
+  "url": "https://en.wikipedia.org/wiki/Guyana"
+ },
+ "HKG": {
+  "title": "Hong Kong",
+  "url": "https://en.wikipedia.org/wiki/Hong_Kong"
+ },
+ "HND": {
+  "title": "Honduras",
+  "url": "https://en.wikipedia.org/wiki/Honduras"
+ },
  "HRV": {
   "title": "Croatia",
   "url": "https://en.wikipedia.org/wiki/Croatia"
+ },
+ "HTI": {
+  "title": "Haiti",
+  "url": "https://en.wikipedia.org/wiki/Haiti"
  },
  "HUN": {
   "title": "Hungary",
   "url": "https://en.wikipedia.org/wiki/Hungary"
  },
+ "IDN": {
+  "title": "Indonesia",
+  "url": "https://en.wikipedia.org/wiki/Indonesia"
+ },
+ "IND": {
+  "title": "India",
+  "url": "https://en.wikipedia.org/wiki/India"
+ },
  "IRL": {
   "title": "Republic of Ireland",
   "url": "https://en.wikipedia.org/wiki/Republic_of_Ireland"
+ },
+ "IRN": {
+  "title": "Iran",
+  "url": "https://en.wikipedia.org/wiki/Iran"
+ },
+ "IRQ": {
+  "title": "Iraq",
+  "url": "https://en.wikipedia.org/wiki/Iraq"
+ },
+ "ISL": {
+  "title": "Iceland",
+  "url": "https://en.wikipedia.org/wiki/Iceland"
  },
  "ISR": {
   "title": "Israel",
@@ -123,6 +375,14 @@
   "title": "Italy",
   "url": "https://en.wikipedia.org/wiki/Italy"
  },
+ "JAM": {
+  "title": "Jamaica",
+  "url": "https://en.wikipedia.org/wiki/Jamaica"
+ },
+ "JOR": {
+  "title": "Jordan",
+  "url": "https://en.wikipedia.org/wiki/Jordan"
+ },
  "JPN": {
   "title": "Japan",
   "url": "https://en.wikipedia.org/wiki/Japan"
@@ -131,9 +391,61 @@
   "title": "Kazakhstan",
   "url": "https://en.wikipedia.org/wiki/Kazakhstan"
  },
+ "KEN": {
+  "title": "Kenya",
+  "url": "https://en.wikipedia.org/wiki/Kenya"
+ },
+ "KGZ": {
+  "title": "Kyrgyzstan",
+  "url": "https://en.wikipedia.org/wiki/Kyrgyzstan"
+ },
+ "KHM": {
+  "title": "Cambodia",
+  "url": "https://en.wikipedia.org/wiki/Cambodia"
+ },
+ "KNA": {
+  "title": "Saint Kitts and Nevis",
+  "url": "https://en.wikipedia.org/wiki/Saint_Kitts_and_Nevis"
+ },
+ "KOR": {
+  "title": "South Korea",
+  "url": "https://en.wikipedia.org/wiki/South_Korea"
+ },
+ "KWT": {
+  "title": "Kuwait",
+  "url": "https://en.wikipedia.org/wiki/Kuwait"
+ },
+ "LAO": {
+  "title": "Laos",
+  "url": "https://en.wikipedia.org/wiki/Laos"
+ },
+ "LBN": {
+  "title": "Lebanon",
+  "url": "https://en.wikipedia.org/wiki/Lebanon"
+ },
+ "LBR": {
+  "title": "Liberia",
+  "url": "https://en.wikipedia.org/wiki/Liberia"
+ },
+ "LBY": {
+  "title": "Libya",
+  "url": "https://en.wikipedia.org/wiki/Libya"
+ },
+ "LCA": {
+  "title": "Saint Lucia",
+  "url": "https://en.wikipedia.org/wiki/Saint_Lucia"
+ },
  "LIE": {
   "title": "Liechtenstein",
   "url": "https://en.wikipedia.org/wiki/Liechtenstein"
+ },
+ "LKA": {
+  "title": "Sri Lanka",
+  "url": "https://en.wikipedia.org/wiki/Sri_Lanka"
+ },
+ "LSO": {
+  "title": "Lesotho",
+  "url": "https://en.wikipedia.org/wiki/Lesotho"
  },
  "LTU": {
   "title": "Lithuania",
@@ -147,6 +459,10 @@
   "title": "Latvia",
   "url": "https://en.wikipedia.org/wiki/Latvia"
  },
+ "MAC": {
+  "title": "Macau",
+  "url": "https://en.wikipedia.org/wiki/Macau"
+ },
  "MAR": {
   "title": "Morocco",
   "url": "https://en.wikipedia.org/wiki/Morocco"
@@ -155,13 +471,89 @@
   "title": "Monaco",
   "url": "https://en.wikipedia.org/wiki/Monaco"
  },
+ "MDA": {
+  "title": "Moldova",
+  "url": "https://en.wikipedia.org/wiki/Moldova"
+ },
+ "MDG": {
+  "title": "Madagascar",
+  "url": "https://en.wikipedia.org/wiki/Madagascar"
+ },
+ "MDV": {
+  "title": "Maldives",
+  "url": "https://en.wikipedia.org/wiki/Maldives"
+ },
  "MEX": {
   "title": "Mexico",
   "url": "https://en.wikipedia.org/wiki/Mexico"
  },
+ "MKD": {
+  "title": "North Macedonia",
+  "url": "https://en.wikipedia.org/wiki/North_Macedonia"
+ },
+ "MLI": {
+  "title": "Mali",
+  "url": "https://en.wikipedia.org/wiki/Mali"
+ },
+ "MLT": {
+  "title": "Malta",
+  "url": "https://en.wikipedia.org/wiki/Malta"
+ },
+ "MMR": {
+  "title": "Myanmar",
+  "url": "https://en.wikipedia.org/wiki/Myanmar"
+ },
  "MNE": {
   "title": "Montenegro",
   "url": "https://en.wikipedia.org/wiki/Montenegro"
+ },
+ "MNG": {
+  "title": "Mongolia",
+  "url": "https://en.wikipedia.org/wiki/Mongolia"
+ },
+ "MOZ": {
+  "title": "Mozambique",
+  "url": "https://en.wikipedia.org/wiki/Mozambique"
+ },
+ "MRT": {
+  "title": "Mauritania",
+  "url": "https://en.wikipedia.org/wiki/Mauritania"
+ },
+ "MSR": {
+  "title": "Montserrat",
+  "url": "https://en.wikipedia.org/wiki/Montserrat"
+ },
+ "MUS": {
+  "title": "Mauritius",
+  "url": "https://en.wikipedia.org/wiki/Mauritius"
+ },
+ "MWI": {
+  "title": "Malawi",
+  "url": "https://en.wikipedia.org/wiki/Malawi"
+ },
+ "MYS": {
+  "title": "Malaysia",
+  "url": "https://en.wikipedia.org/wiki/Malaysia"
+ },
+ "NAM": {
+  "title": "Namibia",
+  "url": "https://en.wikipedia.org/wiki/Namibia"
+ },
+ "NCL": {
+  "title": "New Caledonia",
+  "url": "https://en.wikipedia.org/wiki/New_Caledonia"
+ },
+ "NER": {
+  "title": "Niger",
+  "url": "https://en.wikipedia.org/wiki/Niger"
+ },
+ "NGA": {
+  "title": "Nigeria",
+  "url": "https://en.wikipedia.org/wiki/Nigeria"
+ },
+ "NIC": {
+  "title": "Nicaragua",
+  "url": "https://en.wikipedia.org/wiki/Nicaragua"
  },
  "NIR": {
   "title": "Northern Ireland",
@@ -175,13 +567,69 @@
   "title": "Norway",
   "url": "https://en.wikipedia.org/wiki/Norway"
  },
+ "NPL": {
+  "title": "Nepal",
+  "url": "https://en.wikipedia.org/wiki/Nepal"
+ },
+ "NZL": {
+  "title": "New Zealand",
+  "url": "https://en.wikipedia.org/wiki/New_Zealand"
+ },
+ "OMN": {
+  "title": "Oman",
+  "url": "https://en.wikipedia.org/wiki/Oman"
+ },
+ "PAK": {
+  "title": "Pakistan",
+  "url": "https://en.wikipedia.org/wiki/Pakistan"
+ },
+ "PAN": {
+  "title": "Panama",
+  "url": "https://en.wikipedia.org/wiki/Panama"
+ },
+ "PER": {
+  "title": "Peru",
+  "url": "https://en.wikipedia.org/wiki/Peru"
+ },
+ "PHL": {
+  "title": "Philippines",
+  "url": "https://en.wikipedia.org/wiki/Philippines"
+ },
+ "PNG": {
+  "title": "Papua New Guinea",
+  "url": "https://en.wikipedia.org/wiki/Papua_New_Guinea"
+ },
  "POL": {
   "title": "Poland",
   "url": "https://en.wikipedia.org/wiki/Poland"
  },
+ "PRI": {
+  "title": "Puerto Rico",
+  "url": "https://en.wikipedia.org/wiki/Puerto_Rico"
+ },
+ "PRK": {
+  "title": "North Korea",
+  "url": "https://en.wikipedia.org/wiki/North_Korea"
+ },
  "PRT": {
   "title": "Portugal",
   "url": "https://en.wikipedia.org/wiki/Portugal"
+ },
+ "PRY": {
+  "title": "Paraguay",
+  "url": "https://en.wikipedia.org/wiki/Paraguay"
+ },
+ "PSE": {
+  "title": "Palestine",
+  "url": "https://en.wikipedia.org/wiki/Palestine"
+ },
+ "PYF": {
+  "title": "Tahiti",
+  "url": "https://en.wikipedia.org/wiki/Tahiti"
+ },
+ "QAT": {
+  "title": "Qatar",
+  "url": "https://en.wikipedia.org/wiki/Qatar"
  },
  "ROU": {
   "title": "Romania",
@@ -191,13 +639,65 @@
   "title": "Russia",
   "url": "https://en.wikipedia.org/wiki/Russia"
  },
+ "RWA": {
+  "title": "Rwanda",
+  "url": "https://en.wikipedia.org/wiki/Rwanda"
+ },
+ "SAU": {
+  "title": "Saudi Arabia",
+  "url": "https://en.wikipedia.org/wiki/Saudi_Arabia"
+ },
  "SCO": {
   "title": "Scotland",
   "url": "https://en.wikipedia.org/wiki/Scotland"
  },
+ "SDN": {
+  "title": "Sudan",
+  "url": "https://en.wikipedia.org/wiki/Sudan"
+ },
+ "SEN": {
+  "title": "Senegal",
+  "url": "https://en.wikipedia.org/wiki/Senegal"
+ },
+ "SGP": {
+  "title": "Singapore",
+  "url": "https://en.wikipedia.org/wiki/Singapore"
+ },
+ "SLB": {
+  "title": "Solomon Islands",
+  "url": "https://en.wikipedia.org/wiki/Solomon_Islands"
+ },
+ "SLE": {
+  "title": "Sierra Leone",
+  "url": "https://en.wikipedia.org/wiki/Sierra_Leone"
+ },
+ "SLV": {
+  "title": "El Salvador",
+  "url": "https://en.wikipedia.org/wiki/El_Salvador"
+ },
+ "SMR": {
+  "title": "San Marino",
+  "url": "https://en.wikipedia.org/wiki/San_Marino"
+ },
+ "SOM": {
+  "title": "Somalia",
+  "url": "https://en.wikipedia.org/wiki/Somalia"
+ },
  "SRB": {
   "title": "Serbia",
   "url": "https://en.wikipedia.org/wiki/Serbia"
+ },
+ "SSD": {
+  "title": "South Sudan",
+  "url": "https://en.wikipedia.org/wiki/South_Sudan"
+ },
+ "STP": {
+  "title": "São Tomé and Príncipe",
+  "url": "https://en.wikipedia.org/wiki/S%C3%A3o_Tom%C3%A9_and_Pr%C3%ADncipe"
+ },
+ "SUR": {
+  "title": "Suriname",
+  "url": "https://en.wikipedia.org/wiki/Suriname"
  },
  "SVK": {
   "title": "Slovakia",
@@ -211,9 +711,73 @@
   "title": "Sweden",
   "url": "https://en.wikipedia.org/wiki/Sweden"
  },
+ "SWZ": {
+  "title": "Eswatini",
+  "url": "https://en.wikipedia.org/wiki/Eswatini"
+ },
+ "SYC": {
+  "title": "Seychelles",
+  "url": "https://en.wikipedia.org/wiki/Seychelles"
+ },
+ "SYR": {
+  "title": "Syria",
+  "url": "https://en.wikipedia.org/wiki/Syria"
+ },
+ "TCA": {
+  "title": "Turks and Caicos Islands",
+  "url": "https://en.wikipedia.org/wiki/Turks_and_Caicos_Islands"
+ },
+ "TCD": {
+  "title": "Chad",
+  "url": "https://en.wikipedia.org/wiki/Chad"
+ },
+ "TGO": {
+  "title": "Togo",
+  "url": "https://en.wikipedia.org/wiki/Togo"
+ },
+ "THA": {
+  "title": "Thailand",
+  "url": "https://en.wikipedia.org/wiki/Thailand"
+ },
+ "TJK": {
+  "title": "Tajikistan",
+  "url": "https://en.wikipedia.org/wiki/Tajikistan"
+ },
+ "TKM": {
+  "title": "Turkmenistan",
+  "url": "https://en.wikipedia.org/wiki/Turkmenistan"
+ },
+ "TLS": {
+  "title": "Timor-Leste",
+  "url": "https://en.wikipedia.org/wiki/Timor-Leste"
+ },
+ "TON": {
+  "title": "Tonga",
+  "url": "https://en.wikipedia.org/wiki/Tonga"
+ },
+ "TTO": {
+  "title": "Trinidad and Tobago",
+  "url": "https://en.wikipedia.org/wiki/Trinidad_and_Tobago"
+ },
+ "TUN": {
+  "title": "Tunisia",
+  "url": "https://en.wikipedia.org/wiki/Tunisia"
+ },
  "TUR": {
   "title": "Turkey",
   "url": "https://en.wikipedia.org/wiki/Turkey"
+ },
+ "TWN": {
+  "title": "Taiwan",
+  "url": "https://en.wikipedia.org/wiki/Taiwan"
+ },
+ "TZA": {
+  "title": "Tanzania",
+  "url": "https://en.wikipedia.org/wiki/Tanzania"
+ },
+ "UGA": {
+  "title": "Uganda",
+  "url": "https://en.wikipedia.org/wiki/Uganda"
  },
  "UKR": {
   "title": "Ukraine",
@@ -227,12 +791,60 @@
   "title": "United States",
   "url": "https://en.wikipedia.org/wiki/United_States"
  },
+ "UZB": {
+  "title": "Uzbekistan",
+  "url": "https://en.wikipedia.org/wiki/Uzbekistan"
+ },
+ "VCT": {
+  "title": "Saint Vincent and the Grenadines",
+  "url": "https://en.wikipedia.org/wiki/Saint_Vincent_and_the_Grenadines"
+ },
+ "VEN": {
+  "title": "Venezuela",
+  "url": "https://en.wikipedia.org/wiki/Venezuela"
+ },
+ "VGB": {
+  "title": "British Virgin Islands",
+  "url": "https://en.wikipedia.org/wiki/British_Virgin_Islands"
+ },
+ "VIR": {
+  "title": "United States Virgin Islands",
+  "url": "https://en.wikipedia.org/wiki/United_States_Virgin_Islands"
+ },
+ "VNM": {
+  "title": "Vietnam",
+  "url": "https://en.wikipedia.org/wiki/Vietnam"
+ },
+ "VUT": {
+  "title": "Vanuatu",
+  "url": "https://en.wikipedia.org/wiki/Vanuatu"
+ },
  "WLS": {
   "title": "Wales",
   "url": "https://en.wikipedia.org/wiki/Wales"
  },
+ "WSM": {
+  "title": "Samoa",
+  "url": "https://en.wikipedia.org/wiki/Samoa"
+ },
  "XKX": {
   "title": "Kosovo",
   "url": "https://en.wikipedia.org/wiki/Kosovo"
+ },
+ "YEM": {
+  "title": "Yemen",
+  "url": "https://en.wikipedia.org/wiki/Yemen"
+ },
+ "ZAF": {
+  "title": "South Africa",
+  "url": "https://en.wikipedia.org/wiki/South_Africa"
+ },
+ "ZMB": {
+  "title": "Zambia",
+  "url": "https://en.wikipedia.org/wiki/Zambia"
+ },
+ "ZWE": {
+  "title": "Zimbabwe",
+  "url": "https://en.wikipedia.org/wiki/Zimbabwe"
  }
 }
