@@ -6822,5 +6822,14 @@
     "capacity": "7,534",
     "league": "Gamma Ethniki",
     "website": "https://fcpasgiannina.gr/"
+  },
+  "1339": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/KF_Tirana",
+    "intro": "Klubi i Futbollit Tirana is an Albanian professional football club based in the country's capital city, Tirana, that competes in the Kategoria Superiore, the top tier of Albanian football. The men's football club is part of the multi-disciplinary sports club SK Tirana, and is the most successful in Albania, having won 57 major domestic trophies.",
+    "founded": "1920",
+    "stadium": "Selman Stërmasi Stadium",
+    "capacity": "12,500",
+    "league": "Albanian Superliga",
+    "website": "https://kftirana.al/"
   }
 }
