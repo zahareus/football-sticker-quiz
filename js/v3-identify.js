@@ -56,6 +56,19 @@
   function fail(err, a) { if (!SH.lost(err, a)) say(REFUSED[err.code] || 'Not sent. Try again', true); }
 
   SH.clubField(input, 'g1-clubs-all');
+  // A visitor is asked to sign in at the first try to type, not after typing a whole name (Victor 14.12.2026: the home
+  // "I know this one" brings visitors here). Tab still moves on. Back from Google, the field gets the focus.
+  function gate(e) {
+    if (SH.me || e.key === 'Tab') return;
+    try { if (localStorage.getItem('sb-rbmeslzlbsolkxnvesqb-auth-token')) return; } catch (x) { /* storage blocked: treat as a visitor */ } // session still loading: Send asks if it is gone
+    e.preventDefault();
+    if (document.activeElement !== input) input.focus(); // the dialog gives focus back to what had it: the field
+    SH.needMe(form, function () {});
+  }
+  input.addEventListener('pointerdown', gate);
+  input.addEventListener('keydown', gate);
+  input.addEventListener('beforeinput', gate); // Android keyboards send keydown "Unidentified", which does not stop the text
+  SH.handlers.guess = function (f) { f.querySelector('input').focus(); };
   var asked = ''; // a name that matches no club: ask once, send it as a new club on the second press
   input.addEventListener('input', function () { if (asked) { asked = ''; btn.textContent = 'Send'; say(''); } });
   form.addEventListener('submit', function (e) {

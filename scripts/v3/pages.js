@@ -760,6 +760,17 @@ export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map()
     const clubCards = [...byClub.keys()].sort((x, y) => counts.get(y) - counts.get(x) || x - y).slice(0, 6).map(id => { const c = clubOf(byClub.get(id)[0]);
         return collectionCard({ url: `/clubs/${id}.html`, iconUrl: c.icon_url, title: flagSpan(c.country) + escapeHtml(nfc(stripEmoji(c.name))), line: `Club, ${plural(counts.get(id), 'sticker')}`, stickers: byClub.get(id), icon: 'crest' }); });
 
+    // Help identify (Victor 14.12.2026): one sticker without a club, a new random one per visit (js/v3-home.js picks
+    // from the 24 newest); the first one is the no-JS frame. The button opens the sticker page, where the guess form is.
+    // No sticker without a club: the block is not there (DESIGN 7b, an empty block goes away).
+    const idf = newest.filter(s => !s.club_id && s.image_url).slice(0, 24).map(s => ({
+        id: s.id, img: toLocalImg(getDetailImageUrl(s.image_url)), city: nfc(cityName(s.location)), t: nfc(foundText(s)) }));
+    const idfLead = x => `${x.t ? `${escapeHtml(x.t)}. ` : ''}Name the club if you know it.`;
+    const i0 = idf[0];
+    const identifyBlock = i0 ? `<section aria-labelledby="h-idf" data-idf="${escapeHtml(JSON.stringify(idf))}"><div class="head"><h2 id="h-idf">Help identify</h2><a href="/identify/">See all</a></div>
+<div class="idf-h"><a class="tile idf-h-big" href="/stickers/${i0.id}.html"><img src="${i0.img}" alt="Sticker #${i0.id}, club unknown${i0.city ? `, ${escapeHtml(i0.city)}` : ''}" width="600" height="600" loading="lazy" decoding="async"><span class="t1">Club unknown</span><span class="t2">${escapeHtml(i0.city)}</span></a>
+<div class="idf-h-txt"><div><p class="idf-h-q">Which club is this?</p><p class="lead">${idfLead(i0)}</p></div><div><a class="btn btn--wide" href="/stickers/${i0.id}.html">I know this one</a></div></div></div></section>` : '';
+
     const website = {
         "@context": "https://schema.org", "@type": "WebSite", "name": "StickerHunt", "alternateName": "Football Sticker Database",
         "description": "The world's football sticker database. Identify football clubs from fan-spotted stickers, explore sticker culture by city and country.",
@@ -775,6 +786,7 @@ export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map()
         ROT_JSON: escapeHtml(JSON.stringify(rot)), ROT_FIRST: rotFirst,
         CITIES: citiesBlock,
         CLUBS: clubCards.length ? `<section aria-labelledby="h-clubs"><div class="head"><h2 id="h-clubs">Clubs</h2><a href="/collections/">See all</a></div><ul class="grid grid--c grid--row">${clubCards.join('')}</ul></section>` : '',
+        IDENTIFY: identifyBlock,
         FRESH_TILES: newest.slice(0, PAGE_SIZE).map(s => stickerTile(s, clubOf(s))).join(''),
     });
 }

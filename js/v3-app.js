@@ -257,7 +257,7 @@
     }).catch(function () { /* library or network down: the page stays as it is for a visitor */ });
   }
 
-  // ── Endless feed (DESIGN §5): the sticker grid of home "Fresh" and of club / country / city pages loads the next
+  // ── Endless feed (DESIGN §5): the sticker grid of home "Newest" and of club / country / city pages loads the next
   // stickers as it scrolls; the numbered pages stay in the HTML for crawlers and no-JS. Every feed is newest first
   // (id desc), so "id below the lowest shown" continues any page, 2+ included, with no offsets and no duplicates.
   (function () {
@@ -273,6 +273,8 @@
     var low = function () { var m = Infinity; ul.querySelectorAll('a.tile[href^="/stickers/"]').forEach(function (a) { var n = +a.getAttribute('href').replace(/\D+/g, ''); if (n < m) m = n; }); return m; };
     if (!isFinite(low())) return;
     var STEP = 24, busy = false, done = false, p = SH.el('p', 'loader', 'More stickers load as you scroll'), io, names = {};
+    // Home stops at 200 stickers so the footer can be reached (Victor 14.12.2026); collection pages stay endless.
+    var CAP = home ? 200 : Infinity, shown = function () { return ul.querySelectorAll('a.tile').length; };
     function tile(x) {
       var li = SH.el('li'), a = SH.el('a', 'tile'); a.href = '/stickers/' + x.id + '.html';
       var club = x.clubs ? SH.noFlag(x.clubs.name) : 'Club unknown', cc = x.clubs ? String(x.clubs.country || '').toUpperCase() : '';
@@ -284,14 +286,17 @@
       li.appendChild(a); return li;
     }
     function more() {
-      if (busy || done) return; busy = true;
+      if (busy || done) return;
+      var n = Math.min(STEP, CAP - shown());
+      if (n <= 0) { done = true; p.remove(); if (io) io.disconnect(); return; }
+      busy = true;
       var sel = t === 'country' ? 'id,image_url,location,clubs!inner(name,country)' : 'id,image_url,location,clubs(name,country)';
       SH.index().then(function (items) { items.forEach(function (x) { if (x.k === 'country') names[x.key] = x.name; }); }, function () {}).then(function () { // SH.index is defined further down: call it only here
-        return SH.get('stickers?select=' + sel + '&status=eq.approved' + filter + '&id=lt.' + low() + '&order=id.desc&limit=' + STEP);
+        return SH.get('stickers?select=' + sel + '&status=eq.approved' + filter + '&id=lt.' + low() + '&order=id.desc&limit=' + n);
       }).then(function (rows) {
         rows.forEach(function (x) { ul.appendChild(tile(x)); });
         busy = false;
-        if (rows.length < STEP) { done = true; p.remove(); if (io) io.disconnect(); } // the end: nothing after it (DESIGN)
+        if (rows.length < n || shown() >= CAP) { done = true; p.remove(); if (io) io.disconnect(); } // the end: nothing after it (DESIGN)
       }, function () {
         busy = false; p.textContent = ''; var b = SH.el('button', 'linkbtn', 'Try again'); b.type = 'button';
         p.appendChild(document.createTextNode('Stickers did not load. ')); p.appendChild(b);

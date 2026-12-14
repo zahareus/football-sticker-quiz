@@ -151,3 +151,16 @@
     map.setView([p.la, p.lo], 12); open(p);
   });
 })();
+
+// Help identify: a random sticker without a club on each visit (the HTML holds up to 24; the first one is the no-JS frame).
+(function () {
+  var box = document.querySelector('[data-idf]'); if (!box) return;
+  var all; try { all = JSON.parse(box.dataset.idf); } catch (e) { return; }
+  if (!all || all.length < 2) return;
+  var x = all[Math.floor(Math.random() * all.length)], url = '/stickers/' + x.id + '.html';
+  var img = box.querySelector('.idf-h-big img'), lead = box.querySelector('.idf-h-txt .lead');
+  img.src = x.img; img.alt = 'Sticker #' + x.id + ', club unknown' + (x.city ? ', ' + x.city : '');
+  box.querySelector('.idf-h-big .t2').textContent = x.city || '';
+  lead.textContent = (x.t ? x.t + '. ' : '') + 'Name the club if you know it.';
+  box.querySelectorAll('.idf-h a[href^="/stickers/"]').forEach(function (a) { a.href = url; });
+})();
