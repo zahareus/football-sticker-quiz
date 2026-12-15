@@ -6867,5 +6867,32 @@
     "capacity": "11,067",
     "league": "Liga II",
     "website": "http://www.fcbihor.ro/"
+  },
+  "1349": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SK_Austria_Klagenfurt_(2007)",
+    "intro": "Sportklub Austria Klagenfurt is an Austrian professional football club based in the Carinthian capital Klagenfurt. The club currently compete in the Austrian Regionalliga, following relegation from the 2.",
+    "founded": "2007",
+    "stadium": "Wörthersee Stadion",
+    "capacity": "32,000",
+    "league": "Austrian Football Second League",
+    "website": "https://www.skaustriaklagenfurt.at/"
+  },
+  "1351": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FSV_Frankfurt",
+    "intro": "Fußballsportverein Frankfurt 1899 e.V., commonly known as simply FSV Frankfurt and known as simply Frankfurt, is a German association football club based in the Bornheim district of Frankfurt am Main, Hessen and founded in 1899. FSV Frankfurt formerly fielded a rather successful women's team, which was disbanded in 2006..",
+    "founded": "1899",
+    "stadium": "Stadion am Bornheimer Hang",
+    "capacity": "12,542",
+    "league": "2. Bundesliga",
+    "website": "https://www.fsv-frankfurt.de/"
+  },
+  "1352": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/NK_Iskra_Bugojno",
+    "intro": "NK Iskra, commonly known as Iskra Bugojno or just Iskra (meaning \"spark\" in Bosnian) is a professional association football club from the town of Bugojno that is situated in central Bosnia and Herzegovina. Iskra plays its home matches on the Jaklić Stadium which has a capacity of 12,000 seats..",
+    "founded": "1946",
+    "stadium": null,
+    "capacity": null,
+    "league": "First League of the Federation of Bosnia and Herzegovina",
+    "website": null
   }
 }
