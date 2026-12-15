@@ -6831,5 +6831,41 @@
     "capacity": "12,500",
     "league": "Albanian Superliga",
     "website": "https://kftirana.al/"
+  },
+  "1341": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SG_Wattenscheid_09",
+    "intro": "SG Wattenscheid 09 is a German association football club located in Wattenscheid, Bochum, North Rhine-Westphalia. The club claimed an official founding date of 18 September 1909 as Ballspiel-Verein Wattenscheid out of the merger of two earlier sides known as BV Sodalität der Wattenscheid and BV Teutonia Wattenscheid.\nOn 23 October 2019, the club filed for bankruptcy and retired from the 2019–20 Regionalliga West season, so it was relegated to the Oberliga Westfalen..",
+    "founded": "1909",
+    "stadium": "Lohrheidestadion",
+    "capacity": "16,233",
+    "league": "Oberliga Westfalen",
+    "website": "https://sgwattenscheid09.de/"
+  },
+  "1342": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SKN_St._P%C3%B6lten",
+    "intro": "Sportklub Niederösterreich St. Pölten is an Austrian football club from Sankt Pölten, capital of the Austrian state of Lower Austria.",
+    "founded": "2000",
+    "stadium": "NV Arena",
+    "capacity": "8,000",
+    "league": "Austrian Football Second League",
+    "website": "https://www.skn-stpoelten.at/"
+  },
+  "1344": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SK_Vorw%C3%A4rts_Steyr",
+    "intro": "SK Vorwärts Steyr is an Austrian association football club based in Steyr. It was founded in 1919.",
+    "founded": "1919",
+    "stadium": "Vorwärts Stadium",
+    "capacity": "6,000",
+    "league": "Austrian Regional League",
+    "website": "http://www.vorwaerts-steyr.at/"
+  },
+  "1345": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_Bihor_Oradea_(1958)",
+    "intro": "Fotbal Club Bihor Oradea (Romanian pronunciation: [biˈhor oˈrade̯a]), commonly known as Bihor Oradea or simply as FC Bihor, was a Romanian professional football club based in Oradea, Bihor County.\nIt was founded under the name of Crișul Oradea in April 1958 and from 1963 it continued the football tradition of the city, following the dissolution of Club Atletic Oradea. In the 57 seasons spent in the Romanian football league system, FC Bihor played 18 seasons in the first division, 39 seasons in the second league, and only 5 seasons in the lower leagues, respectively 4 in the Liga III and only one season, its first, in the fourth tier.",
+    "founded": "1958",
+    "stadium": "Stadionul Iuliu Bodola",
+    "capacity": "11,067",
+    "league": "Liga II",
+    "website": "http://www.fcbihor.ro/"
   }
 }
