@@ -169,10 +169,9 @@ jobs:
             ran)
               if [ "${FAILED:-0}" != "0" ]; then
                 TEXT=$(printf '⚠️ <b>StickerHunt — нічний свіп карт із помилками</b>\nМіста: %s\nОновлено сторінок: <b>%s</b>, впало: <b>%s</b>\n<a href="%s">Лог GitHub Actions →</a>' "${CITIES}" "${PAGES}" "${FAILED}" "${RUN_URL}")
-              elif [ "$HAS_CHANGES" = "true" ]; then
-                TEXT=$(printf '🗺 <b>StickerHunt — карти міст оновлено</b>\nМіста: %s\nПерегенеровано сторінок: <b>%s</b>' "${CITIES}" "${PAGES}")
               else
-                TEXT=$(printf '🗺 <b>StickerHunt — нічний свіп карт</b>\nМіста: %s\nПерегенеровано сторінок: <b>%s</b>, змін у контенті не було.' "${CITIES}" "${PAGES}")
+                # Victor 15.12.2026: a successful sweep is not worth a message; only errors and the idle line go out
+                echo "Sweep OK (${PAGES} pages: ${CITIES}), no Telegram message."; exit 0
               fi
               ;;
             *)
