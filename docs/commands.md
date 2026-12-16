@@ -33,6 +33,33 @@ node generate-city-pages.js
 node generate-static-pages.js --homepage-only
 ```
 
+## Blog
+
+A post is one file `content/blog/<slug>.md` (slug: lowercase letters, digits, hyphens; it becomes `/blog/<slug>.html`).
+
+```
+---
+title: Cat treats, owls and a wall in Munich
+lead: One line under the title; also the meta description unless "description:" is set.
+date: 2026-12-14
+author: Victor Z.
+cover: 5297
+cover_alt: Optional alt text of the cover photo
+draft: true
+---
+A paragraph. Blank line between paragraphs. [Links](/clubs/1364.html), **bold**, *italic*.
+
+## A heading inside the post
+
+::: stickers 5299 5298 5293 | Caption under the strip (optional)
+```
+
+- `cover` = id of an approved sticker. It is the big square photo under the title, the tile in lists, and the source of "In this post" (the sticker, its club, city, country and hunter with counts).
+- `::: stickers <ids> | caption` on its own line = a strip of sticker tiles, three in a row. Any approved ids; an unknown or unapproved id stops the run (no half pages).
+- `draft: true` = not built. Remove the line to publish.
+- Preview locally: `node scripts/generate-blog.js --out preview-v3` (then open `preview-v3/blog/`; `preview-v3/` is gitignored).
+- Turning on (once): uncomment the `generate-blog.js` line in `generate-static-pages.js` (`--homepage-only` branch) and add a Blog link to the footer. Home block (three newest posts between Help identify and Newest): `BLOG_ON_HOME = true` in `scripts/v3/build.js`.
+
 ## Image Optimization
 
 ```bash
