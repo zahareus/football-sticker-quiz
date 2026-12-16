@@ -33,4 +33,10 @@ He had a kind of love-hate relationship with club president Hannes Kartnig. When
 
 He went on to coach in Japan, survived a severe stroke and came back to live in Graz, which he called his second home. In 2009, for the club's centenary, Sturm's members voted him coach of the century. Since July 2023 the square in front of the stadium in Graz has carried the name of Ivica Osim.
 
-The sticker, found in Vienna in July 2025, carries the same portrait as the gift for his 75th birthday, with the word "Nordkurve", the north stand. It still puts his face on lampposts, three years after those floodlights went out.
+The sticker, found in Vienna in July 2025, carries the same portrait as the gift for his 75th birthday, with the word "Nordkurve", the north stand.
+
+Another one turned up in Nantes in October 2024, on a railing above the river: Osim with his arm flung out, the year 1909 and the words "VOLIMO TE". In his native language that means "We love you".
+
+::: stickers 3155 | Sticker #3155, Nantes, October 2024
+
+The north stand still puts his face on lampposts and railings far from Graz, three years after those floodlights went out.
