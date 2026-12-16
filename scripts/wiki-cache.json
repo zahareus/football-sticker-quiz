@@ -6912,5 +6912,50 @@
     "capacity": null,
     "league": "Serie B",
     "website": "http://www.carraresecalcio1908.it/"
+  },
+  "1356": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Imolese_Calcio_1919",
+    "intro": "Imolese Calcio 1919 is a professional football club based in Imola, Emilia-Romagna, that currently plays in Eccellenza Emilia-Romagna. Their home pitch, Romeo Galli Stadium, is located inside the Autodromo Enzo e Dino Ferrari to the left of the curving frontstretch before the Variante Tamburello..",
+    "founded": "1919",
+    "stadium": null,
+    "capacity": null,
+    "league": "Serie D",
+    "website": "http://www.imolesecalcio1919.it/"
+  },
+  "1357": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_DAC_1904_Dunajsk%C3%A1_Streda",
+    "intro": "FC DAC 1904 is a Slovak professional football club based in Dunajská Streda which competes in the Slovak First Football League. In the 2007–08 season, they were the west group champions of the Slovak Third League.",
+    "founded": "1904",
+    "stadium": "MOL Aréna",
+    "capacity": "16,410",
+    "league": "Slovak First Football League",
+    "website": "http://www.fcdac1904.com/"
+  },
+  "1358": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FK_Rad",
+    "intro": "FK Rad (Serbian Cyrillic: ФК Рад) is a football club based in Banjica, Belgrade, Serbia. They compete in the Belgrade Zone League, the fourth tier of the national league system.",
+    "founded": "1958",
+    "stadium": "Stadion Kralj Petar I",
+    "capacity": "6,000",
+    "league": "Serbian First League",
+    "website": "http://www.fcrad.co.rs/"
+  },
+  "1359": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/KFC_Uerdingen_05",
+    "intro": "KFC Uerdingen 05 is a German football club in the Uerdingen district of the city of Krefeld, North Rhine-Westphalia. The former Bundesliga side, which had its greatest successes in the 1980s, plays in the fifth-level Oberliga Niederrhein after withdrawing from their Regionalliga group in 2025.\n\n.",
+    "founded": "1905",
+    "stadium": "Grotenburg-Stadion",
+    "capacity": "34,500",
+    "league": null,
+    "website": "https://www.kfc-uerdingen.de/"
+  },
+  "1362": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Bonner_SC",
+    "intro": "Bonner SC is a German association football club based in Bonn. The club was formed in 1965 through the merger of Bonner FV and Tura Bonn.",
+    "founded": "1965",
+    "stadium": "Sportpark Nord",
+    "capacity": "10,164",
+    "league": "Regionalliga West",
+    "website": "https://www.bonner-sc.de/"
   }
 }
