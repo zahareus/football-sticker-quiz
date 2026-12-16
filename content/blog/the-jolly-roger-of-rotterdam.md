@@ -1,7 +1,8 @@
 ---
 title: The Jolly Roger of Rotterdam
 lead: A pirate flag usually has a skull over crossed bones. On this sticker the skull is Arne Slot's bald head, and it is laughing.
-date: 2026-12-16
+date: 2026-12-17
+time: 00:01
 author: DUCKwood
 cover: 5142
 cover_alt: Feyenoord sticker with Arne Slot's laughing head over crossed sabres and the year 1908

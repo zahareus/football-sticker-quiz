@@ -2,6 +2,7 @@
 title: Your hate = our love
 lead: The purple Freud sticker started as someone else's graffiti on the Danube Canal. Somebody wished Austria Wien death, and Austria fans rewrote two words and took the slogan for themselves.
 date: 2026-12-16
+time: 23:41
 author: DUCKwood
 cover: 5250
 cover_alt: FK Austria Wien sticker with a violet portrait of Sigmund Freud and the words Koks und Hasch dem FAK

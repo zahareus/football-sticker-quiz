@@ -20,6 +20,12 @@ describe('home: Blog block', () => {
         const hrefs = [...html.slice(blog, fresh).matchAll(/href="\/blog\/([a-z]+)\.html"/g)].map(m => m[1]);
         expect(hrefs).toEqual(['b', 'c', 'a']);
     });
+    it('orders same-day posts by time, newest first', () => {
+        const at = (slug, time) => { const p = post(slug, '2026-12-16', 10); p.meta.time = time; return p; };
+        const html = home([at('a', '23:14'), at('c', '23:50'), at('b', '23:30')]);
+        const hrefs = [...html.slice(html.indexOf('id="h-blog"'), html.indexOf('id="h-new"')).matchAll(/href="\/blog\/([a-z]+)\.html"/g)].map(m => m[1]);
+        expect(hrefs).toEqual(['c', 'b', 'a']);
+    });
 });
 
 describe('post', () => {

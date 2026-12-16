@@ -2,6 +2,7 @@
 title: Fight like your fans
 lead: A sticker on an Istanbul road sign, a mural, a press photo. All three carry the same punch from one Sunday night in Trabzon.
 date: 2026-12-16
+time: 23:14
 author: DUCKwood
 cover: 3429
 cover_alt: Fenerbahçe sticker with the words Ananızı laciverte boyadık and Bright Osayi-Samuel mid-punch, on a road sign in Istanbul

@@ -635,6 +635,7 @@ export function parsePost(src) {
     const meta = Object.fromEntries(m[1].split('\n').filter(l => l.includes(':')).map(l => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]));
     for (const k of ['title', 'lead', 'date']) if (!meta[k]) throw new Error(`post front matter misses "${k}"`);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(meta.date)) throw new Error(`post date must be YYYY-MM-DD, got "${meta.date}"`);
+    if (meta.time && !/^\d{2}:\d{2}$/.test(meta.time)) throw new Error(`post time must be HH:MM, got "${meta.time}"`);
     return { meta, body: m[2] };
 }
 
@@ -672,6 +673,8 @@ export function mdToHtml(md, stickersById, clubsById, photos = new Map()) {
 }
 
 const postDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+// same-day posts are ordered by the optional `time: HH:MM` front-matter field
+const newestFirst = (a, b) => (b.meta.date + (b.meta.time || '')).localeCompare(a.meta.date + (a.meta.time || ''));
 const postCard = p => `<li><a class="pcard" href="/blog/${p.slug}.html"><img src="${getThumbnailUrl(p.cover.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async"><h3><span>${escapeHtml(nfc(p.meta.title))}</span></h3><span class="t2">${postDate(p.meta.date)}</span></a></li>`;
 
 /**
@@ -716,7 +719,7 @@ export function renderBlogPostV3({ post, posts, stickersById, clubsById, inPost 
     const minutes = Math.max(1, Math.round(words / 200));
     const author = meta.author || 'StickerHunt';
     const img = post.cover ? cleanTrailingQuery(getOptimizedImageUrl(post.cover.image_url)) : 'https://stickerhunt.club/metash.png';
-    const next = posts.filter(p => p.slug !== slug).sort((a, b) => b.meta.date.localeCompare(a.meta.date)).slice(0, 3);
+    const next = posts.filter(p => p.slug !== slug).sort((a, b) => newestFirst(a, b)).slice(0, 3);
     const schema = { "@context": "https://schema.org", "@type": "BlogPosting", "headline": meta.title, "description": meta.description || meta.lead,
         "datePublished": meta.date, "dateModified": meta.updated || meta.date, "image": img, "url": canonicalUrl, "mainEntityOfPage": canonicalUrl,
         "author": meta.author ? { "@type": "Person", "name": meta.author } : { "@type": "Organization", "name": "StickerHunt", "url": BASE_URL },
@@ -738,7 +741,7 @@ export function renderBlogPostV3({ post, posts, stickersById, clubsById, inPost 
 }
 
 export function renderBlogListV3({ posts }) {
-    const sorted = posts.slice().sort((a, b) => b.meta.date.localeCompare(a.meta.date));
+    const sorted = posts.slice().sort((a, b) => newestFirst(a, b));
     const titleRaw = 'Blog | StickerHunt';
     const descriptionRaw = 'Stories behind football stickers found on the street: cities, clubs, away days and the people who make them.';
     return replacePlaceholders(loadPage('blog-list.html'), common({
@@ -813,7 +816,7 @@ export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map()
 <div class="idf-h-txt"><div><p class="idf-h-q">Which club is this?</p><p class="lead">${idfLead(i0)}</p></div><div><a class="btn btn--wide" href="/stickers/${i0.id}.html">I know this one</a></div></div></div></section>` : '';
 
     // Blog (Victor 16.12.2026, variant A): the three newest posts, between Help identify and Newest. No posts, no block.
-    const latest = posts.filter(p => p.cover?.image_url).sort((a, b) => b.meta.date.localeCompare(a.meta.date)).slice(0, 3);
+    const latest = posts.filter(p => p.cover?.image_url).sort((a, b) => newestFirst(a, b)).slice(0, 3);
     const blogBlock = latest.length ? `<section aria-labelledby="h-blog"><div class="head"><h2 id="h-blog">Blog</h2><a href="/blog/">See all</a></div><ul class="posts">${latest.map(postCard).join('')}</ul></section>` : '';
 
     const website = {

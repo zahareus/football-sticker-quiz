@@ -2,6 +2,7 @@
 title: If you must shout, shout for our club
 lead: A red sticker on a Munich lamppost quotes a 1980 song and shows Uli Hoeneß mid-shout. Between the song and the photo lie twenty-seven years and one November evening.
 date: 2026-12-16
+time: 23:30
 author: DUCKwood
 cover: 5282
 cover_alt: FC Bayern sticker with Uli Hoeneß shouting and the words Wennst scho schrein muast, geh hoid mid und schrei für mein Verein

@@ -2,6 +2,7 @@
 title: The monastery boy
 lead: Athens, 25 May 1983. Felix Magath scores the only goal of the European Cup final, and Hamburg become the best club in Europe. His coach once said nothing would ever come of him.
 date: 2026-12-16
+time: 23:50
 author: DUCKwood
 cover: 5167
 cover_alt: Hamburger SV sticker of Felix Magath lifting the European Cup, with the words Athen 1983
