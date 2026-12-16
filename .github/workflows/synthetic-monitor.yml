@@ -38,6 +38,11 @@ jobs:
           node-version: '20'
           cache: npm
       - run: npm ci
+      # synthetic-monitor imports scripts/seo-helpers.js, which needs
+      # @supabase/supabase-js from scripts/package.json (same as test.yml).
+      - name: Install scripts deps
+        working-directory: ./scripts
+        run: npm install
       - run: npx playwright install --with-deps chromium
       # On a code push, give Vercel time to build & deploy before we check prod,
       # otherwise we'd test the old (or mid-deploy) version and false-alarm.
