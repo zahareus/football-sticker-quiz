@@ -878,6 +878,8 @@
         var wrap = SH.el('span'); wrap.style.position = 'relative'; wrap.style.display = 'block'; // ponytail: inline, so v3.css (hashed into every page) stays as it is
         img.replaceWith(wrap); wrap.appendChild(img);
         var b = SH.el('span', 'col-flag num', String(n)); b.style.fontWeight = '700'; b.setAttribute('aria-hidden', 'true');
+        b.style.paddingTop = '0.2em'; // Epilogue digits sit 2 px above the line-box centre (measured 16.12); text-box does nothing on a flex box
+        if (!n) { b.style.background = 'var(--color-ink)'; b.style.color = 'var(--color-paper)'; } // nobody has tried yet: inverted (Victor 16.12)
         wrap.appendChild(b);
         a.appendChild(SH.el('span', 'visually-hidden', n === 1 ? ', 1 club named' : ', ' + n + ' clubs named'));
       });
