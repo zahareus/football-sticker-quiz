@@ -450,6 +450,14 @@ img.colimg { display: block; width: 100%; height: 100%; object-fit: cover; paddi
 .st-cur[hidden], .st-dot[hidden], .st-tip[hidden] { display: none; }
 .st-line { fill: none; stroke: var(--color-ink); stroke-width: 2; stroke-linejoin: round; }
 .st-area { fill: var(--color-paper-3); }
+/* 16.12: second series = unique clubs, dashed ink; the area sits under stickers, or under clubs when they are alone */
+.st-chips { margin: 0 0 var(--space-md); }
+.st-chips .chip { display: inline-flex; align-items: center; gap: var(--space-xs); }
+.st-sw { width: 18px; border-top: 2px solid currentColor; }
+.st-sw--c { border-top-style: dashed; }
+.st-line.st-c { stroke-dasharray: 5 4; }
+.st-dot--c { background: var(--color-paper); box-shadow: inset 0 0 0 2px var(--color-ink); }
+.st-chart:not(.no-s) .st-area.st-c, .st-chart.no-s .st-s, .st-chart.no-c .st-c { display: none; }
 .st-axis { position: relative; height: 24px; font-size: var(--text-xs); color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .st-axis span { position: absolute; top: 4px; transform: translateX(-50%); }
 .st-chart figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); max-width: 60ch; }
