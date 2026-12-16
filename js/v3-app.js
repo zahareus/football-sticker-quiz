@@ -861,6 +861,29 @@
     }).catch(function () {});
   });
 
+  // Help identify list: how many different clubs people named for each sticker, in the round mark collections use
+  // (Victor 16.12). Live, like the guesses on a sticker page: never baked into HTML.
+  (function () {
+    if (location.pathname.indexOf('/identify/') !== 0) return;
+    var tiles = {};
+    document.querySelectorAll('a.tile[href^="/stickers/"]').forEach(function (a) { tiles[parseInt(a.getAttribute('href').slice(10), 10)] = a; });
+    var ids = Object.keys(tiles);
+    if (!ids.length) return;
+    SH.get('guesses?select=sticker_id,name_key&sticker_id=in.(' + ids.join(',') + ')').then(function (rows) {
+      var keys = {};
+      rows.forEach(function (g) { (keys[g.sticker_id] = keys[g.sticker_id] || {})[g.name_key] = 1; });
+      ids.forEach(function (id) {
+        var a = tiles[id], img = a.querySelector('img'), n = Object.keys(keys[id] || {}).length;
+        if (!img) return;
+        var wrap = SH.el('span'); wrap.style.position = 'relative'; wrap.style.display = 'block'; // ponytail: inline, so v3.css (hashed into every page) stays as it is
+        img.replaceWith(wrap); wrap.appendChild(img);
+        var b = SH.el('span', 'col-flag num', String(n)); b.style.fontWeight = '700'; b.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(b);
+        a.appendChild(SH.el('span', 'visually-hidden', n === 1 ? ', 1 club named' : ', ' + n + ' clubs named'));
+      });
+    }).catch(function () { /* no marks: the list still works */ });
+  })();
+
   // Every action button is a plain link in the HTML (it works without JS); here it becomes an action.
   document.addEventListener('click', function (e) {
     var a = e.target.closest('[data-action],[data-auth]');
