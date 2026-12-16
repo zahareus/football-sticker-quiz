@@ -1518,8 +1518,8 @@ async function generateAllPages() {
             buildAppPages(); // browser-drawn pages (add.html…): shell only, no data
             console.log('\n🗂  Generating /collections/ + search-index.json (v3)...');
             try { await buildCollections(); } catch (e) { console.error('❌', e.message); process.exitCode = 1; } // old files stay; the rest still runs
-            // Blog: hidden until the first posts (Victor 30.11) — no link, not generated. Turn on: uncomment + footer link.
-            // execFileSync('node', [join(__dirname, 'generate-blog.js')], { stdio: 'inherit' });
+            // Blog: on since 16.12.2026 (first post). A failure keeps the old blog/ files and must not stop the sitemaps.
+            try { execFileSync('node', [join(__dirname, 'generate-blog.js')], { stdio: 'inherit' }); } catch (e) { console.error('❌ blog:', e.message); process.exitCode = 1; }
 
             console.log('\n📋 Generating sitemaps...');
             await generateSitemaps(stickers, clubs, Object.keys(clubsByCountry));
