@@ -638,16 +638,26 @@ export function parsePost(src) {
     return { meta, body: m[2] };
 }
 
-// ponytail: a small Markdown subset (## headings, paragraphs, [links](/x), **bold**, *italic*, and
-// "::: stickers 1 2 3 | caption" strips). Posts are written by us; a full parser lands when a post needs more.
+// ponytail: a small Markdown subset (## headings, paragraphs, [links](/x), **bold**, *italic*,
+// "::: stickers 1 2 3 | caption" strips and "::: photo /blog/img/x.webp | caption" pictures). Posts are written by us; a full parser lands when a post needs more.
 const inline = t => escapeHtml(t)
     .replace(/\[([^\]]+)\]\(((?:\/|https:\/\/)[^)\s"]*)\)/g, '<a href="$2">$1</a>')
     .replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>')
     .replace(/\*([^*]+)\*/g, '<i>$1</i>');
-export function mdToHtml(md, stickersById, clubsById) {
+export const PHOTO_SRC = /^\/blog\/img\/[a-z0-9-]+\.(?:webp|jpg|png)$/;
+// photos: Map src → { width, height } (generate-blog.js reads them from the files, so the page does not jump)
+export function mdToHtml(md, stickersById, clubsById, photos = new Map()) {
     return md.trim().split(/\n{2,}/).map(block => {
         const b = block.trim();
         if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`;
+        const ph = /^::: photo (\S+)\s*\|\s*(.+)$/.exec(b);
+        if (ph) { // a photo that is not a sticker (a match, a mural): its own shape, a caption with the source is required
+            const [, src, cap] = ph, size = photos.get(src);
+            if (!PHOTO_SRC.test(src) || !size) throw new Error(`photo ${src}: must be /blog/img/<name>.webp|jpg|png and exist`);
+            const alt = cap.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*/g, '');
+            return `<figure><img src="${src}" alt="${escapeHtml(alt)}" width="${size.width}" height="${size.height}" loading="lazy" decoding="async"><figcaption>${inline(cap)}</figcaption></figure>`;
+        }
+        if (b.startsWith('::: ') && !/^::: stickers /.test(b)) throw new Error(`unknown or broken block: ${b.slice(0, 60)}`); // a wrapped caption must not leak as text
         const st = /^::: stickers ([\d ,]+)(?:\|(.*))?$/.exec(b);
         if (st) {
             const tiles = st[1].split(/[ ,]+/).filter(Boolean).map(Number).map(id => {
@@ -698,10 +708,10 @@ function inPostRows(ctx) {
  * posts: [{ slug, meta, body, cover (sticker or null) }] — published only, any order.
  * ctx for one post: { post, posts, stickersById, clubsById, inPost (see inPostRows) | null }
  */
-export function renderBlogPostV3({ post, posts, stickersById, clubsById, inPost = null }) {
+export function renderBlogPostV3({ post, posts, stickersById, clubsById, inPost = null, photos }) {
     const { meta, slug } = post;
     const canonicalUrl = `${BASE_URL}/blog/${slug}.html`;
-    const html = mdToHtml(post.body, stickersById, clubsById);
+    const html = mdToHtml(post.body, stickersById, clubsById, photos);
     const words = post.body.split(/\s+/).filter(w => /\w/.test(w)).length;
     const minutes = Math.max(1, Math.round(words / 200));
     const author = meta.author || 'StickerHunt';

@@ -9,7 +9,8 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, unlink
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient } from './seo-helpers.js';
-import { parsePost, renderBlogPostV3, renderBlogListV3 } from './v3/pages.js';
+import { parsePost, renderBlogPostV3, renderBlogListV3, PHOTO_SRC } from './v3/pages.js';
+import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
@@ -63,10 +64,19 @@ for (const p of posts) {
     };
 }
 
+// "::: photo /blog/img/x.webp | caption": sizes from the files (in the repo's blog/img/, committed with the post).
+const photos = new Map();
+for (const p of posts) for (const m of p.body.matchAll(/^::: photo (\S+)/gm)) {
+    const src = m[1];
+    if (!PHOTO_SRC.test(src) || !existsSync(join(ROOT, src))) throw new Error(`${p.slug}: photo ${src} must be /blog/img/<name>.webp|jpg|png and exist`);
+    const { width, height } = await sharp(join(ROOT, src)).metadata();
+    photos.set(src, { width, height });
+}
+
 mkdirSync(OUT, { recursive: true });
 const keep = new Set(['index.html']);
 for (const post of posts) {
-    writeFileSync(join(OUT, `${post.slug}.html`), renderBlogPostV3({ post, posts, stickersById, clubsById, inPost: post.inPost }));
+    writeFileSync(join(OUT, `${post.slug}.html`), renderBlogPostV3({ post, posts, stickersById, clubsById, inPost: post.inPost, photos }));
     keep.add(`${post.slug}.html`);
 }
 writeFileSync(join(OUT, 'index.html'), renderBlogListV3({ posts }));

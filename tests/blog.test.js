@@ -41,3 +41,16 @@ describe('post', () => {
         expect(renderBlogPostV3({ post: p, posts: [p], stickersById: new Map(), clubsById: new Map() })).not.toContain('id="p-in"');
     });
 });
+
+describe('post: ::: photo', () => {
+    const photos = new Map([['/blog/img/a-b.webp', { width: 800, height: 600 }]]);
+    it('renders a figure with size, lazy load and caption', () => {
+        const html = mdToHtml('::: photo /blog/img/a-b.webp | A [link](/x) caption', new Map(), new Map(), photos);
+        expect(html).toContain('<img src="/blog/img/a-b.webp" alt="A link caption" width="800" height="600" loading="lazy"');
+        expect(html).toContain('<figcaption>');
+    });
+    it('throws on an unknown or outside photo', () => {
+        expect(() => mdToHtml('::: photo /blog/img/nope.webp | x', new Map(), new Map(), photos)).toThrow();
+        expect(() => mdToHtml('::: photo https://evil.example/a.webp | x', new Map(), new Map(), photos)).toThrow();
+    });
+});
