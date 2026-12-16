@@ -29,12 +29,12 @@ for (const p of posts) {
 }
 const sb = createSupabaseClient();
 const { data: stickers, error } = ids.size
-    ? await sb.from('stickers').select('id, club_id, image_url, location').in('id', [...ids]).eq('status', 'approved')
+    ? await sb.from('stickers').select('id, club_id, image_url, location, found, author_id, city_slug').in('id', [...ids]).eq('status', 'approved')
     : { data: [], error: null };
 if (error) throw error;
 const stickersById = new Map(stickers.map(s => [s.id, s]));
 const clubIds = [...new Set(stickers.map(s => s.club_id).filter(Boolean))];
-const { data: clubs, error: e2 } = clubIds.length ? await sb.from('clubs').select('id, name, country').in('id', clubIds) : { data: [], error: null };
+const { data: clubs, error: e2 } = clubIds.length ? await sb.from('clubs').select('id, name, country, icon_url').in('id', clubIds) : { data: [], error: null };
 if (e2) throw e2;
 const clubsById = new Map(clubs.map(c => [c.id, c]));
 for (const p of posts) {
@@ -43,10 +43,30 @@ for (const p of posts) {
     if (!p.cover) throw new Error(`${p.slug}: cover sticker ${p.meta.cover} not found or not approved`);
 }
 
+// "In this post": the cover sticker's collections with their counts, as on the sticker page (approved only).
+const count = async q => { const { count: n, error: e } = await q.eq('status', 'approved'); if (e) throw e; return n; };
+const head = () => sb.from('stickers').select('id', { count: 'exact', head: true });
+for (const p of posts) {
+    const s = p.cover, club = clubsById.get(s.club_id) || null;
+    let author = null;
+    if (s.author_id) {
+        const { data, error: e3 } = await sb.from('profiles').select('id, display_name').eq('id', s.author_id).maybeSingle();
+        if (e3) throw e3;
+        if (data) author = { ...data, count: await count(head().eq('author_id', s.author_id)) };
+    }
+    p.inPost = {
+        sticker: s, club, author,
+        cityPage: s.city_slug && existsSync(join(ROOT, 'cities', `${s.city_slug}.html`)) ? s.city_slug : null, // as the sticker page
+        clubCount: club ? await count(head().eq('club_id', club.id)) : 0,
+        cityCount: s.location ? await count(head().eq('location', s.location)) : 0, // same rule as the sticker page: same `location`
+        countryCount: club ? await count(sb.from('stickers').select('id, clubs!inner(country)', { count: 'exact', head: true }).eq('clubs.country', club.country)) : 0,
+    };
+}
+
 mkdirSync(OUT, { recursive: true });
 const keep = new Set(['index.html']);
 for (const post of posts) {
-    writeFileSync(join(OUT, `${post.slug}.html`), renderBlogPostV3({ post, posts, stickersById, clubsById }));
+    writeFileSync(join(OUT, `${post.slug}.html`), renderBlogPostV3({ post, posts, stickersById, clubsById, inPost: post.inPost }));
     keep.add(`${post.slug}.html`);
 }
 writeFileSync(join(OUT, 'index.html'), renderBlogListV3({ posts }));

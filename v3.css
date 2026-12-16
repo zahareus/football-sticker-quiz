@@ -281,7 +281,7 @@ main > .my { margin-top: var(--space-lg); }
 .prose figure { margin: var(--space-lg) 0; }
 .prose h1 { margin-bottom: var(--space-md); }
 .prose img { display: block; max-width: 100%; height: auto; border-radius: var(--radius-card); }
-.prose ul { padding-left: 1.25em; } .prose li + li { margin-top: var(--space-2xs); }
+.prose ul { padding-left: 1.25em; } .prose ul.grid { padding-left: 0; } /* a sticker strip lines up with the text */ .prose li + li { margin-top: var(--space-2xs); }
 .prose figcaption { margin-top: var(--space-xs); font-size: var(--text-sm); color: var(--color-muted); }
 .grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 @media (min-width: 60rem) { .grid.grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }

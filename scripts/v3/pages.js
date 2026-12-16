@@ -665,10 +665,40 @@ const postDate = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString('en-GB',
 const postCard = p => `<li><a class="pcard" href="/blog/${p.slug}.html"><img src="${getThumbnailUrl(p.cover.image_url)}" alt="" width="300" height="300" loading="lazy" decoding="async"><h3><span>${escapeHtml(nfc(p.meta.title))}</span></h3><span class="t2">${postDate(p.meta.date)}</span></a></li>`;
 
 /**
- * posts: [{ slug, meta, body, cover (sticker or null) }] — published only, any order.
- * ctx for one post: { post, posts, stickersById, clubsById }
+ * "In this post" (Victor 16.12.2026): the cover sticker and the collections it belongs to, as on the sticker page.
+ * ctx: { sticker (id, image_url, location, found), club | null, cityPage | null, clubCount, cityCount, countryCount,
+ *        author: { id, display_name, count } | null }
  */
-export function renderBlogPostV3({ post, posts, stickersById, clubsById }) {
+function inPostRows(ctx) {
+    const { sticker: s, club } = ctx;
+    const found = nfc(foundText(s));
+    const rows = [`<li><a class="prow" href="/stickers/${s.id}.html"><img src="${getThumbnailUrl(s.image_url)}" alt="" width="48" height="48" loading="lazy" decoding="async"><span><b>Sticker #${s.id}</b>${found ? `<small>${escapeHtml(found)}</small>` : ''}</span></a></li>`];
+    const city = cityName(s.location);
+    if (club) {
+        const name = nfc(stripEmoji(club.name));
+        rows.push(listRow({ url: `/clubs/${club.id}.html`, ico: club.icon_url ? `<img class="crest" src="${escapeHtml(club.icon_url)}" alt="">` : `<span class="ico">${ICON.crest}</span>`,
+            name: flagSpan(club.country) + escapeHtml(name), label: name, line: `Club, ${plural(ctx.clubCount, 'sticker')}`, followKey: `club:${club.id}` }));
+    }
+    if (city && ctx.cityPage) rows.push(listRow({ url: `/cities/${ctx.cityPage}.html`, ico: `<span class="ico">${ICON.pin}</span>`, name: escapeHtml(nfc(city)), label: nfc(city),
+        line: `City, ${plural(ctx.cityCount, 'sticker')}`, followKey: `city:${ctx.cityPage}` }));
+    if (club) {
+        const country = getCountryName(club.country);
+        rows.push(listRow({ url: `/countries/${club.country.toUpperCase()}.html`, ico: `<span class="ico" aria-hidden="true">${getCountryFlag(club.country)}</span>`, name: escapeHtml(country), label: country,
+            line: `Country, ${plural(ctx.countryCount, 'sticker')}`, followKey: `country:${club.country.toUpperCase()}` }));
+    }
+    const a = ctx.author;
+    if (a?.display_name) { // people have no Follow in this release: plain row
+        const who = nfc(a.display_name), ini = who.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+        rows.push(`<li><a class="prow" href="/u.html?id=${encodeURIComponent(a.id)}"><span class="ico" aria-hidden="true">${escapeHtml(ini)}</span><span><b>${escapeHtml(who)}</b><small>Member, ${plural(a.count, 'sticker')}</small></span></a></li>`);
+    }
+    return `<section aria-labelledby="p-in" class="article"><div class="head"><h2 id="p-in">In this post</h2></div><ul class="part">${rows.join('')}</ul></section>`;
+}
+
+/**
+ * posts: [{ slug, meta, body, cover (sticker or null) }] — published only, any order.
+ * ctx for one post: { post, posts, stickersById, clubsById, inPost (see inPostRows) | null }
+ */
+export function renderBlogPostV3({ post, posts, stickersById, clubsById, inPost = null }) {
     const { meta, slug } = post;
     const canonicalUrl = `${BASE_URL}/blog/${slug}.html`;
     const html = mdToHtml(post.body, stickersById, clubsById);
@@ -692,6 +722,7 @@ export function renderBlogPostV3({ post, posts, stickersById, clubsById }) {
         BYLINE: `By ${escapeHtml(nfc(author))}, <time datetime="${meta.date}">${postDate(meta.date)}</time>, ${minutes} minute${minutes === 1 ? '' : 's'} to read`,
         COVER: post.cover ? `<img class="article-img" src="${toLocalImg(getDetailImageUrl(post.cover.image_url))}" alt="${escapeHtml(nfc(meta.cover_alt || meta.title))}" width="1200" height="1200" fetchpriority="high">` : '',
         BODY: html,
+        IN_POST: inPost ? inPostRows(inPost) : '',
         NEXT: next.length ? `<section aria-labelledby="p-next"><div class="head"><h2 id="p-next">Read next</h2><a href="/blog/">See all</a></div><ul class="posts">${next.map(postCard).join('')}</ul></section>` : '',
     }));
 }
@@ -721,7 +752,7 @@ export function renderBlogListV3({ posts }) {
  * FAQPage (v3 home has no questions block; Google wants schema to match visible content) and with the SearchAction
  * moved from catalogue.html?search= (becomes a redirect) to /search.html?q=.
  */
-export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map() }) {
+export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map(), posts = [] }) {
     const countries = new Set(stickers.map(s => s.clubs?.country?.toUpperCase()).filter(Boolean));
     const clubsWithStickers = new Set(stickers.map(s => s.club_id)).size;
     const newest = stickers.slice().sort((a, b) => b.id - a.id);
@@ -771,6 +802,10 @@ export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map()
 <div class="idf-h"><a class="tile idf-h-big" href="/stickers/${i0.id}.html"><img src="${i0.img}" alt="Sticker #${i0.id}, club unknown${i0.city ? `, ${escapeHtml(i0.city)}` : ''}" width="600" height="600" loading="lazy" decoding="async"><span class="t1">Club unknown</span><span class="t2">${escapeHtml(i0.city)}</span></a>
 <div class="idf-h-txt"><div><p class="idf-h-q">Which club is this?</p><p class="lead">${idfLead(i0)}</p></div><div><a class="btn btn--wide" href="/stickers/${i0.id}.html">I know this one</a></div></div></div></section>` : '';
 
+    // Blog (Victor 16.12.2026, variant A): the three newest posts, between Help identify and Newest. No posts, no block.
+    const latest = posts.filter(p => p.cover?.image_url).sort((a, b) => b.meta.date.localeCompare(a.meta.date)).slice(0, 3);
+    const blogBlock = latest.length ? `<section aria-labelledby="h-blog"><div class="head"><h2 id="h-blog">Blog</h2><a href="/blog/">See all</a></div><ul class="posts">${latest.map(postCard).join('')}</ul></section>` : '';
+
     const website = {
         "@context": "https://schema.org", "@type": "WebSite", "name": "StickerHunt", "alternateName": "Football Sticker Database",
         "description": "The world's football sticker database. Identify football clubs from fan-spotted stickers, explore sticker culture by city and country.",
@@ -787,6 +822,7 @@ export function renderHomeV3({ stickers, clubs, cityPages, cityIcons = new Map()
         CITIES: citiesBlock,
         CLUBS: clubCards.length ? `<section aria-labelledby="h-clubs"><div class="head"><h2 id="h-clubs">Clubs</h2><a href="/collections/">See all</a></div><ul class="grid grid--c grid--row">${clubCards.join('')}</ul></section>` : '',
         IDENTIFY: identifyBlock,
+        BLOG: blogBlock,
         FRESH_TILES: newest.slice(0, PAGE_SIZE).map(s => stickerTile(s, clubOf(s))).join(''),
     });
 }

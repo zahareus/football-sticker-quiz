@@ -11,7 +11,7 @@ import { fileURLToPath } from 'url';
 import { createSupabaseClient, fetchAllPaginated, cityToSlug } from '../seo-helpers.js';
 import {
     renderStickerV3, renderContentPagesV3, renderClubPagesV3, renderCountryPagesV3, renderCountryClubsV3, renderCityPagesV3, renderHomeV3, renderIdentifyPagesV3,
-    renderAppPagesV3, collectionsList, searchIndex, renderCollectionsPagesV3,
+    renderAppPagesV3, collectionsList, searchIndex, renderCollectionsPagesV3, parsePost,
 } from './pages.js';
 
 export const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -155,7 +155,19 @@ export async function buildHome(out = ROOT) {
     const clubs = await all(() => sb.from('clubs').select('id').order('id'));
     const cityPages = new Set(readdirSync(join(ROOT, 'cities')).filter(f => f.endsWith('.html')).map(f => f.replace('.html', '')));
     const cityIcons = new Map((await all(() => sb.from('cities').select('slug, icon_url').order('slug'))).map(c => [c.slug, c.icon_url]));
-    write(out, 'index.html', renderHomeV3({ stickers, clubs, cityPages, cityIcons }));
+    write(out, 'index.html', renderHomeV3({ stickers, clubs, cityPages, cityIcons, posts: BLOG_ON_HOME ? homePosts(stickers) : [] }));
+}
+
+// Blog on the home page (variant A, Victor 16.12.2026): posts go live on /blog/ first, the home block after. Turn on: true.
+const BLOG_ON_HOME = false;
+// Published posts whose page exists in blog/ (a post the blog run has not written yet is not linked), cover from the approved list.
+function homePosts(stickers) {
+    const dir = join(ROOT, 'content', 'blog'), byId = new Map(stickers.map(s => [s.id, s]));
+    return (existsSync(dir) ? readdirSync(dir) : []).filter(f => f.endsWith('.md') && existsSync(join(ROOT, 'blog', f.replace(/\.md$/, '.html'))))
+        .flatMap(f => { // a broken front matter skips that post; it must not stop the home page (the blog run fails loudly instead)
+            try { return [{ slug: f.slice(0, -3), ...parsePost(readFileSync(join(dir, f), 'utf-8')) }]; } catch (e) { console.error(`⚠️ blog/${f}: ${e.message}`); return []; }
+        })
+        .filter(p => p.meta.draft !== 'true').map(p => ({ ...p, cover: byId.get(Number(p.meta.cover)) }));
 }
 
 export async function buildIdentify(out = ROOT) {
