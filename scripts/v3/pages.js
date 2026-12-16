@@ -699,7 +699,7 @@ function inPostRows(ctx) {
     const a = ctx.author;
     if (a?.display_name) { // people have no Follow in this release: plain row
         const who = nfc(a.display_name), ini = who.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
-        rows.push(`<li><a class="prow" href="/u.html?id=${encodeURIComponent(a.id)}"><span class="ico" aria-hidden="true">${escapeHtml(ini)}</span><span><b>${escapeHtml(who)}</b><small>Member, ${plural(a.count, 'sticker')}</small></span></a></li>`);
+        rows.push(`<li><a class="prow" href="/u.html?id=${encodeURIComponent(a.id)}">${/^https:\/\/(rbmeslzlbsolkxnvesqb\.supabase\.co|lh3\.googleusercontent\.com)\//.test(a.avatar_url || '') ? `<img class="ini" src="${escapeHtml(a.avatar_url)}" alt="" width="48" height="48" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : `<span class="ico" aria-hidden="true">${escapeHtml(ini)}</span>`}<span><b>${escapeHtml(who)}</b><small>Member, ${plural(a.count, 'sticker')}</small></span></a></li>`);
     }
     return `<section aria-labelledby="p-in" class="article"><div class="head"><h2 id="p-in">In this post</h2></div><ul class="part">${rows.join('')}</ul></section>`;
 }

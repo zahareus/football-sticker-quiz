@@ -51,7 +51,7 @@ for (const p of posts) {
     const s = p.cover, club = clubsById.get(s.club_id) || null;
     let author = null;
     if (s.author_id) {
-        const { data, error: e3 } = await sb.from('profiles').select('id, display_name').eq('id', s.author_id).maybeSingle();
+        const { data, error: e3 } = await sb.from('profiles').select('id, display_name, avatar_url').eq('id', s.author_id).maybeSingle();
         if (e3) throw e3;
         if (data) author = { ...data, count: await count(head().eq('author_id', s.author_id)) };
     }

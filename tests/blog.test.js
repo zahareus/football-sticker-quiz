@@ -36,6 +36,16 @@ describe('post', () => {
         for (const t of ['/stickers/10.html', 'Club, 3 stickers', 'City, 5 stickers', 'Country, 7 stickers', 'Member, 2 stickers']) expect(block).toContain(t);
         expect(html).not.toMatch(/\{\{[A-Z_]+\}\}/);
     });
+    it('the hunter row shows the avatar, or initials without one', () => {
+        const p = post('a', '2026-12-01', 10);
+        const render = author => renderBlogPostV3({ post: p, posts: [p], stickersById: new Map([[10, sticker(10)]]), clubsById: new Map([[1, club]]),
+            inPost: { sticker: sticker(10), club, clubCount: 1, countryCount: 1, author } });
+        expect(render({ id: 'u1', display_name: 'Lena Fischer', count: 2, avatar_url: 'https://lh3.googleusercontent.com/a.jpg' })).toContain('<img class="ini" src="https://lh3.googleusercontent.com/a.jpg"');
+        expect(render({ id: 'u1', display_name: 'Lena Fischer', count: 2, avatar_url: 'https://evil.example/a.jpg' })).toContain('>LF</span>');
+        const none = render({ id: 'u1', display_name: 'Lena Fischer', count: 2, avatar_url: 'javascript:alert(1)' });
+        expect(none).toContain('>LF</span>');
+        expect(none).not.toContain('javascript:');
+    });
     it('no "In this post" without data', () => {
         const p = post('a', '2026-12-01', 10);
         expect(renderBlogPostV3({ post: p, posts: [p], stickersById: new Map(), clubsById: new Map() })).not.toContain('id="p-in"');
