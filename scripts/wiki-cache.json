@@ -6957,5 +6957,23 @@
     "capacity": "10,164",
     "league": "Regionalliga West",
     "website": "https://www.bonner-sc.de/"
+  },
+  "1364": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Sheffield_Wednesday_F.C.",
+    "intro": "Sheffield Wednesday Football Club is a professional football club based in Sheffield, South Yorkshire, England. The club competes in EFL League One, the third tier of English football, following relegation from the EFL Championship in 2025–26.",
+    "founded": "1867",
+    "stadium": "Hillsborough Stadium",
+    "capacity": "39,732",
+    "league": "EFL League One",
+    "website": "https://www.swfc.co.uk/"
+  },
+  "1366": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SpVgg_Helios_M%C3%BCnchen",
+    "intro": "SpVgg Helios München, now playing as SV Helios Daglfing München, is a German association football club from the city of Munich, Bavaria. The club was established 1 March 1919 out of the football department of Turn- und Sportverein Jahn München.",
+    "founded": "1919",
+    "stadium": null,
+    "capacity": null,
+    "league": null,
+    "website": "http://www.helios-daglfing.de/?page_id=22"
   }
 }
