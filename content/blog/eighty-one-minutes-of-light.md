@@ -37,6 +37,6 @@ The sticker, found in Vienna in July 2025, carries the same portrait as the gift
 
 Another one turned up in Nantes in October 2024, on a railing above the river: Osim with his arm flung out, the year 1909 and the words "VOLIMO TE". In his native language that means "We love you".
 
-::: stickers 3155 | Sticker #3155, Nantes, October 2024
+::: photo /blog/img/osim-volimo-te-nantes.webp | [Sticker #3155](/stickers/3155.html), Nantes, October 2024
 
 The north stand still puts his face on lampposts and railings far from Graz, three years after those floodlights went out.
