@@ -6993,5 +6993,23 @@
     "capacity": "10,356",
     "league": "EFL League One",
     "website": "https://www.lutontown.co.uk/"
+  },
+  "1379": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Hetman_Zamo%C5%9B%C4%87",
+    "intro": "Hetman Zamość is a football club based in Zamość, Poland. The club plays in group IV of the III liga, the fourth tier of football in the country, after winning the 2025–26 IV liga Lublin.\nThe club was formed under the name Strzelec before later becoming Hetman Zamość.",
+    "founded": "1934",
+    "stadium": "Zamość Stadion",
+    "capacity": "16,000",
+    "league": "IV liga",
+    "website": "http://www.hetman.zamosc.pl"
+  },
+  "1381": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Kickers_Emden",
+    "intro": "BSV Kickers Emden is a German association football club, located in Emden, Lower Saxony..",
+    "founded": "1946",
+    "stadium": "Ostfriesland-Stadion",
+    "capacity": "7,200",
+    "league": "Regionalliga Nord",
+    "website": "https://www.kickers.de/"
   }
 }
