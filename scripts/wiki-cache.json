@@ -6984,5 +6984,14 @@
     "capacity": "5,000",
     "league": "EFL League One",
     "website": "https://www.bromleyfc.net/"
+  },
+  "1376": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Luton_Town_F.C.",
+    "intro": "Luton Town Football Club is a professional football club from Luton, Bedfordshire, England. Founded in 1885, the club currently competes in EFL League One, the third tier of the English football league system.",
+    "founded": "1885",
+    "stadium": "Kenilworth Road",
+    "capacity": "10,356",
+    "league": "EFL League One",
+    "website": "https://www.lutontown.co.uk/"
   }
 }
