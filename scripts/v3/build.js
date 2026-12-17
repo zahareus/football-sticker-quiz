@@ -159,7 +159,7 @@ export async function buildHome(out = ROOT) {
 }
 
 // Blog on the home page (variant A, Victor 16.12.2026): posts go live on /blog/ first, the home block after. Turn on: true.
-const BLOG_ON_HOME = false;
+const BLOG_ON_HOME = true;
 // Published posts whose page exists in blog/ (a post the blog run has not written yet is not linked), cover from the approved list.
 function homePosts(stickers) {
     const dir = join(ROOT, 'content', 'blog'), byId = new Map(stickers.map(s => [s.id, s]));
