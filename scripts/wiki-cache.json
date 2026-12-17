@@ -6975,5 +6975,14 @@
     "capacity": null,
     "league": null,
     "website": "http://www.helios-daglfing.de/?page_id=22"
+  },
+  "1372": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Bromley_F.C.",
+    "intro": "Bromley Football Club is a professional association football club based in Bromley, Greater London, England. The club competes in EFL League One, the third tier of English football, following promotion from EFL League Two in 2025–26.",
+    "founded": "1892",
+    "stadium": "Hayes Lane",
+    "capacity": "5,000",
+    "league": "EFL League One",
+    "website": "https://www.bromleyfc.net/"
   }
 }
