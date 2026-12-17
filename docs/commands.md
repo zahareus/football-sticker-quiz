@@ -60,6 +60,18 @@ A paragraph. Blank line between paragraphs. [Links](/clubs/1364.html), **bold**,
 - Preview locally: `node scripts/generate-blog.js --out preview-v3` (then open `preview-v3/blog/`; `preview-v3/` is gitignored).
 - Turning on (once): uncomment the `generate-blog.js` line in `generate-static-pages.js` (`--homepage-only` branch) and add a Blog link to the footer. Home block (three newest posts between Help identify and Newest): `BLOG_ON_HOME = true` in `scripts/v3/build.js`.
 
+### Announcing a post (Threads + Instagram, X via the bridge)
+
+After the post is live, one Zernio post per blog post: English text ≤255 chars (X counts the link as 23), the story itself, no "this sticker" framing; image = the cover sticker's original jpeg.
+
+```bash
+source ~/.config/zernio.env && python3 scripts/announce_blog_post.py <slug> "<text>" --dry-run   # check
+source ~/.config/zernio.env && python3 scripts/announce_blog_post.py <slug> "<text>"             # next free Tue/Fri 18:00 Madrid
+source ~/.config/zernio.env && python3 scripts/announce_blog_post.py <slug> "<text>" --now       # right away
+```
+
+The n8n bridge `piiy3pq16pWYa6rY` copies the Threads post to the StickerHunting X account through Buffer (check the `buffer_queue` row `zernio:<post id>` = `sent`). A slug that is already scheduled or published is refused.
+
 ## Image Optimization
 
 ```bash
