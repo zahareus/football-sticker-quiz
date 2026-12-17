@@ -1,0 +1,66 @@
+# Batched Vercel deploys (17.12.2026). Every bot commit used to be a full ~130 MB Vercel deploy
+# (75 on 13.12) and the free 10 GB Deployment Storage ran out. vercel.json now has
+# git.deploymentEnabled.main=false; production deploys only through the Deploy Hook here:
+#   - push: a human push deploys at once (bot pushes use GITHUB_TOKEN and never trigger workflows)
+#   - schedule: hourly, deploy if main moved since the last hook call (tag vercel-hooked)
+#   - workflow_dispatch: "deploy now" by hand
+# Drift guard: if the newest sticker page committed > 150 min ago is not live, Telegram alert.
+# Rollback: drop the "git" key from vercel.json and push.
+name: Vercel deploy (batched)
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vercel-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 200
+      - name: Trigger Vercel deploy if main moved
+        env:
+          HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          : "${HOOK:?VERCEL_DEPLOY_HOOK secret missing}"
+          git fetch -q origin 'refs/tags/vercel-hooked:refs/tags/vercel-hooked' || true
+          HEAD_SHA=$(git rev-parse HEAD)
+          LAST=$(git rev-parse -q --verify 'refs/tags/vercel-hooked^{commit}' || echo none)
+          if [ "$HEAD_SHA" = "$LAST" ]; then echo "nothing new since $LAST"; exit 0; fi
+          code=$(curl -s -o /tmp/hook.json -w '%{http_code}' -X POST "$HOOK")
+          cat /tmp/hook.json; echo
+          if [ "$code" != 200 ] && [ "$code" != 201 ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=292048 \
+              --data-urlencode "text=StickerHunt: Vercel Deploy Hook відповів HTTP $code, деплой не запущено. Перевір секрет VERCEL_DEPLOY_HOOK." >/dev/null
+            exit 1
+          fi
+          git push -q origin "+$HEAD_SHA:refs/tags/vercel-hooked"
+      - name: Drift guard (newest committed sticker page must be live)
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          SUBJ=$(git log -1 --before='150 minutes ago' --grep='^Auto-generate pages for stickers\? #' --format=%s)
+          # highest id: the first one is often a retry of an already-live page
+          ID=$(echo "$SUBJ" | grep -oE '[0-9]+' | sort -n | tail -1)
+          [ -n "$ID" ] || { echo "no generation commit older than 150 min"; exit 0; }
+          git cat-file -e "HEAD:stickers/$ID.html" 2>/dev/null || { echo "stickers/$ID.html gone at HEAD, skip"; exit 0; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://stickerhunt.club/stickers/$ID.html?nc=1")
+          echo "sticker $ID -> $code"
+          if [ "$code" != 200 ]; then
+            curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=292048 \
+              --data-urlencode "text=StickerHunt: сторінка стікера #$ID закомічена >150 хв тому, але на проді $code. Vercel не задеплоїв? Actions → Vercel deploy (batched) → Run workflow." >/dev/null
+            exit 1
+          fi

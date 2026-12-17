@@ -1,4 +1,7 @@
 {
+  "git": {
+    "deploymentEnabled": { "main": false }
+  },
   "functions": {
     "api/enrich-club.js": { "maxDuration": 60 }
   },
