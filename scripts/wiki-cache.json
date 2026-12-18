@@ -7038,5 +7038,14 @@
     "capacity": "5,587",
     "league": "Serie B",
     "website": "https://www.entella.it/"
+  },
+  "1385": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SC_Telstar",
+    "intro": "Sportclub Telstar (Dutch pronunciation: [ˈspɔrtklʏp ˈtɛlstɑr]), commonly known as Telstar, is a Dutch professional football club based in Velsen-Zuid, North Holland. Nicknamed the Witte Leeuwen, or White Lions, the club competes in the Eredivisie, the top tier of the Dutch football league system.",
+    "founded": "1963",
+    "stadium": "BUKO Stadion",
+    "capacity": "3,625",
+    "league": "Eredivisie",
+    "website": "https://sctelstar.nl/"
   }
 }
