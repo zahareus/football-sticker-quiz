@@ -7011,5 +7011,32 @@
     "capacity": "7,200",
     "league": "Regionalliga Nord",
     "website": "https://www.kickers.de/"
+  },
+  "1382": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Hitchin_Town_F.C.",
+    "intro": "Hitchin Town Football Club is an English semi-professional football club based in Hitchin, Hertfordshire. They are currently members of the Southern League Premier Division Central.",
+    "founded": "1928",
+    "stadium": null,
+    "capacity": null,
+    "league": "Southern Football League",
+    "website": "http://www.hitchintownfc.co.uk/"
+  },
+  "1383": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_Dordrecht",
+    "intro": "Football Club Dordrecht, or simply FC Dordrecht (Dutch pronunciation: [ɛfˈseː ˈdɔrdrɛxt]) is a professional Dutch association football club based in Dordrecht, a city in the Western Netherlands, located in the province of South Holland. They currently compete in the Eerste Divisie, the second tier of the Dutch football league system.\nOriginally founded on 16 August 1883 as Dordrechtsche Cricket Club  which later became Dordrechtse Football Club (DFC), it became a professional club in 1954 upon the introduction of professional football to the Netherlands.",
+    "founded": "1883",
+    "stadium": "M-Scores Stadion",
+    "capacity": "4,077",
+    "league": "Eerste Divisie",
+    "website": "https://fcdordrecht.nl/"
+  },
+  "1384": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Virtus_Entella",
+    "intro": "Virtus Entella, commonly referred to as Entella, is an Italian professional football club based in Chiavari, Liguria.\nFounded in 1914, the club currently competes in the Serie B..",
+    "founded": "1914",
+    "stadium": "Stadio Comunale (Chiavari)",
+    "capacity": "5,587",
+    "league": "Serie B",
+    "website": "https://www.entella.it/"
   }
 }
