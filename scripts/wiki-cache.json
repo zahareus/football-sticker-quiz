@@ -7101,5 +7101,23 @@
     "capacity": "60,540",
     "league": "Campeonato Brasileiro Série A",
     "website": "https://gremio.net/"
+  },
+  "1396": {
+    "wikiUrl": "https://it.wikipedia.org/wiki/Portici_1906",
+    "intro": "Il Portici 1906 è una società calcistica italiana della città di Portici. Milita in Eccellenza, il quinto livello del campionato italiano.\nFondato come polisportiva nel 1906, ciò ne fa una delle società sportive più antiche dell'Italia meridionale; attivo nel calcio all'incirca dal 1910, il Portici è uno dei club più anziani della Campania.",
+    "founded": "1906",
+    "stadium": null,
+    "capacity": null,
+    "league": null,
+    "website": null
+  },
+  "1397": {
+    "wikiUrl": "https://de.wikipedia.org/wiki/SV_Empor_Berlin",
+    "intro": "Der SV Empor Berlin ist ein Sportverein im Berliner Bezirk Pankow. Er ging 1990 aus der 1949 gegründeten BSG Empor HO Berlin hervor und zählt ca.",
+    "founded": "1949",
+    "stadium": null,
+    "capacity": null,
+    "league": null,
+    "website": "https://www.sv-empor-berlin.de/"
   }
 }
