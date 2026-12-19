@@ -26,6 +26,11 @@
   ],
   "redirects": [
     {
+      "source": "/cities/sant-joan-despi.html",
+      "destination": "/cities/barcelona.html",
+      "permanent": true
+    },
+    {
       "source": "/cities/elx-elche.html",
       "destination": "/cities/elche.html",
       "permanent": true
