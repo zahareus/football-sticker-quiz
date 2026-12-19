@@ -7065,5 +7065,41 @@
     "capacity": null,
     "league": "Serie D",
     "website": "https://www.ssmaceratese1922.it/"
+  },
+  "1392": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Dunfermline_Athletic_F.C.",
+    "intro": "Dunfermline Athletic Football Club is a Scottish professional football club based in the city of Dunfermline, Fife. Founded in 1885, the club currently compete in the Scottish Championship after winning the 2022–23 Scottish League One title.",
+    "founded": "1885",
+    "stadium": "East End Park",
+    "capacity": "11,480",
+    "league": "Scottish Football League First Division",
+    "website": "https://dafc.co.uk/"
+  },
+  "1393": {
+    "wikiUrl": "https://simple.wikipedia.org/wiki/San_Lorenzo_de_Almagro",
+    "intro": "Club Atlético San Lorenzo de Almagro (CASLA) is an Argentine professional sports club based in the Boedo neighborhood of Buenos Aires. It is best known for its football team, which plays in the Primera División, the first tier of the Argentine football league system.",
+    "founded": "1908",
+    "stadium": "Estadio Pedro Bidegain",
+    "capacity": "50,000",
+    "league": "Argentine Primera División",
+    "website": "https://sanlorenzo.com.ar/"
+  },
+  "1394": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FK_Vardar",
+    "intro": "FK Vardar (Macedonian: ФК Вардар) is a professional football club based in Skopje, Republic of North Macedonia, which competes in the Macedonian First League. It is the most successful football club in football in North Macedonia, that has won twelve Championship titles, six Macedonian Cups, two Macedonian Super Cups and one Yugoslav Cup.",
+    "founded": "1947",
+    "stadium": "Arena ”Philip II. of Macedonia / Toše Proeski / Todor”",
+    "capacity": "33,460",
+    "league": "First Macedonian Football League",
+    "website": "https://fcvardar.com/"
+  },
+  "1395": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Gr%C3%AAmio_FBPA",
+    "intro": "Grêmio Foot-Ball Porto Alegrense (Brazilian Portuguese pronunciation: [ˈɡɾemi.u futʃiˈbɔw ˌpoʁtwaleˈɡɾẽsi]), commonly known as Grêmio, is a Brazilian professional football club based in Porto Alegre, the capital city of the Brazilian state of Rio Grande do Sul. The club plays in the Campeonato Brasileiro Série A, the first division of the Brazilian football league system, and the Campeonato Gaúcho, Rio Grande do Sul's top state league.",
+    "founded": "1903",
+    "stadium": "Arena do Grêmio",
+    "capacity": "60,540",
+    "league": "Campeonato Brasileiro Série A",
+    "website": "https://gremio.net/"
   }
 }
