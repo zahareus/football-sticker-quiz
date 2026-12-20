@@ -7137,5 +7137,41 @@
     "capacity": "10,037",
     "league": "Ekstraklasa",
     "website": "https://piast.gliwice.pl/"
+  },
+  "1401": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Dundee_United_F.C.",
+    "intro": "Dundee United Football Club is a Scottish professional football club based in the city of Dundee. Formed in 1909, originally as Dundee Hibernian, the club changed to the present name in 1923.",
+    "founded": "1909",
+    "stadium": "Tannadice Park",
+    "capacity": "14,229",
+    "league": "Scottish Football League",
+    "website": "https://www.dundeeunitedfc.co.uk/"
+  },
+  "1402": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/CD_Lugo",
+    "intro": "Club Deportivo Lugo, S.A.D. is a Spanish football team based in Lugo, in the autonomous community of Galicia.",
+    "founded": "1953",
+    "stadium": "Estadio Anxo Carro",
+    "capacity": "8,100",
+    "league": "Primera Federación 2023-24",
+    "website": "http://www.cdlugo.com"
+  },
+  "1403": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Kotkan_Ty%C3%B6v%C3%A4en_Palloilijat",
+    "intro": "Kotkan Työväen Palloilijat (abbreviated as KTP) is a Finnish professional football club based in Kotka, currently competing in Finland's second top tier, the Ykkösliiga. The club was founded in 1927 and its colours are green and white.",
+    "founded": "1927",
+    "stadium": "Arto Tolsa Areena",
+    "capacity": "4,780",
+    "league": "Veikkausliiga",
+    "website": "https://fcktp.fi/"
+  },
+  "1404": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Sandnes_Ulf",
+    "intro": "Sandnes Ulf is a Norwegian association football club from Sandnes, Rogaland, currently playing in the 1. divisjon, the second highest division in the Norwegian football league system.",
+    "founded": "1911",
+    "stadium": "Sandnes stadion",
+    "capacity": null,
+    "league": "1. divisjon football",
+    "website": "http://www.sandnesulf.no/"
   }
 }
