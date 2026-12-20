@@ -7119,5 +7119,23 @@
     "capacity": null,
     "league": null,
     "website": "https://www.sv-empor-berlin.de/"
+  },
+  "1399": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_Dynamo_Kyiv",
+    "intro": "Football Club Dynamo Kyiv, also known as Dynamo Kyiv, Dynamo Kiev, or simply Dynamo, (Ukrainian: Футбольний клуб «Динамо» Київ, romanized: Futbolnyy klub «Dynamo» Kyiv, [dɪˈnɑmo ˈkɪjiu̯]) is a Ukrainian professional football club based in Kyiv. Founded in 1927 as a branch of the bigger Soviet Dynamo Sports Society, the club as a separate business entity was officially formed only in 1989 and currently plays in the Ukrainian Premier League.",
+    "founded": "1927",
+    "stadium": "Olimpiyskiy National Sports Complex",
+    "capacity": "70,050",
+    "league": "Premier League",
+    "website": "https://fcdynamo.com/"
+  },
+  "1400": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Piast_Gliwice",
+    "intro": "Gliwicki Klub Sportowy Piast (pronounced [ɡliˈvit͡skʲi klup spɔrˈtɔvɨ pjazd]), commonly referred to as Piast Gliwice, is a Polish professional football club based in Gliwice, Silesian Voivodeship. Founded in 1945, the club competes in the Ekstraklasa, the top tier of the Polish football league system.\nPiast won their first national championship in the 2018–19 Ekstraklasa season and have regularly qualified for European competitions since.",
+    "founded": "1945",
+    "stadium": "Stadion Piast",
+    "capacity": "10,037",
+    "league": "Ekstraklasa",
+    "website": "https://piast.gliwice.pl/"
   }
 }
