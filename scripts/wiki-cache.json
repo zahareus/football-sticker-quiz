@@ -7138,15 +7138,6 @@
     "league": "Ekstraklasa",
     "website": "https://piast.gliwice.pl/"
   },
-  "1401": {
-    "wikiUrl": "https://en.wikipedia.org/wiki/Dundee_United_F.C.",
-    "intro": "Dundee United Football Club is a Scottish professional football club based in the city of Dundee. Formed in 1909, originally as Dundee Hibernian, the club changed to the present name in 1923.",
-    "founded": "1909",
-    "stadium": "Tannadice Park",
-    "capacity": "14,229",
-    "league": "Scottish Football League",
-    "website": "https://www.dundeeunitedfc.co.uk/"
-  },
   "1402": {
     "wikiUrl": "https://en.wikipedia.org/wiki/CD_Lugo",
     "intro": "Club Deportivo Lugo, S.A.D. is a Spanish football team based in Lugo, in the autonomous community of Galicia.",
@@ -7173,5 +7164,23 @@
     "capacity": null,
     "league": "1. divisjon football",
     "website": "http://www.sandnesulf.no/"
+  },
+  "1405": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Wycombe_Wanderers_F.C.",
+    "intro": "Wycombe Wanderers Football Club () is a professional association football club based in the town of High Wycombe, Buckinghamshire, England. The team competes in League One, the third level of the English football league system.\nFounded in 1887, they entered the Southern League in 1896.",
+    "founded": "1887",
+    "stadium": "Adams Park",
+    "capacity": "10,284",
+    "league": "EFL League One",
+    "website": "https://www.wwfc.com/"
+  },
+  "1406": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/V%C3%A4ster%C3%A5s_SK_Fotboll",
+    "intro": "Västerås Sportklubb, commonly known as Västerås SK or VSK, is a Swedish professional football club based in Västerås. The club is affiliated with Västmanlands Fotbollförbund and play their home games at the Hitachi Energy Arena since 2008.\nFormed on 29 January 1904, the club is currently playing in Allsvenskan for the sixth season ever after winning Superettan in 2025 and securing promotion back to the top division..",
+    "founded": "1904",
+    "stadium": "Hitachi Energy Arena",
+    "capacity": "7,044",
+    "league": "Allsvenskan",
+    "website": "https://www.vskfotboll.nu/"
   }
 }
