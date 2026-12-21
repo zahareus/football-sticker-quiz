@@ -114,7 +114,7 @@ Run after ANY generator change.
 
 ## GitHub Actions (remote)
 
-Triggered automatically by n8n on sticker upload. Manual trigger (single or comma-list of IDs):
+Triggered by `approve-sticker` (owner approves in /admin.html), `change-club`, `edit-city` and the n8n club webhook/poller. Manual trigger (single or comma-list of IDs):
 
 ```bash
 curl -X POST \

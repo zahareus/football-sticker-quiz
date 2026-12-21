@@ -53,8 +53,7 @@ Global football fan sticker database with quiz, battle mode, and interactive map
 
 - Local green `npx vitest run` ≠ green CI: root and `scripts/` have separate `package.json`; CI needs deps installed in both (fixed in `test.yml`, keep the "Install scripts deps" step).
 - `npm run test:generators` WRITES real files (`stickers/2332.html`, `2333.html`) — dirty tree after tests is a test artifact; `git restore`, don't commit.
-- Batch upload silently skips rows without a selected club — no warning exists yet.
-- Rotated Supabase keys do NOT propagate to n8n credentials automatically; edit them by hand in the n8n UI (`Supabase account` credential, used by "SH webhook poster").
+- Rotated Supabase keys do NOT propagate to n8n credentials automatically; edit them by hand in the n8n UI (`Supabase account` credential; its main user "SH webhook poster" is deactivated since 2026-12-21, check which active SH workflows still use it).
 - Generators re-read the whole `stickers` table per page (~3.6 s/page) — bulk regeneration is slow by design; don't "optimize" it inline into upload flows.
 
 ## Testing

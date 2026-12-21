@@ -161,3 +161,5 @@ the same area.
   changes the page URL; awaiting Victor's call.
 - ~905 pages with invisible junk in map popups — heal via city sweeps as
   uploads touch those cities (mass sweep cancelled 15.08: ~270 MB git cost).
+
+- Open questions from the 2026-12-21 cleanup audit: see `docs/CLEANUP-OPEN-2026-12-21.md`.

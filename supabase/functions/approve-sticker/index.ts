@@ -18,8 +18,8 @@
 //
 // Auth: deployed with --no-verify-jwt; the caller's own token must make rpc/is_owner return
 // true BEFORE the service key is used (verify_jwt alone would let any signed-in member in).
-// Not here: social posting (the n8n sticker-uploaded webhook also dispatches generation,
-// so it would generate twice), HEIC (the upload pages accept JPEG only today).
+// Not here: social posting (none per sticker since 2026-12-21; the old n8n sticker-uploaded
+// webhook is retired), HEIC (the upload pages accept JPEG only today).
 //
 // Body: { "sticker_ids": [1, 2], "clubs": { "1": { "club_id": 5 }, "2": { "new_name": "Abc FC", "new_country": "PRT" } },
 //         a club-less sticker may also get { "unknown": true }: published to stickers/unknown/ for "Help identify" (041)
