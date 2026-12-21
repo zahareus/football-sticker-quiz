@@ -31,7 +31,7 @@ Global football fan sticker database with quiz, battle mode, and interactive map
 - **Placeholder** — `{{TOKEN}}` in templates. A generator whose data object lags the template would leak raw `{{...}}` to prod; guards make it throw instead.
 - **Poller** — hourly n8n workflow "SH clubs poller" that diffs `clubs` and catches regenerations lost by GitHub's concurrency queue. Load-bearing fallback.
 - **City sweep** — nightly workflow (`scripts/sweep-city-maps.js`, 02:30 UTC) regenerating all sticker pages of cities touched by uploads (the "Also found in" strip is baked at generation time and goes stale otherwise; map markers load client-side since 2026-09-21).
-- **Upload / batch upload** — `upload.html` (single, triggers Zernio social post) and `upload-batch.html` (many, no posts) → n8n → Supabase → repository_dispatch page generation.
+- **Upload** — `/add.html` → `submit_sticker` (pending) → owner approves in `/admin.html` → `approve-sticker` Edge Function → repository_dispatch page generation. No social post per sticker (Victor, 2026-12-21); social media = blog announcements only. Old `upload.html` / `upload-batch.html` and their n8n webhooks are retired (files deleted, URLs 308 → /add.html).
 
 ## 🔴 Iron Rules (violating any of these has caused real production incidents)
 
@@ -45,7 +45,7 @@ Global football fan sticker database with quiz, battle mode, and interactive map
 3. **`clubs.name` in DB always keeps its flag emoji.** Never UPDATE/normalize emoji out of the DB — Victor enters flags by hand; a club without one is a gap to fill, not noise to clean. `stripEmoji()` in `seo-helpers.js` is a RENDER-layer concern only.
 4. **No emoji in `<h1>`/`<h2>`/`<title>` club names.** Flag emoji above the fold cause CLS 0.35+ on Android/Linux (emoji font swap). Every generator writing `CLUB_NAME` into HTML must wrap it in `stripEmoji()`.
 5. **Never delete the hourly clubs poller** (n8n `qESondLX2tc7dMmH`). GitHub keeps only 1 pending run per `generate-pages` concurrency group, so bulk club edits lose per-row dispatches; only the poller catches them.
-6. **Country dictionaries are triplicated.** A new country code must be added in ALL of: `scripts/seo-helpers.js` (COUNTRY_NAMES/FLAGS), `catalogue.js`, `stickerstat.js` — otherwise pages show the raw code (Kosovo/XKX incident).
+6. **Country dictionaries are duplicated.** A new country code must be added in BOTH `scripts/seo-helpers.js` (COUNTRY_NAMES/FLAGS) and `catalogue.js` — otherwise pages show the raw code (Kosovo/XKX incident). (`stickerstat.js` was the third copy; deleted 2026-12-21, unused since stickerstat.html moved to `js/v3-stats.js`.)
 7. **After deploy — curl the live prod pages.** Green GitHub Actions ≠ deployed; verify actual URLs.
 8. **No anon-role write policies, ever** (migration 006, audit 2026-08-15). Writes go through `authenticated` (can_upload/can_edit) or the service-role key. RLS policies live in the dashboard and are invisible to repo review — any policy change must be mirrored as a migration file. Migrations are applied manually via Management API; never `supabase db push`.
 

@@ -4,7 +4,7 @@ import { join } from 'path';
 
 const ROOT = join(import.meta.dirname, '..');
 
-const CLIENT_JS_FILES = ['script.js', 'battle.js', 'shared.js', 'index-script.js', 'leaderboard.js', 'profile.js', 'catalogue.js'];
+const CLIENT_JS_FILES = ['script.js', 'battle.js', 'shared.js', 'leaderboard.js', 'catalogue.js'];
 const HTML_PAGES = ['index.html', 'quiz.html', 'battle.html', 'catalogue.html', 'leaderboard.html'];
 
 describe('client sanity checks', () => {
