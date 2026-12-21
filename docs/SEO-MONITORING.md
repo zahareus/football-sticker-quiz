@@ -144,12 +144,16 @@ cd ~/"Claude Code/ops/seo-kb" && SSL_CERT_FILE=/etc/ssl/cert.pem /Library/Framew
 
 - **December core update до/після** (завершився 18.12): до = 25.11–01.12 (48 показів), після = 19–25.12. Скрипт `T-0002-data/pull.py`. January 2027 core update анонсовано 16.12 — перевірити, чи стартував (тоді вікно знову під апдейтом).
 - Тижневий ряд: продовжився спад (23 за 11–17.12) чи стабілізувався?
-- Шард 5: чи подано, чи Google знає його URL (`stickers/5195`, `5494`, `5840`).
 - `/collections/` (запит на індексацію 21.12), `/blog/` — чи відомі Google.
 - **Порівняння з baseline 3.0 — останній раз** (далі закрити): `/stickers/` проти `2026-11-30-pre-v3-baseline.md` (21.12: 2.2 → 1.3 показу/день, поз. 13 → 26) + GSC UI «Сторінки» → «Crawled – currently not indexed»: скільки прикладів-стікерів обійдено після 01.12 (21.12: лише 4 з 500) і чи росте частка стікерів.
-- crawl-diff: рішення Віктора по ліміту / `add.html?` (21.12 обрізано на 8000).
 - AI-частка (CLM-0355/0364): читати поруч із загальним трендом.
-- Закрито 22.12: шард 5 подано, `quiz` вимкнено, `battle`/`rating` noindex, meta description без квізу, аудит лінків знає пагінацію, розбивка по розділах регулярна. Перевірити наступного циклу: шард 5 і `sitemap.xml` в GSC, що `quiz/battle/rating` випадають з індексу, нова лінійка аудиту лінків (база 21.12: клуби 3/908, стікери 0/5750), перший crawl-diff з лімітом 12000 = новий baseline.
+- **🔎 Перевірка змін 22.12 (обовʼязково, окремий блок у звіті; коміти cfa3b0a8c..b5b6152ee):**
+  1. Шарди: `gsc_check.py sitemaps` — `sitemap-stickers-5.xml` прочитаний без помилок, скільки URL; індекс `sitemap.xml` досі pending? Тоді `gsc_check.py submit-missing` (з цього циклу — завжди). URL Inspection `stickers/5195`, `5494`, `5840`: перестали бути unknown?
+  2. Ігри: `curl -sI /quiz.html` = 307 → `/`; `battle.html`/`rating.html` мають `noindex, follow`; у `sitemap-main.xml` і `/api/sitemap.xml` їх нема. URL Inspection трьох URL: вийшли з індексу чи ні (Google потрібен обхід — якщо ще «indexed», записати дату останнього обходу, не тривога). Покази трьох URL за вікно в GSC → база для рішення в `docs/BACKLOG.md` «Game pages». Battle живий? (`votes` за 14 днів, база 996/30д).
+  3. Meta description: SERP-перевірка сніпетів (крок сніпетів) — чи Google показує новий текст «found on the street…» замість «Can you identify…»; скільки з 20. Корпус: `grep -rl "Can you identify" stickers clubs | wc -l` = 0 (нові сторінки йдуть з pages.js).
+  4. Аудит лінків, нова лінійка: база 21.12 = клуби 3/908 ізольовані (1024, 1244, 1282 — лише з `countries/XXX/clubs.html`), стікери 0/5750. Ріст = регресія пагінації.
+  5. crawl-diff з лімітом 12000: перший прогін = новий baseline (порівняння з 21.12 недійсне); `crawled < 12000`, інакше ліміт знову обрізав.
+  6. Synthetic monitor: «Old quiz» зелений, фальшивих тривог по Rating/Quiz нема (`gh run list --workflow synthetic-monitor`).
 
 ## Журнал циклів (нові зверху)
 
