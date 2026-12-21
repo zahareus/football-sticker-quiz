@@ -1,0 +1,16 @@
+# Not part of the site: repo docs, sources, tooling (2026-12-21 cleanup).
+# Pages are committed pre-built; api/ needs only package.json deps.
+/docs
+/scripts
+/tests
+/supabase
+/.github
+/templates
+/content
+/seo-reports
+/backups-local
+/CLAUDE-SECURITY-*
+/*.md
+/*.sql
+/vitest.config.js
+/playwright.config.js
