@@ -109,8 +109,8 @@ Run after ANY generator change.
 
 ## Uploading stickers
 
-- **Single (with social post):** `upload.html` — one sticker, "Post to media" checkbox.
-- **Batch (no social post):** `upload-batch.html` — drop many JPEGs anywhere on the page, one row each (club + difficulty + EXIF geo), one "Upload all". On finish: one n8n webhook -> one generation run for the whole batch -> Telegram summary when done.
+- **Now:** `/add.html` → pending → approve in `/admin.html` (approve-sticker builds the pages). No social post per sticker; social media = blog announcements only (see "Announcing a post").
+- **Retired 2026-12-21** (n8n webhooks deactivated, pages 308 → /add.html): single `upload.html` with "Post to media"; batch `upload-batch.html` — drop many JPEGs anywhere on the page, one row each (club + difficulty + EXIF geo), one "Upload all". On finish: one n8n webhook -> one generation run for the whole batch -> Telegram summary when done.
 
 ## GitHub Actions (remote)
 

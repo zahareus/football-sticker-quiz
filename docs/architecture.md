@@ -63,7 +63,9 @@ Advisor, etc.) — see the Todoist `sh` task created 2026-06-22.
 
 ## Page Generation Pipeline
 
-### Upload Flow (new sticker)
+### Upload Flow (new sticker) — RETIRED
+> **Retired 2026-12-21.** `upload.html` / `upload-batch.html` 308 → `/add.html` since 30.11 (v3); stickers go pending → `/admin.html` → `approve-sticker` builds the pages. No social post per sticker (Victor's decision): social media = blog announcements only (`scripts/announce_blog_post.py`, see docs/commands.md). n8n "SH webhook poster" (`dGmModNhxarQFxjf`, incl. its basic-auth form) and "SH batch reconcile" (`kpeWoT8qqyq0Gdrq`) are deactivated: their open webhooks let anyone post to SH Instagram/Threads. The flows below are history.
+
 ```
 User uploads via web form (upload.js)
   -> File stored in Supabase Storage (stickers bucket)
@@ -178,10 +180,11 @@ URLs in HTML:
 
 ### n8n Integration
 
-- **Single upload (with social post):**
+- **Single / batch upload webhooks: RETIRED 2026-12-21** (workflows deactivated, see Upload Flow note).
+- **Single upload (with social post), retired:**
   - Webhook: `https://n8n.ontext.info/webhook/sticker-uploaded`
   - Workflow: "SH webhook poster" (ID: `dGmModNhxarQFxjf`) — schedules social post (Zernio) + one `repository_dispatch` per sticker.
-- **Batch upload (no social post):**
+- **Batch upload (no social post), retired:**
   - Webhook: `https://n8n.ontext.info/webhook/sticker-batch-uploaded`
   - Workflow: "SH batch reconcile" (ID: `kpeWoT8qqyq0Gdrq`) — thin trigger: one `repository_dispatch` for the WHOLE batch (`sticker_ids` comma-list + `notify:true` + counts). No social post.
 - **Club changes (primary, event-driven since 2026-07-11):** DB trigger `clubs_changed_webhook` on `public.clubs` (migration `004_clubs_changed_webhook.sql`, pg_net) POSTs `{club_id, op}` to workflow "SH club changed (webhook)" (ID: `NYYH4Oqul9f5g7jw`) → `repository_dispatch`. Picks up `club-create` inserts and Re-enrich updates in ~25 sec.
@@ -287,8 +290,8 @@ Vercel Environment Variables:
 
 ```
 stickerhunt/
-+-- upload.html / upload.js          # Single sticker uploader (with social post)
-+-- upload-batch.html / .js          # Batch uploader (no social post; whole page = drop zone)
++-- upload.html / upload.js          # RETIRED (308 → /add.html); old single uploader
++-- upload-batch.html / .js          # RETIRED (308 → /add.html); old batch uploader
 +-- club-create.html / .js           # Create club + AI enrichment + Re-enrich
 +-- api/
 |   +-- enrich-club.js               # Vercel fn: club city/hashtags/website via OpenAI
