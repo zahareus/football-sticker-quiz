@@ -26,6 +26,11 @@
   ],
   "redirects": [
     {
+      "source": "/quiz.html",
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/cities/sant-joan-despi.html",
       "destination": "/cities/barcelona.html",
       "permanent": true

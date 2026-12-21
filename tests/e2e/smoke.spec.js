@@ -16,7 +16,7 @@ test.describe('StickerHunt Smoke Tests', () => {
     await expect(page.locator('a.nav-add')).toBeVisible();
   });
 
-  test('quiz page loads with landing page', async ({ page }) => {
+  test.skip('quiz page loads with landing page', async ({ page }) => {
     await page.goto(`${BASE_URL}/quiz.html`);
     await page.waitForLoadState('domcontentloaded');
 
@@ -101,7 +101,7 @@ test.describe('StickerHunt Smoke Tests', () => {
     });
   }
 
-  test('CSS and JS resources load on quiz page', async ({ page }) => {
+  test.skip('CSS and JS resources load on quiz page', async ({ page }) => {
     const failedResources = [];
     page.on('response', response => {
       if (response.status() >= 400) {

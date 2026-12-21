@@ -2,7 +2,8 @@ import { test, expect } from '@playwright/test';
 
 const BASE_URL = process.env.BASE_URL || 'https://stickerhunt.club';
 
-test.describe('Quiz - Classic Easy Mode (no auth required)', () => {
+//quiz.html is a 307 → / since 22.12.2026 (quizzes off, docs/BACKLOG.md)
+test.describe.skip('Quiz - Classic Easy Mode (no auth required)', () => {
   test.beforeEach(async ({ page }) => {
     await page.goto(`${BASE_URL}/quiz.html`);
     await page.waitForLoadState('domcontentloaded');

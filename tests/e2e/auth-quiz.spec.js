@@ -5,7 +5,8 @@ const BASE_URL = process.env.BASE_URL || 'https://stickerhunt.club';
 const HAS_SERVICE_KEY = !!process.env.SUPABASE_SERVICE_KEY;
 
 // Skip all tests if no service key (CI without secrets)
-test.describe('Authenticated Quiz - Score Persistence', () => {
+//quiz.html is a 307 → / since 22.12.2026 (quizzes off, docs/BACKLOG.md)
+test.describe.skip('Authenticated Quiz - Score Persistence', () => {
   test.skip(!HAS_SERVICE_KEY, 'Requires SUPABASE_SERVICE_KEY');
   test.describe.configure({ mode: 'serial' });
 

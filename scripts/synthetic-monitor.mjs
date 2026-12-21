@@ -78,7 +78,6 @@ const CHECKS = [
     { name: 'Search',       path: '/search.html?q=benfica', softContent: true },
     { name: 'Rating',       path: '/rating.html',      expect: '#rating-content a[href*="/stickers/"], #rating-content img' },
     { name: 'Leaderboard',  path: '/leaderboard.html', expectText: 'Leaderboard' },
-    { name: 'Quiz',         path: '/quiz.html',        expect: '#sticker-container img, #home-sticker-image, img' },
     { name: 'Battle',       path: '/battle.html',      softContent: true },
     { name: 'Sticker stats',path: '/stickerstat.html', softContent: true },
     // auth-gated: a sign-in prompt is fine, only a JS crash is not
@@ -86,6 +85,7 @@ const CHECKS = [
     { name: 'Add a sticker',path: '/add.html',         softContent: true, allowAccessDenied: true },
     // redirected old URLs must land on a working page
     { name: 'Old catalogue',path: '/catalogue.html',   expect: 'a[href*="/clubs/"]' },
+    { name: 'Old quiz',     path: '/quiz.html',        expect: 'h1' }, // 307 → / since 22.12.2026 (quizzes off)
     { name: 'Old upload',   path: '/upload.html',      softContent: true, allowAccessDenied: true },
     // static pre-rendered pages: 200 with an <h1>
     { name: 'Sticker page (static)', path: '/stickers/3699.html', expect: 'h1' },
