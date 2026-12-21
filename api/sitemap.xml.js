@@ -49,11 +49,8 @@ module.exports = async function handler(req, res) {
 
         // Static pages
         xml += `<url><loc>${BASE_URL}/</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>`;
-        xml += `<url><loc>${BASE_URL}/quiz.html</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>`;
         xml += `<url><loc>${BASE_URL}/catalogue.html</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>`;
         xml += `<url><loc>${BASE_URL}/map.html</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`;
-        xml += `<url><loc>${BASE_URL}/rating.html</loc><lastmod>${today}</lastmod><changefreq>daily</changefreq><priority>0.7</priority></url>`;
-        xml += `<url><loc>${BASE_URL}/battle.html</loc><lastmod>${today}</lastmod><changefreq>weekly</changefreq><priority>0.6</priority></url>`;
         xml += `<url><loc>${BASE_URL}/about.html</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.3</priority></url>`;
         xml += `<url><loc>${BASE_URL}/privacy.html</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.2</priority></url>`;
         xml += `<url><loc>${BASE_URL}/terms.html</loc><lastmod>${today}</lastmod><changefreq>monthly</changefreq><priority>0.2</priority></url>`;

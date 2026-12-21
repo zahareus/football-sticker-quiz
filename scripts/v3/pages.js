@@ -133,7 +133,7 @@ export function renderStickerV3(ctx) {
     const countryName = getCountryName(club.country);
     const clubNameClean = stripEmoji(club.name);
     const pageTitleRaw = stickerPageTitle(clubNameClean, sticker.id);
-    const metaDescriptionRaw = `Football sticker #${sticker.id} from ${clubNameClean}, ${countryName}. Can you identify this ${clubNameClean} sticker? Browse our collection.`;
+    const metaDescriptionRaw = `Football sticker #${sticker.id} from ${clubNameClean}, ${countryName}, found on the street. More ${clubNameClean} stickers in the StickerHunt collection.`; // no quiz wording since 22.12.2026: quizzes are off
     const canonicalUrl = `${BASE_URL}/stickers/${sticker.id}.html`;
     const addedDateIso = sticker.added_at
         ? new Date(sticker.added_at).toISOString().slice(0, 10)
@@ -338,7 +338,7 @@ export function renderClubV3(ctx) {
     const stickerWord = stickerCount !== 1 ? 'stickers' : 'sticker';
     const cityPartRaw = club.city ? ` from ${cityOnly(club.city)},` : ' from';
     const pageTitleRaw = `${clubNameClean} Stickers — ${stickerCount} ${stickerWord.charAt(0).toUpperCase() + stickerWord.slice(1)} | StickerHunt`;
-    const metaDescriptionRaw = `${clubNameClean} —${cityPartRaw} ${countryName}. ${stickerCount} football ${stickerWord} found on streets. Can you identify them? Browse the collection at StickerHunt.`;
+    const metaDescriptionRaw = `${clubNameClean} —${cityPartRaw} ${countryName}. ${stickerCount} football ${stickerWord} found on streets. Browse the collection at StickerHunt.`;
     const topStickers = selectTopRatedStickers(stickers, 3);
     const ogImage = topStickers.length > 0 ? cleanTrailingQuery(getOptimizedImageUrl(topStickers[0].image_url)) : 'https://stickerhunt.club/metash.png';
     const countryUrl = `/countries/${club.country.toUpperCase()}.html`;

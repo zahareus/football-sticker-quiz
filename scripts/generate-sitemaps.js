@@ -168,9 +168,7 @@ async function main() {
     // ---- sitemap-main.xml ----
     const staticPages = [
         { loc: '/', changefreq: 'daily', priority: '1.0' },
-        { loc: '/quiz.html', changefreq: 'weekly', priority: '0.9' },
-        { loc: '/rating.html', changefreq: 'daily', priority: '0.7' },
-        { loc: '/battle.html', changefreq: 'weekly', priority: '0.6' },
+        // quiz.html (307 → /), rating.html and battle.html (noindex) are out since 22.12.2026: docs/BACKLOG.md "Game pages".
         { loc: '/about.html', changefreq: 'monthly', priority: '0.3' },
         { loc: '/privacy.html', changefreq: 'monthly', priority: '0.2' },
         { loc: '/terms.html', changefreq: 'monthly', priority: '0.2' },
