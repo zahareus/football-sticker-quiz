@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StickerHunt SEO 21.12</title>
+<meta name="claude:search" content="Двотижневий SEO-звіт сайту каталогу футбольних стікерів за вікно 20.11–18.12.2026. Таблиці показів, тижневий ряд, стан індексації ключових сторінок, сайтмепи, беклінки і питання до власника. Спокійна одноколонкова сторінка-звіт.">
+<style>
+/* layout: одна колонка звіту, таблиця порівняння циклів, короткі блоки */
+:root{--bg:#f6f7f4;--fg:#1d2420;--mut:#5d675f;--line:#d8ddd5;--acc:#1f6f54;--bad:#a83a2a;--ok:#2d7a45;--card:#fdfdfb;--font:"Source Sans 3",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121715;--fg:#e4e9e3;--mut:#9aa59c;--line:#2c352f;--acc:#59c29a;--bad:#e5806f;--ok:#6cc487;--card:#1a211e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#121715;--fg:#e4e9e3;--mut:#9aa59c;--line:#2c352f;--acc:#59c29a;--bad:#e5806f;--ok:#6cc487;--card:#1a211e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--font);font-size:16px;line-height:1.55;padding:24px 16px;overflow-x:clip}
+main{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:22px}
+h1{font-size:1.7rem;line-height:1.2;margin:0;text-wrap:balance}
+h2{font-size:1.1rem;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 8px;max-width:65ch}
+code{overflow-wrap:anywhere}
+.sub{color:var(--mut)}
+.wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:.95rem}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.8rem;color:var(--mut)}
+td.n{font-family:var(--mono)}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 16px}
+.bar{display:grid;grid-template-columns:6.5em minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin-bottom:6px;font-size:.95rem}
+.bar i{display:block;height:14px;background:var(--acc);border-radius:2px}
+.bar b{font-family:var(--mono);font-weight:400}
+ul{margin:0;padding-left:20px}
+li{margin-bottom:4px}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono&family=Source+Sans+3:wght@400;600&display=swap">
+</head>
+<body>
+<main>
+<header>
+<h1>StickerHunt SEO: чек 21.12.2026</h1>
+<p class="sub">Вікно GSC 20.11 – 18.12 (29 днів). Попередній цикл 07.12. Перше вікно, де після запуску 3.0 (01.12) минуло 18 днів.</p>
+</header>
+
+<section class="box">
+<h2>Коротко</h2>
+<p>За вікно в середньому 5 показів на день проти 4.5 минулого разу. Але середнє вводить в оману: пік припав на тиждень релізу, а далі два тижні спаду. Останні сім днів дали 2.6 показу на день, менше, ніж до редизайну. На ці ж тижні лягли кінець December core update (завершився 18.12) і спам-апдейт 08–09.12, тож вирахувати внесок 3.0 неможливо.</p>
+<p>Головна знахідка технічна: <b>п'ятий шард сайтмепу (646 найновіших стікерів) не подано в Search Console</b>, і Google цих сторінок не знає. Виправляється однією дією, але це вже робота, а не вимір, тому рішення за тобою.</p>
+</section>
+
+<section>
+<h2>Покази по тижнях</h2>
+<div class="bar"><span>20–26.11</span><i style="width:65%"></i><b>32</b></div>
+<div class="bar"><span>27.11–03.12</span><i style="width:100%"></i><b>49</b></div>
+<div class="bar"><span>04–10.12</span><i style="width:80%"></i><b>39</b></div>
+<div class="bar"><span>11–17.12</span><i style="width:47%"></i><b>23</b></div>
+<p class="sub">01.12 запуск 3.0 · 08–09.12 спам-апдейт · 18.12 кінець December core update. Обсяг 2–8 показів на день: один зайвий запит у видачі вже рухає ряд.</p>
+</section>
+
+<section>
+<h2>Метрики за 29 днів</h2>
+<div class="wrap"><table>
+<tr><th>Метрика</th><th>23.11</th><th>07.12</th><th>21.12</th></tr>
+<tr><td>Покази WEB</td><td class="n">97</td><td class="n">130</td><td class="n">146</td></tr>
+<tr><td>Покази на день</td><td class="n">3.3</td><td class="n">4.5</td><td class="n">5.0</td></tr>
+<tr><td>Кліки WEB</td><td class="n">1</td><td class="n">4</td><td class="n">5</td></tr>
+<tr><td>Позиція WEB</td><td class="n">36.31</td><td class="n">42.07</td><td class="n">43.29</td></tr>
+<tr><td>IMAGE кліки / покази</td><td class="n">0 / 5</td><td class="n">0 / 7</td><td class="n">0 / 8</td></tr>
+<tr><td>Стікерів у каталозі</td><td class="n">4783</td><td class="n">4786</td><td class="n ok">5750</td></tr>
+<tr><td>CLS (lab)</td><td class="n">0.000</td><td class="n">0.000</td><td class="n ok">0.000</td></tr>
+<tr><td>Беклінки: домени / чисті зовнішні</td><td class="n">78 / 1</td><td class="n">81 / 1</td><td class="n">26 / 1</td></tr>
+</table></div>
+<p class="sub">За типом сторінки (покази / сторінок): стікери 51 / 28, клуби 52 / 35, країни 71 / 23, міста 4 / 3. Блог і <code>/collections/</code> показів ще не мають. Брендовий запит «stickerhunt.club» піднявся з 26-ї на 20-ту позицію.</p>
+</section>
+
+<section>
+<h2>Google ще не дочитав новий сайт</h2>
+<ul>
+<li><b>Головна</b>: в індексі, обхід 20.12.</li>
+<li><b><code>/collections/</code></b>: «Google не знає цю адресу», хоча вона в сайтмепі й на неї посилаються 7346 сторінок. 21.12 подав запит на індексацію.</li>
+<li><b><code>/blog/</code></b>: так само невідомий, блог увімкнено 16.12.</li>
+<li><b><code>clubs/617</code></b> (флагман): в індексі, але не обходився 39 днів.</li>
+<li><b><code>stickers/3201</code></b>: знову «Google не знає» (07.12 був «виявлений»). Статус гуляє туди-сюди.</li>
+<li><b><code>clubs/1095</code></b>: поза індексом, обхід 05.04.</li>
+</ul>
+<p>У звіті «Сторінки»: <b>808 проіндексовано</b>, 1 293 «просканована, не проіндексована», 3 245 «виявлена, не проіндексована». Серед 500 прикладів першої групи 75% становлять стікери, але після 01.12 Google обійшов лише чотири з них. Тобто це вердикти по старих шаблонах. Чи шкодить індексації коротший текст сторінки стікера 3.0, перевірити поки нічим.</p>
+</section>
+
+<section>
+<h2>Сайтмепи: п'ятий шард випав</h2>
+<p>Каталог за два тижні виріс на 964 стікери, і 16.12 з'явився <code>sitemap-stickers-5.xml</code> на 646 адрес. Search Console знає лише шарди 1–4, подані поштучно ще навесні. Індексний <code>sitemap.xml</code>, який мав би підтягнути п'ятий, Google не обробляє з липня. Три перевірені адреси з п'ятого шарда (<code>5195</code>, <code>5494</code>, <code>5840</code>): «Google не знає».</p>
+<p class="sub">Решта справна: 0 помилок, дати зміни чесні (старі сторінки 01.12, нові на день появи), щоденного перезапису нема. Перегенерація 757 сторінок через перейменування клубу дат не зрушила.</p>
+</section>
+
+<section>
+<h2>Разові перевірки з плану</h2>
+<ul>
+<li><b>Шаблонні розділи після листопадового core update</b> (03–09.11 проти 24–30.11): стікери 32 → 6 показів, хоча сайт загалом виріс (47 → 58). Формально правило «розділ −20% при стабільному сайті» спрацювало. Але всі 32 покази прийшли за анонімізованими запитами, тож що саме зникло, не видно, а 29-денний ряд обвалу не показує.</li>
+<li><b>Спам-апдейт 08–09.12</b> (01–07.12 проти 10–16.12): 37 → 28 показів, −24%, поріг перейдено. Але обидва тижні лежать під core update і в першому тижні 3.0, а різниця становить дев'ять показів. Окремої причини не видно, «не зачепило» написати не можу.</li>
+<li><b>Сторінки стікерів проти стартових цифр 3.0</b>: було 2.2 покази на день (позиція 13), стало 1.3 (позиція 26).</li>
+<li><b>AI-відповіді Google</b>: 1 клік із 5 і 6 показів зі 146. Частка висока лише тому, що звичайних кліків майже нема.</li>
+<li><b>December core update до/після</b>: апдейт завершився 18.12, тиждень «після» ще не настав. Переношу на 04.01.</li>
+</ul>
+</section>
+
+<section>
+<h2>Решта</h2>
+<ul>
+<li class="ok"><b>Внутрішні лінки</b>: сторінок без жодного вхідного лінка нема ні серед 5750 стікерів, ні серед 908 клубів. Штатний скрипт досі рахує неправильно (не знає пагінації 3.0).</li>
+<li><b>crawl-diff</b>: краул уперся в ліміт 8000, тож диф як вимір не годиться. Усі перевірені «зниклі» адреси — живі <code>add.html?club=N</code>: кожна клубна сторінка посилається на свою форму завантаження. Таких параметричних адрес близько 1 100. Вони під noindex, але обхід з'їдають, і в Googlebot теж.</li>
+<li><b>T-0001</b> (індексація шаблонних сторінок): частка проіндексованих у вибірці змінилась на 0–8 пунктів. Тривожний поріг 20 пунктів не перейдено.</li>
+<li><b>Сніпети</b>: 20 результатів, усі з новими заголовками. Наш опис Google бере в половині випадків, у шаблоні досі стоїть квізове «Can you identify this sticker?».</li>
+<li><b>Беклінки</b>: 26 доменів замість 81. Це не втрата: зникли 55 спам-доменів (оцінка 60–79), жодного чистого. Чистий зовнішній донор, як і раніше, один.</li>
+<li><b>Швидкість (lab)</b>: головна LCP 7.9 с (07.12 було 9.9 с, комітів під швидкість не було), CLS 0 скрізь. Даних реальних користувачів нема.</li>
+<li><b>Striking-distance / quick-wins</b>: 0 / 0.</li>
+</ul>
+</section>
+
+<section class="box">
+<h2>Що це означає</h2>
+<p>Редизайн видимості не зламав, але й не дав: Google ще не переобійшов глибокі сторінки й не знає нових розділів. Судити про шаблони 3.0 можна буде, коли він їх перечитає. Справжню стелю з літа визначає авторитет (один чистий донор), і моніторинг її лише фіксує. Найдешевша дія зараз — подати п'ятий шард, щоб 646 нових стікерів узагалі потрапили в поле зору Google.</p>
+</section>
+
+<section class="box">
+<h2>Питання до Віктора</h2>
+<ul>
+<li>Подати <code>sitemap-stickers-5.xml</code> у Search Console і надалі подавати кожен новий шард одразу?</li>
+<li>Закрити <code>add.html</code> у robots.txt, щоб параметричні адреси не їли бюджет обходу? І для crawl-diff: підняти ліміт чи виключити ці адреси?</li>
+<li>Зробити розбивку показів за розділами регулярною?</li>
+<li>Квізове «Can you identify…» в описі сторінки стікера: лишаємо?</li>
+<li>З 07.12 відкриті: <code>quiz</code>/<code>rating</code>/<code>battle</code> у сайтмепі без noindex; правка скрипту внутрішніх лінків під пагінацію.</li>
+</ul>
+</section>
+
+<p class="sub">Сирі дані: <code>seo-reports/2026-12-21_overhaul_check.md</code>. Наступний цикл ~04.01.2027: core update до/після, чи обійшов Google <code>/collections/</code> і шард 5.</p>
+</main>
+</body>
+</html>
