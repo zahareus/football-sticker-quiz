@@ -43,11 +43,13 @@ const JSON_OUT = jsonArg ? jsonArg.split('=')[1] : null;
 // Pages whose outbound links carry high weight (home + catalogue + countries +
 // clubs). These pages are well-crawled themselves, so links from them are
 // the strongest crawl signal.
+// v3 (01.12.2026): hubs are paginated (clubs/N/2.html, countries/XXX/2.html, countries/XXX/clubs.html) and
+// /collections/ replaced catalogue.html, which is now a 308 in prod (local file kept, so it is NOT a hub here).
 const HIGH_AUTHORITY_PATTERNS = [
     /^index\.html$/,
-    /^catalogue\.html$/,
-    /^countries\/[A-Z]{3}\.html$/,
-    /^clubs\/\d+\.html$/,
+    /^(collections|identify)\/(index|\d+)\.html$/,
+    /^countries\/[A-Z]{3}(\/(\d+|clubs))?\.html$/,
+    /^clubs\/\d+(\/\d+)?\.html$/,
 ];
 
 function isHighAuthority(relPath) {
@@ -139,7 +141,8 @@ const pages = files.map(f => {
     return {
         path: f,
         type: f.startsWith('stickers/') ? 'sticker'
-            : f.startsWith('clubs/') ? 'club'
+            : /^clubs\/\d+\.html$/.test(f) ? 'club' // clubs/N/k.html are pages of one club, not clubs
+            : f.startsWith('clubs/') ? 'club-page'
             : f.startsWith('countries/') ? 'country'
             : f.startsWith('cities/') ? 'city'
             : 'other',

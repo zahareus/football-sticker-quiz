@@ -5,10 +5,14 @@ Subcommands:
   sitemaps            list submitted sitemaps (pending/errors/warnings/contents)
   inspect <url>...    URL Inspection verdict/coverage/crawl for one or more URLs
   analytics [--days N] search analytics totals (web+image) + 10-day daily trend
+  submit-missing      submit every child sitemap listed in the live sitemap.xml that GSC does not have
+                      (the only WRITE command; needs the service account as a full user on the property)
 """
 import argparse
 import datetime as dt
+import re
 import sys
+import urllib.request
 
 from google.oauth2 import service_account
 from googleapiclient.discovery import build
@@ -18,8 +22,8 @@ SCOPE = ["https://www.googleapis.com/auth/webmasters.readonly"]
 PROPERTY = "sc-domain:stickerhunt.club"
 
 
-def service():
-    creds = service_account.Credentials.from_service_account_file(CREDS, scopes=SCOPE)
+def service(scope=SCOPE):
+    creds = service_account.Credentials.from_service_account_file(CREDS, scopes=scope)
     return build("searchconsole", "v1", credentials=creds, cache_discovery=False)
 
 
@@ -91,16 +95,35 @@ def cmd_analytics(svc, args):
               f"ctr={r.get('ctr'):.4f} pos={r.get('position'):.2f}")
 
 
+def cmd_submit_missing(svc, _args):
+    # The index sitemap.xml has sat isPending in GSC since July 2026, so Google never learns of a new shard
+    # from it: sitemap-stickers-5.xml went unseen for 5 days (cycle 21.12). Each shard is submitted on its own.
+    req = urllib.request.Request("https://stickerhunt.club/sitemap.xml", headers={"User-Agent": "Mozilla/5.0 (sitemap check)"})
+    with urllib.request.urlopen(req, timeout=30) as r:  # the host answers 403 to Python's default User-Agent
+        live = re.findall(r"<loc>\s*([^<\s]+)\s*</loc>", r.read().decode("utf-8"))
+    if not live:  # 403 or a changed format must not read as "nothing to submit"
+        sys.exit("no <loc> in the live sitemap.xml")
+    known = {m.get("path") for m in svc.sitemaps().list(siteUrl=PROPERTY).execute().get("sitemap", [])}
+    missing = [u for u in live if u not in known]
+    for u in missing:
+        svc.sitemaps().submit(siteUrl=PROPERTY, feedpath=u).execute()
+        print(f"submitted {u}")
+    print(f"# {len(live)} child sitemaps live, {len(missing)} submitted")
+
+
 def main():
-    p = argparse.ArgumentParser(description="GSC checkpoint (read-only)")
+    p = argparse.ArgumentParser(description="GSC checkpoint (read-only except submit-missing)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("sitemaps")
     ins = sub.add_parser("inspect")
     ins.add_argument("urls", nargs="+")
     an = sub.add_parser("analytics")
     an.add_argument("--days", type=int, default=28)
+    sub.add_parser("submit-missing")
     args = p.parse_args()
 
+    if args.cmd == "submit-missing":
+        return cmd_submit_missing(service(["https://www.googleapis.com/auth/webmasters"]), args)
     svc = service()
     {"sitemaps": cmd_sitemaps, "inspect": cmd_inspect, "analytics": cmd_analytics}[args.cmd](svc, args)
 
