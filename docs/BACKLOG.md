@@ -13,8 +13,19 @@ the same area.
 
 - Done 01.12: `/stickerstat.html` is an owner-only v3 page (noindex, avatar menu); `/leaderboard.html` hidden (noindex,
   no links, out of the sitemaps; no scores since 27.07); quizzes unlinked from the site until they are redone.
+- **22.12.2026 (Victor, after SEO cycle 21.12): quiz off, battle + rating out of the index.**
+  - `/quiz.html`: temporary redirect 307 → `/` in `vercel.json` (file kept; no quiz score since 27.07). Out of both sitemaps
+    (`generate-sitemaps.js`, `api/sitemap.xml.js`). Monitor checks it as an old redirected URL; quiz e2e specs skipped.
+  - `/battle.html`, `/rating.html`: still work for players (battle: 996 votes in 30 days on 21.12), but `noindex, follow`
+    and out of both sitemaps.
+  - `/leaderboard.html` (noindex since 01.12) still links to the quiz, so a click lands on the home page.
+  - Dead code that still says "play the quiz": `generate-single-sticker.js:225`, `regenerate-club-pages.js:131` (v2 paths, not rendered).
+  - **TODO — decide what each game becomes:** quiz (redo in v3 with `/quizzes/` hub, or drop for good; then 404/410 or
+    a permanent redirect instead of the 307), battle (reskin into v3 and decide whether it should be indexed),
+    rating (Battle's results; index or not), leaderboard (drop or tie to a new quiz). Baseline before deciding:
+    GSC clicks/impressions of the three URLs over 90 days.
 - **Quizzes:** redo separately (new look, `/quizzes/` hub already sketched in `templates/v3/quizzes.html`, not built).
-  `/quiz.html` still works and stays in the sitemap. Re-link from About/home when it is back.
+  Re-link from About/home when it is back.
 - **Battle + Rating:** reskin into the v3 shell without touching the game logic. Battle is the only live game
   (312 votes / 209 sessions in 30 d on 01.12). Rating = Battle's results; no thumbnails yet (that would be new work).
 

@@ -63,16 +63,17 @@
 
 ### Крок 1 — GSC, WEB + IMAGE
 Вікно ЗАВЖДИ = дата звіту −31 … −3 дні (29 днів). `gsc_check.py analytics` бере end=вчора, це НЕ те вікно: робити інлайн-запит через `_query(svc, start, end, ...)` з `scripts/gsc_check.py` (приймає `datetime.date`, не рядок). Запускати `python3` з PATH (python.org 3.11 з модулем `google`); `/opt/homebrew/bin/python3` і `/usr/bin/python3` модуля не мають. `SSL_CERT_FILE=/etc/ssl/cert.pem`.
-Брати: кліки, покази, CTR, позицію; денний ряд; топ-сторінки і топ-запити; розклад показів за типом сторінки (stickers / clubs / countries / cities / інше). Service account `~/.config/gsc_credentials.json`, property `sc-domain:stickerhunt.club`.
+Брати: кліки, покази, CTR, позицію; денний ряд і **тижневий ряд** (середнє за 29 днів ховає напрям: 21.12 було 5.0/день при тижнях 49 → 39 → 23); топ-сторінки і топ-запити; розклад показів за типом сторінки (stickers / clubs / countries / cities / collections / blog / інше).
+**Розділи регулярно (з 21.12, рішення Віктора):** покази кожного розділу за останній тиждень вікна проти тижня перед ним, сума по сторінках (фільтр page, а не total по property: вони різні). Розділ −20% при стабільному сайті → сказати Віктору. На малих числах (одиниці показів) — лише фіксувати. Service account `~/.config/gsc_credentials.json`, property `sc-domain:stickerhunt.club`.
 
 ### Крок 2 — URL Inspection діагностичних URL
 `python3 scripts/gsc_check.py inspect <urls>`: `/`, `/catalogue.html`, `/clubs/617.html` (флагман, індикатор «бюджет верхівки живий»), `/stickers/3201.html`, `/clubs/1095.html` (глибокі). Брати verdict, coverageState, lastCrawlTime. Країни — це `countries/TUR.html` (ISO-код), не `countries/turkey.html`.
 
 ### Крок 3 — сайтмепи
-`python3 scripts/gsc_check.py sitemaps`: `contents[image] submitted`, `isPending`, `lastDownloaded`, errors. Поле `indexed=0` в API — не сигнал. Окремого `sitemap-images.xml` нема і не планувалось: картинки inline у `sitemap-stickers-*.xml`. Індексний `sitemap.xml` давно isPending — тому **кожен новий шард треба подавати поштучно**, інакше Google його не бачить (21.12: шард 5 не поданий, його URL «unknown»). Звіряти список шардів у `sitemap.xml` зі списком у GSC.
+Спершу `python3 scripts/gsc_check.py submit-missing` — подає в GSC кожен дочірній сайтмеп із живого `sitemap.xml`, якого там ще нема (з 21.12; єдина команда скрипту, що пише). Потім `python3 scripts/gsc_check.py sitemaps`: `contents[image] submitted`, `isPending`, `lastDownloaded`, errors. Поле `indexed=0` в API — не сигнал. Окремого `sitemap-images.xml` нема і не планувалось: картинки inline у `sitemap-stickers-*.xml`. Індексний `sitemap.xml` давно isPending — тому **кожен новий шард треба подавати поштучно**, інакше Google його не бачить (21.12: шард 5 не поданий, його URL «unknown»). Звіряти список шардів у `sitemap.xml` зі списком у GSC.
 
 ### Крок 4 — внутрішні лінки
-`node scripts/internal-links-audit.js` → кількість ізольованих клубів і стікерів (звіт пишеться сам у `seo-reports/`).
+`node scripts/internal-links-audit.js` → кількість ізольованих клубів і стікерів (звіт пишеться сам у `seo-reports/`). З 21.12 скрипт знає пагінацію 3.0: хаби = головна, `/collections/`, `/identify/`, сторінки країн (з пагінацією і `clubs.html`), сторінки клубів (з пагінацією); `catalogue.html` (308) не хаб. Перший замір нової лінійки 21.12: клуби 3/908, стікери 0/5750.
 
 ### Крок 5 — CWV
 `PSI_API_KEY=$(cat ~/.config/psi_api_key) node scripts/perf-check.js` → `seo-reports/perf-YYYY-MM-DD.json`. CrUX field досі нема (трафіку замало); lab — консультативно, коливання без комітів = шум.
@@ -82,9 +83,9 @@
 ```bash
 . ~/.nvm/nvm.sh && nvm use 22        # системний Node 20 не запуститься
 export DO_NOT_TRACK=1
-seo reports run crawl-diff --params '{"startUrl":"https://stickerhunt.club/","limit":8000}' --json > <файл>.json
+seo reports run crawl-diff --params '{"startUrl":"https://stickerhunt.club/","limit":12000}' --json > <файл>.json
 ```
-- **Ліміт 8000, щоцикла однаковий.** `crawled` мусить бути МЕНШИЙ за `limit`, інакше краул обрізаний і диф покаже «зниклі» URL, яких ніхто не видаляв. Дивитись також `warnings`, `outputBudget.truncated`.
+- **Ліміт 12000 з 04.01.2027 (до того 8000), далі щоцикла однаковий.** 21.12 краул уперся у 8000 (каталог 5750 стікерів + ~1 100 адрес `add.html?club=N`); перший прогін з новим лімітом стане новим baseline. `crawled` мусить бути МЕНШИЙ за `limit`, інакше краул обрізаний і диф покаже «зниклі» URL, яких ніхто не видаляв. Дивитись також `warnings`, `outputBudget.truncated`.
 - Вивід = кандидат, не факт: кожну знахідку звіряти вручну (grep / curl / `git log --all`). Цінність — у сирих `items[].before/after`, не в `recommendations` (13.09 реальна дірка h1 сиділа в `low`). CLI віддає лише 5 items; при масових змінах доповнювати скриптом по h1/title у файлах.
 - Відомі давні 404 від генератора (не регресія): `cities/riga|tallinn|dubrovnik|milan|pendik.html`, `countries/.html`.
 - GSC-логін не потрібен (`seo start` не запускати). Памʼять: `reference_seoskill_cli`.
