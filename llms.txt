@@ -6,9 +6,7 @@ Football fan stickers (ultras stickers) are small adhesive designs that supporte
 
 ## Main sections
 
-- [Catalogue](https://stickerhunt.club/catalogue.html): all stickers grouped by country and club
-- [Sticker map](https://stickerhunt.club/map.html): world map of GPS-located sticker finds
-- [Cities](https://stickerhunt.club/cities/): city pages for places with documented sticker finds
+- [Collections](https://stickerhunt.club/collections/): all stickers grouped by club, country and city
 - [Battle](https://stickerhunt.club/battle.html): head-to-head sticker voting
 - [Rating](https://stickerhunt.club/rating.html): community-rated stickers
 - [About](https://stickerhunt.club/about.html): what StickerHunt is and how it works

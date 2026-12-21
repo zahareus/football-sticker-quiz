@@ -1888,7 +1888,7 @@ function endGame(dailyWin = false) {
     if (resultStickerInfoButton && stickerIdForLink != null) {
         resultStickerInfoButton.href = `/stickers/${stickerIdForLink}.html`;
     } else if (resultStickerInfoButton) {
-        resultStickerInfoButton.href = '/catalogue.html';
+        resultStickerInfoButton.href = '/collections/';
     }
 
     // Calculate and display percentile rank (only for non-daily or daily losses)
