@@ -3,9 +3,9 @@
 // Path contract (one place):
 //   pending   image_url = <SB>/storage/v1/object/stickers-pending/pending/<author_id>/<file>   (private)
 //   approved  image_url = <SB>/storage/v1/object/public/stickers/club_<club_id>/<id>_<file>   (public)
-//   The sticker id in the public name makes "already exists" mean only our own earlier attempt.
+//   The sticker id in the public name makes a file already there mean only our own earlier attempt: it is overwritten.
 //
-// Order per sticker: copy pending -> public, GET 200 on the public URL, then
+// Order per sticker: copy pending -> public without the metadata (strip-metadata.ts), GET 200 on the public URL, then
 //   UPDATE ... SET status='approved' ... WHERE id = $1 AND status = 'pending' RETURNING
 //   0 rows / error -> re-read the row; delete the copy ONLY if the row does not point at it
 //     (a parallel call may have approved it with this very file);
@@ -29,6 +29,7 @@
 // with no club and no entry here is skipped ("no club"). New club ids come back in created_clubs; the club INSERT
 // itself fires 004 (club page), the dispatch below adds the sticker.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { stripMetadata } from "./strip-metadata.ts";
 
 const SB = Deno.env.get("SUPABASE_URL")!;
 const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -120,11 +121,14 @@ Deno.serve(async (req) => {
         if (now?.image_url !== publicUrl) await db.storage.from("stickers").remove([dst]);
       };
 
-      // 2. copy pending -> public
+      // 2. copy pending -> public, without the metadata: the original can hold the exact GPS position of the author.
+      //    A photo that cannot be cleaned throws here, before anything is public. upsert: never publish a file that was
+      //    already there instead of the one cleaned now.
       const dl = await db.storage.from("stickers-pending").download(src);
       if (dl.error) { skipped[id] = "download: " + dl.error.message; continue; }
-      const up = await db.storage.from("stickers").upload(dst, dl.data, { contentType: "image/jpeg", upsert: false });
-      if (up.error && !/exists|duplicate/i.test(up.error.message)) { skipped[id] = "upload: " + up.error.message; continue; }
+      const photo = new Blob([stripMetadata(new Uint8Array(await dl.data.arrayBuffer()))], { type: "image/jpeg" });
+      const up = await db.storage.from("stickers").upload(dst, photo, { contentType: "image/jpeg", upsert: true });
+      if (up.error) { skipped[id] = "upload: " + up.error.message; continue; }
       const head = await fetch(publicUrl);
       await head.body?.cancel();
       if (head.status !== 200) {
