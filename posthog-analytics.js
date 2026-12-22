@@ -10,6 +10,7 @@ if (!window.posthog || !window.posthog.__SV) {
             person_profiles: "identified_only",
             capture_pageview: true,
             capture_pageleave: true,
+            disable_session_recording: true,
         });
 }
 
