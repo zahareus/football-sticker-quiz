@@ -10,7 +10,7 @@ import { execFileSync } from 'child_process';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 
-import { createSupabaseClient, escapeForJsHtmlString, escapeHtml, stripEmoji, generateBreadcrumbs, COUNTRY_NAMES, COUNTRY_FLAGS, cityOnly, stickerNoindexTag, cityToSlug, stickerPageTitle, countryPageTitle, clubThumbHtml, generateMultilingualMeta, generateMultilingualAltText, generateStickerContextParagraph, jsonLdPayload } from './seo-helpers.js';
+import { createSupabaseClient, escapeForJsHtmlString, escapeHtml, stripEmoji, generateBreadcrumbs, COUNTRY_NAMES, COUNTRY_FLAGS, cityOnly, stickerNoindexTag, cityToSlug, stickerPageTitle, countryPageTitle, clubThumbHtml, generateMultilingualMeta, generateMultilingualAltText, generateStickerContextParagraph, jsonLdPayload, breakPlaceholderText } from './seo-helpers.js';
 
 // Configuration
 const BASE_URL = "https://stickerhunt.club";
@@ -287,18 +287,16 @@ function loadTemplate(templateName) {
  * Replace placeholders in template
  */
 function replacePlaceholders(template, data) {
-    let result = template;
-    for (const [key, value] of Object.entries(data)) {
-        const placeholder = `{{${key}}}`;
-        result = result.replaceAll(placeholder, value || '');
-    }
+    const missing = new Set();
+    const result = template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (placeholder, key) => {
+        if (!Object.hasOwn(data, key)) missing.add(placeholder);
+        return data[key] || '';
+    });
     // Fail-fast on unsubstituted placeholders (see seo-helpers.js for rationale).
-    const residual = result.match(/\{\{[A-Z0-9_]+\}\}/g);
-    if (residual) {
-        const unique = [...new Set(residual)];
-        throw new Error(`replacePlaceholders: unsubstituted placeholder(s) — missing data keys: ${unique.join(', ')}`);
+    if (missing.size) {
+        throw new Error(`replacePlaceholders: unsubstituted placeholder(s) — missing data keys: ${[...missing].join(', ')}`);
     }
-    return result;
+    return breakPlaceholderText(result);
 }
 
 function generateBreadcrumbSchema(links) {

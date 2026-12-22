@@ -392,22 +392,29 @@ export function loadTemplate(templateName, projectRoot) {
     return html;
 }
 
+// Member text can look like a placeholder ("Paris {{A}}"). Encode its first brace, so the corpus guard
+// (scripts/tests/test-no-raw-placeholders.js) only ever sees real template leftovers. It still reads as "{":
+// \u007b inside a <script> (JSON-LD), &#123; everywhere else.
+export function breakPlaceholderText(html) {
+    return html.split(/(<script\b[\s\S]*?<\/script>)/)
+        .map((part, i) => part.replace(/\{(?=\{[A-Z0-9_]+\}\})/g, i % 2 ? '\\u007b' : '&#123;')).join('');
+}
+
 export function replacePlaceholders(template, data) {
-    let result = template;
-    for (const [key, value] of Object.entries(data)) {
-        const placeholder = `{{${key}}}`;
-        result = result.replaceAll(placeholder, value ?? '');
-    }
-    // Fail-fast: any {{PLACEHOLDER}} left means the data object is missing a
-    // key the template requires. Shipping it raw is the exact bug that put
+    // One pass over the template with a function: values are data, so neither {{KEY}} nor $& inside them is expanded.
+    const missing = new Set();
+    const result = template.replace(/\{\{([A-Z0-9_]+)\}\}/g, (placeholder, key) => {
+        if (!Object.hasOwn(data, key)) missing.add(placeholder);
+        return data[key] ?? '';
+    });
+    // Fail-fast: a template {{PLACEHOLDER}} without a key in the data object.
+    // Shipping it raw is the exact bug that put
     // {{MULTILINGUAL_META}}/{{CLUB_MINI_CARD}} on thousands of live pages.
     // Throw at generation time instead of silently writing broken HTML.
-    const residual = result.match(/\{\{[A-Z0-9_]+\}\}/g);
-    if (residual) {
-        const unique = [...new Set(residual)];
-        throw new Error(`replacePlaceholders: unsubstituted placeholder(s) — missing data keys: ${unique.join(', ')}`);
+    if (missing.size) {
+        throw new Error(`replacePlaceholders: unsubstituted placeholder(s) — missing data keys: ${[...missing].join(', ')}`);
     }
-    return result;
+    return breakPlaceholderText(result);
 }
 
 // ─── Breadcrumbs ─────────────────────────────────────────────────────────────
