@@ -13,8 +13,8 @@
 // Each sticker is isolated (try/catch); after the loop ONE repository_dispatch for every
 // sticker approved in this call, always attempted (GitHub keeps one queued run per
 // concurrency group). If the dispatch fails, the response lists those ids under
-// pages_not_generated: reconcile-stickers only looks back 7 days, so the caller must
-// re-send them to the supabase-functions-new-trigger-regeneration function.
+// pages_not_generated. Nothing to re-send: the ids already wait in page_jobs (046), and the
+// clubs poller in n8n wakes the workflow within about 15 minutes.
 //
 // Auth: deployed with --no-verify-jwt; the caller's own token must make rpc/is_owner return
 // true BEFORE the service key is used (verify_jwt alone would let any signed-in member in).

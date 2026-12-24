@@ -4,12 +4,12 @@
 Тут лише те, що потребує рішення Віктора або окремої безпечної процедури.
 
 ## Безпека
-- [ ] **Edge Function `supabase-functions-new-trigger-regeneration`**: викликає будь-який залогінений акаунт → спам GitHub-генерацією. Живий фолбек `approve-sticker` (pages_not_generated) і міграції 022. Код лише в Supabase (v8, 08.01.2026), у репо його нема. Пропозиція: забрати код у `supabase/functions/`, додати перевірку `rpc/is_owner` (патерн approve-sticker:56), задеплоїти. Потребує `/claude-security` scan changes (викликає Віктор).
-- [ ] **SECURITY DEFINER-функції, що виконує `anon`** (advisor): `notify_club_changed`, `page_jobs_due`, `can_edit_me`, `can_upload_me`, `follower_count`, `owner_sees_virtual` та ін. Перевірити кожну, `REVOKE EXECUTE ... FROM anon` там, де anon не потрібен (page_jobs_due кличе n8n poller — з яким ключем?). Міграція + premortem + /claude-security.
-- [ ] **5 функцій без `search_path`**: get_battle_pair, get_percentile_rank, get_sticker_rank, submit_vote, record_quiz_answer.
-- [ ] **IFTTT-ключ** зашитий у неактивному n8n «StickerHunt X Bridge (Zernio→IFTTT→X)» `VbqPCSU3CSABlzmw` — відкликати в IFTTT (робиш ти).
-- [ ] **Leaked-password protection** у Supabase Auth вимкнено — увімкнути?
-- [ ] «SH club changed (webhook)» `NYYH4Oqul9f5g7jw` — вебхук без auth (шлях-UUID як секрет). Живий, потрібний. Прийнятно чи додати секрет-заголовок у тригер 004?
+- [x] **Edge Function `supabase-functions-new-trigger-regeneration`**: видалено (050). Живих викликів не було, загублені запуски підбирає черга `page_jobs` (046).
+- [x] **SECURITY DEFINER-функції, що виконує `anon`**: міграція 050. Лишились відкритими свідомо: `page_jobs_due` (n8n poller з publishable-ключем), `owner_sees_virtual` (політика читання колекцій), `follower_count`, `get_battle_pair`, `submit_vote`, `increment_sticker_views`; `record_quiz_answer` чекає рішення про ігри.
+- [x] **5 функцій без `search_path`**: міграція 050.
+- [x] **IFTTT-ключ** відкликано 24.12.2026.
+- [x] **Leaked-password protection**: не потрібен, вхід за паролем вимкнено (лише Google).
+- [x] «SH club changed (webhook)» `NYYH4Oqul9f5g7jw`: вимагає заголовок `x-webhook-secret`, значення у Vault (`n8n_club_webhook`), міграція 050.
 
 ## Продукт
 - [ ] **quiz.html, rating.html, battle.html** — старий дизайн (style.css, shared.js, app-header), у сітмепі. Переносити на v3 чи лишити? Лінки на редиректи вже виправлено.

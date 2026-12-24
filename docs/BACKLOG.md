@@ -150,14 +150,9 @@ the same area.
   pair requests start creating rows and reopen F32 through another door; dump
   the live `pg_get_functiondef('get_battle_pair')` first, since the migration
   files are not proof of what runs in production.
-- **`new-trigger-regeneration` can be triggered by any signed-in account.** The
-  Edge Function holds a GITHUB_TOKEN with dispatch rights and only requires a
-  valid JWT — not `can_upload`. Since ids are now normalised to digits the worst
-  case is a spurious regeneration run, so this is an observation, not a hole.
-  (Checked 16.08: it does `.join(',')`, so it does NOT send the array-shaped
-  payload an earlier review suspected — that concern is closed.)
-- **`optimize-image` is not deployed at all.** Only `trigger-regeneration` exists
-  in the project; the hardening committed 16.08 is future-proofing. Nothing to
+- ~~`new-trigger-regeneration` can be triggered by any signed-in account~~: the function was deleted
+  with migration 050; `page_jobs` (046) recovers lost dispatches.
+- **`optimize-image` is not deployed at all.** The hardening committed 16.08 is future-proofing. Nothing to
   configure, and no secret to set, unless the function is ever deployed — at
   which point it needs `OPTIMIZE_IMAGE_WEBHOOK_SECRET` plus the matching
   `x-webhook-secret` header on whatever calls it.

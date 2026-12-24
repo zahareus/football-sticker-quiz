@@ -187,7 +187,7 @@ URLs in HTML:
 - **Batch upload (no social post), retired:**
   - Webhook: `https://n8n.ontext.info/webhook/sticker-batch-uploaded`
   - Workflow: "SH batch reconcile" (ID: `kpeWoT8qqyq0Gdrq`) — thin trigger: one `repository_dispatch` for the WHOLE batch (`sticker_ids` comma-list + `notify:true` + counts). No social post.
-- **Club changes (primary, event-driven since 2026-07-11):** DB trigger `clubs_changed_webhook` on `public.clubs` (migration `004_clubs_changed_webhook.sql`, pg_net) POSTs `{club_id, op}` to workflow "SH club changed (webhook)" (ID: `NYYH4Oqul9f5g7jw`) → `repository_dispatch`. Picks up `club-create` inserts and Re-enrich updates in ~25 sec.
+- **Club changes (primary, event-driven since 2026-07-11):** DB trigger `clubs_changed_webhook` on `public.clubs` (migrations 004, 025, 050, pg_net) POSTs `{club_id, op}` with the `x-webhook-secret` header (Vault `n8n_club_webhook`; the n8n webhook node checks it) to workflow "SH club changed (webhook)" (ID: `NYYH4Oqul9f5g7jw`) → `repository_dispatch`. Picks up `club-create` inserts and Re-enrich updates in ~25 sec.
 - **Clubs poller (hourly fallback):** "SH clubs poller (hourly fallback)" (ID: `qESondLX2tc7dMmH`) — batched diff of all clubs once an hour. LOAD-BEARING, never delete: GitHub keeps only ONE pending run per concurrency group, so bulk club edits can silently drop per-row dispatches from the webhook path — the poller's batched diff recovers them. Uses the public `sb_publishable` key (read-only via RLS).
 - **GitHub credential:** `githubApi` (n8n credential ID: `ivaldofdLM73JGXZ`)
 
