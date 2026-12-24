@@ -7191,5 +7191,68 @@
     "capacity": "23,101",
     "league": "Argentine Primera División",
     "website": "https://clubabanfield.org/"
+  },
+  "1410": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Colo-Colo",
+    "intro": "Colo-Colo (Spanish pronunciation: [ˌkolo ˈkolo]), officially Club Social y Deportivo Colo-Colo, is a Chilean professional football club based in Macul, Santiago. Founded in 1925 by David Arellano, it competes in the Chilean Primera División, from which the club has never been relegated.",
+    "founded": "1925",
+    "stadium": "Estadio Monumental (Chile)",
+    "capacity": "47,000",
+    "league": "Chilean Primera División",
+    "website": "http://www.colocolo.cl"
+  },
+  "1411": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Club_Atl%C3%A9tico_Independiente",
+    "intro": "Club Atlético Independiente (CAI) (Spanish pronunciation: [ˈkluβ aˈtletiko indepenˈdjente]) is an Argentine professional sports club, which has its headquarters and stadium in Avellaneda, a city of the Buenos Aires Province. The club is best known for its football team, which plays in the Primera División and is considered one of Argentina's Big Five football clubs.\nIndependiente was officially founded on 1 January 1905 as Independiente Foot-Ball Club, although the institution had been formed on 4 August 1904.",
+    "founded": "1905",
+    "stadium": "Libertadores de América Stadium",
+    "capacity": "43,364",
+    "league": "Argentine Primera División",
+    "website": "https://clubaindependiente.com.ar/"
+  },
+  "1412": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_Torpedo_Moscow",
+    "intro": "Football Club Torpedo Moscow (Russian: ФК \"Торпедо\" Москва, FK Torpedo Moskva), known as Torpedo Moscow, is a Russian professional football club based in Moscow. The club plays in the Russian First League.",
+    "founded": "1924",
+    "stadium": "Eduard Streltsov Stadium",
+    "capacity": "13,450",
+    "league": "Russian First League",
+    "website": "http://www.fc-tm.ru"
+  },
+  "1413": {
+    "wikiUrl": "https://it.wikipedia.org/wiki/Sora_Calcio_1907",
+    "intro": "Associazione Sportiva Dilettantistica Ginnastica e Calcio Sora was an Italian association football club, based in Sora, Lazio, that played in Serie D..",
+    "founded": "1907",
+    "stadium": "Stadio Claudio Tomei",
+    "capacity": "3,950",
+    "league": "Serie D",
+    "website": null
+  },
+  "1414": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/CDC_Moscard%C3%B3",
+    "intro": "Club Deportivo Colonia Moscardó is a Spanish football team based in Madrid, in the namesake community. Founded in 1945 it currently plays in Tercera Federación – Group 7, holding home matches at Estadio Román Valero with a capacity of 5,000 seats..",
+    "founded": "1945",
+    "stadium": "Estadio Román Valero",
+    "capacity": "5,000",
+    "league": "Tercera Federación",
+    "website": "http://cdcmoscardo.com/"
+  },
+  "1415": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Acad%C3%A9mica_de_Coimbra_(football)",
+    "intro": "The Associação Académica de Coimbra – Organismo Autónomo de Futebol (AAC-OAF), also referred to as Académica de Coimbra (Portuguese pronunciation: [ɐkɐˈðɛmikɐ ðɨ kuˈĩbɾɐ]) or simply Académica, is a professional football club based in Coimbra, Portugal.\nAs of the 2023–24 football season in Portugal, the club competes in the third division of the Portuguese football league system, and hosts home games at the Estádio Cidade de Coimbra which is owned by the local municipal government.  Académica also played at the Estádio Sérgio Conceição at the start of the 2023–24 season.\nIt also has a futsal department with men's and women's teams.",
+    "founded": "1876",
+    "stadium": "Estádio Cidade de Coimbra",
+    "capacity": "29,622",
+    "league": "Liga Portugal 2",
+    "website": "http://www.academica-oaf.pt/"
+  },
+  "1416": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/USD_Ragusa_2014",
+    "intro": "Unione Sportiva Dilettantistica Ragusa 2014 is an Italian association football club located in Ragusa, Sicily. It currently plays in Serie D.\n\n.",
+    "founded": "1940",
+    "stadium": null,
+    "capacity": null,
+    "league": "Serie D",
+    "website": null
   }
 }
