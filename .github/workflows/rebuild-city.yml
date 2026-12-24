@@ -81,3 +81,5 @@ jobs:
             sleep $(( (RANDOM % 5) + i * 2 ))
           done
           if [ "$PUSHED" != "1" ]; then echo "::error::git push failed after 5 attempts"; exit 1; fi
+          # Bot pushes never deploy by themselves; an owner edit should not wait for the hourly batch
+          gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=deploy-now || echo "::warning::Deploy not requested, the page waits for the hourly one"

@@ -335,6 +335,7 @@ jobs:
           fi
 
       - name: Commit and push changes
+        id: push
         if: steps.check-changes.outputs.has_changes == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -390,6 +391,7 @@ jobs:
             echo "::error::git push failed after 5 attempts"
             exit 1
           fi
+          echo "pushed=true" >> $GITHUB_OUTPUT
 
       # 046: close this run's queue jobs. Success = done, except stickers whose page failed; those and every job of a
       # failed or cancelled run go back to the queue. Only named failed stickers lose an attempt (5 and out).
@@ -430,6 +432,21 @@ jobs:
           if [ -n "$STUCK" ] && [ -n "$TG_TOKEN" ]; then
             curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=292048 \
               --data-urlencode "text=🟠 StickerHunt: черга сторінок стоїть понад 30 хв: $STUCK. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > /dev/null
+          fi
+
+      # A club edit goes live now; stickers wait for the hourly batch (vercel-deploy.yml). A club edit = the signal named only
+      # clubs, or the run had only clubs (an edit picked up from the queue). After "Close page jobs": a queued deploy run
+      # would count as BUSY there and hold back the next page run.
+      - name: Deploy a club edit now
+        if: steps.push.outputs.pushed == 'true' && steps.get-ids.outputs.club_ids != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STICKER_IDS: ${{ steps.get-ids.outputs.sticker_ids }}
+          CP_CLUB_IDS: ${{ github.event.client_payload.club_ids }}
+          CP_STICKERS: ${{ github.event.client_payload.sticker_ids }}${{ github.event.client_payload.sticker_id }}
+        run: |
+          if [ -z "$STICKER_IDS" ] || { [ -n "$CP_CLUB_IDS" ] && [ -z "$CP_STICKERS" ]; }; then
+            gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=deploy-now || echo "::warning::Deploy not requested, the page waits for the hourly one"
           fi
 
       - name: Output result

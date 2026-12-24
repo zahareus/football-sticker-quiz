@@ -3,6 +3,8 @@
 # git.deploymentEnabled.main=false; production deploys only through the Deploy Hook here:
 #   - push: a human push deploys at once (bot pushes use GITHUB_TOKEN and never trigger workflows)
 #   - schedule: hourly, deploy if main moved since the last hook call (tag vercel-hooked)
+#   - repository_dispatch deploy-now: sent by the page workflows after the owner edits a club or a city, so the edit
+#     is live in minutes (24.12.2026: GitHub runs the hourly cron only every 4-8 hours). Stickers still wait for the batch.
 #   - workflow_dispatch: "deploy now" by hand
 # Drift guard: if the newest sticker page committed > 150 min ago is not live, Telegram alert.
 # Rollback: drop the "git" key from vercel.json and push.
@@ -13,6 +15,8 @@ on:
     branches: [main]
   schedule:
     - cron: '17 * * * *'
+  repository_dispatch:
+    types: [deploy-now]
   workflow_dispatch:
 
 permissions:
@@ -34,8 +38,14 @@ jobs:
         env:
           HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           : "${HOOK:?VERCEL_DEPLOY_HOOK secret missing}"
+          # Bulk club edits must not fill the storage again: over 20 deploy-now a day (UTC) the rest wait for the hourly batch
+          if [ "$GITHUB_EVENT_NAME" = repository_dispatch ]; then
+            N=$(gh run list -R "$GITHUB_REPOSITORY" --workflow vercel-deploy.yml --event repository_dispatch --created "$(date -u +%F)" --limit 50 --json databaseId -q length || echo 0)
+            if [ "${N:-0}" -gt 20 ]; then echo "::notice::$N deploy-now today, leaving this one to the hourly batch"; exit 0; fi
+          fi
           git fetch -q origin 'refs/tags/vercel-hooked:refs/tags/vercel-hooked' || true
           HEAD_SHA=$(git rev-parse HEAD)
           LAST=$(git rev-parse -q --verify 'refs/tags/vercel-hooked^{commit}' || echo none)
@@ -49,6 +59,7 @@ jobs:
           fi
           git push -q origin "+$HEAD_SHA:refs/tags/vercel-hooked"
       - name: Drift guard (newest committed sticker page must be live)
+        if: github.event_name != 'repository_dispatch' # seconds after the hook the new build is not live yet: a false alert
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: |

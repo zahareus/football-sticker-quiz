@@ -30,7 +30,7 @@
     var d = SH.dialog(city ? 'Edit description and icon' : 'Edit name, description and icon'), form = el('form', 'stack'); form.noValidate = true;
     var field = function (fid, label, x) { var w = el('div', 'field'), l = el('label', null, label); l.htmlFor = x.id = fid; w.appendChild(l); w.appendChild(x); return w; };
     var name = el('input'); name.maxLength = 80; name.value = SH.noFlag(c.name);
-    var desc = el('textarea'); desc.maxLength = 600; desc.placeholder = 'Empty: the page shows the Wikipedia text';
+    var desc = el('textarea'); desc.maxLength = 320; /* the page shows up to 320, trimToSentences */ desc.placeholder = 'Empty: the page shows the Wikipedia text';
     // No own text: start from the Wikipedia text the page shows. Saved unchanged it stays null, so the page keeps following Wikipedia.
     var shown = document.querySelector('.chead-body .about'), auto = c.description || !shown ? '' : shown.textContent.trim();
     desc.value = c.description || auto;
@@ -44,7 +44,7 @@
     }
     var fail = el('p', 'err'); fail.hidden = true;
     var go = el('button', 'btn btn--primary btn--wide', 'Save'); go.type = 'submit';
-    [city ? null : field('ce-n', 'Name, without the flag', name), field('ce-d', 'Description (optional)', desc), iconF, fail, go,
+    [city ? null : field('ce-n', 'Name, without the flag', name), field('ce-d', 'Description (optional, up to 320 characters)', desc), iconF, fail, go,
       el('p', 'hint', 'The page updates a few minutes after saving.')].forEach(function (x) { if (x) form.appendChild(x); });
     var say = function (t) { fail.textContent = t; fail.hidden = false; go.disabled = false; go.textContent = 'Save'; };
     form.addEventListener('submit', function (e) {
