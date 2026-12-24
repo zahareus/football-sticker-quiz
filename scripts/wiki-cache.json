@@ -7182,5 +7182,14 @@
     "capacity": "7,044",
     "league": "Allsvenskan",
     "website": "https://www.vskfotboll.nu/"
+  },
+  "1409": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Club_Atl%C3%A9tico_Banfield",
+    "intro": "Club Atlético Banfield is an Argentine sports club based in Banfield, a city in the Greater Buenos Aires area. It was founded on 21 January 1896 by British-origin inhabitants of the city, predominantly English with some Scottish and Irish members.",
+    "founded": "1896",
+    "stadium": "Estadio Florencio Sola",
+    "capacity": "23,101",
+    "league": "Argentine Primera División",
+    "website": "https://clubabanfield.org/"
   }
 }
