@@ -30,7 +30,11 @@
     var d = SH.dialog(city ? 'Edit description and icon' : 'Edit name, description and icon'), form = el('form', 'stack'); form.noValidate = true;
     var field = function (fid, label, x) { var w = el('div', 'field'), l = el('label', null, label); l.htmlFor = x.id = fid; w.appendChild(l); w.appendChild(x); return w; };
     var name = el('input'); name.maxLength = 80; name.value = SH.noFlag(c.name);
-    var desc = el('textarea'); desc.maxLength = 600; desc.value = c.description || ''; desc.placeholder = 'Empty: the page shows the Wikipedia text';
+    var desc = el('textarea'); desc.maxLength = 600; desc.placeholder = 'Empty: the page shows the Wikipedia text';
+    // No own text: start from the Wikipedia text the page shows. Saved unchanged it stays null, so the page keeps following Wikipedia.
+    var shown = document.querySelector('.chead-body .about'), auto = c.description || !shown ? '' : shown.textContent.trim();
+    desc.value = c.description || auto;
+    var ownText = function () { var t = desc.value.trim(); return t && t !== auto ? t : null; };
     var file = el('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
     var iconF = field('ce-i', 'Icon (PNG, JPEG or WebP, up to 1 MB)', file), drop = null;
     if (c.icon_url) {
@@ -54,8 +58,8 @@
         var path = 'icons/' + (city ? 'city-' + key : 'club_' + id) + '_' + Date.now() + '.' + ({ 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' })[fl.type];
         return cl.storage.from('stickers').upload(path, fl, { contentType: fl.type, upsert: false }).then(function (r) { if (r.error) throw r.error; return ICONS + path; });
       }) : Promise.resolve(icon)).then(function (url) {
-        return city ? saveCity(desc.value.trim() || null, url)
-          : SH.rpc('update_club', { p_club_id: id, p_name: n, p_description: desc.value.trim() || null, p_icon_url: url });
+        return city ? saveCity(ownText(), url)
+          : SH.rpc('update_club', { p_club_id: id, p_name: n, p_description: ownText(), p_icon_url: url });
       }).then(function (res) {
         form.textContent = '';
         form.appendChild(el('p', null, res && res.dispatch && res.dispatch !== 'sent' ? 'Saved, but the page was not rebuilt. Save again later.' : 'Saved. The page updates in a few minutes.'));
