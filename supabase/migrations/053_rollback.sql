@@ -1,5 +1,6 @@
 -- Rollback 053. can_upload was true for the owner only.
 BEGIN;
+SET LOCAL lock_timeout = '2s';
 ALTER TABLE public.profiles ADD COLUMN can_upload boolean DEFAULT false;
 REVOKE SELECT (can_upload) ON public.profiles FROM anon, authenticated;
 UPDATE public.profiles SET can_upload = true WHERE id IN (SELECT user_id FROM public.owners);

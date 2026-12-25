@@ -64,15 +64,6 @@ npm run optimize
 
 The script skips already-optimized images.
 
-### Option B: Supabase Edge Function (automatic)
-
-See `supabase-edge-function/` folder for a Deno function that automatically optimizes images when uploaded.
-
-Deploy with:
-```bash
-supabase functions deploy optimize-image
-```
-
 ## Troubleshooting
 
 ### "SUPABASE_SERVICE_KEY is required"

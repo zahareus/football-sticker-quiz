@@ -2,6 +2,7 @@
 -- public `stickers` bucket (club and city icons, js/v3-owner.js), so the policy asks is_owner() directly.
 -- Also drops hypopg and index_advisor, left from index diagnostics.
 BEGIN;
+SET LOCAL lock_timeout = '2s';
 DROP POLICY "Users with can_upload can upload files" ON storage.objects;
 CREATE POLICY "Owner uploads club and city icons" ON storage.objects FOR INSERT TO authenticated
   WITH CHECK (bucket_id = 'stickers' AND (SELECT public.is_owner()));

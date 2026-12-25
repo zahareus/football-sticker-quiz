@@ -343,17 +343,6 @@ export function buildClubKeywords(clubNameClean, countryName, mediaString) {
 
 // ─── Template Utilities ──────────────────────────────────────────────────────
 
-let _criticalCssCache = null;
-function loadCriticalCss(projectRoot) {
-    if (_criticalCssCache !== null) return _criticalCssCache;
-    const p = join(projectRoot, 'templates', '_critical', 'critical.css');
-    if (!existsSync(p)) {
-        throw new Error(`critical.css not found at ${p}. Run: node scripts/build-critical-css.js`);
-    }
-    _criticalCssCache = readFileSync(p, 'utf-8');
-    return _criticalCssCache;
-}
-
 // noindex experiment (2026-07-07, owner-approved slice of 1104): thin sticker
 // pages with zero impressions/12mo, no GPS, no location. Blocklist lives in
 // scripts/noindex-blocklist.json (committed — auditable and revertible).
