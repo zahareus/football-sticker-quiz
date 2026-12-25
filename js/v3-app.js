@@ -10,6 +10,13 @@
     return fetch(SB + '/rest/v1/' + path, { headers: { apikey: KEY, Authorization: 'Bearer ' + KEY } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
   };
+  // Every row, 1000 at a time (the API never sends more in one answer). The path needs an order that ends with a unique column.
+  SH.getAll = function (path, got) {
+    got = got || [];
+    return SH.get(path + '&limit=1000&offset=' + got.length).then(function (r) {
+      got = got.concat(r); return r.length < 1000 ? got : SH.getAll(path, got);
+    });
+  };
 
   // A collection's icon: its uploaded image (029: only files from the collection-icons bucket), else its emoji.
   var COLICON = SB + '/storage/v1/object/public/collection-icons/';
@@ -528,7 +535,7 @@
   SH.clubKey = function (s) { return SH.noFlag(s).normalize('NFC').replace(/\s+/g, ' ').toLowerCase(); };
   var clubs = null;
   SH.clubs = function () {
-    if (!clubs) clubs = SH.get('clubs?select=id,name&order=name').then(function (rows) {
+    if (!clubs) clubs = SH.getAll('clubs?select=id,name&order=name,id').then(function (rows) {
       var by = {};
       rows.forEach(function (c) { c.clean = SH.noFlag(c.name); by[SH.clubKey(c.name)] = c; });
       return { list: rows, find: function (t) { return by[SH.clubKey(t)] || null; } };

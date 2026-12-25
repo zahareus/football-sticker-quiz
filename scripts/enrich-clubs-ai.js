@@ -209,8 +209,7 @@ async function main() {
     console.log('🤖 AI Club Enrichment\n');
 
     // Fetch all clubs
-    const { data: clubs, error } = await supabase.from('clubs').select('*').order('name');
-    if (error) throw new Error(error.message);
+    const clubs = await fetchAllPaginated(supabase, 'clubs', '*', q => q.order('name').order('id'));
 
     const cachedIds = new Set(Object.keys(wikiCache));
     const missing = clubs.filter(c => !cachedIds.has(String(c.id)));

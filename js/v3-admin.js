@@ -117,7 +117,7 @@
   // Countries and cities: their v3 pages do not show an icon or description yet, so they are not listed.
   function autos(box) {
     box.appendChild(el('p', 'muted', 'Loading…'));
-    SH.get('clubs?select=id,name,icon_url,description&order=name').then(function (list) { box.textContent = ''; autoList(box, list); },
+    SH.getAll('clubs?select=id,name,icon_url,description&order=name,id').then(function (list) { box.textContent = ''; autoList(box, list); },
       function () { box.textContent = ''; box.appendChild(el('p', 'err', 'Could not load. Try again')); });
   }
   function autoList(box, list) {

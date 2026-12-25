@@ -112,8 +112,7 @@ export async function buildClubs(ids, out = ROOT) {
 
 // Countries: same queries as regenerate-country-pages.js (row order feeds its "best image" pick). codes: null = every country with clubs.
 export async function buildCountries(codes = null, out = ROOT) {
-    const { data: clubs, error } = await sb.from('clubs').select('*').order('name');
-    if (error) throw error;
+    const clubs = await all(() => sb.from('clubs').select('*').order('name').order('id'));
     clubs.forEach(previewIcon);
     const stickers = await fetchAllPaginated(sb, 'stickers', 'id, club_id, image_url, rating, games, location', ok);
     const counts = {}; stickers.forEach(s => { counts[s.club_id] = (counts[s.club_id] || 0) + 1; });
