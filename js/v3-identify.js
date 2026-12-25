@@ -5,7 +5,7 @@
   var box = document.getElementById('idf');
   if (!box || !window.SH) return;
   var sid = +box.dataset.id, ul = document.querySelector('#idf-named ul');
-  var flagOf = function (s) { var m = String(s || '').match(/\p{Regional_Indicator}{2}/u); return m ? m[0] : ''; };
+  var flagOf = SH.flagOf;
   var mine = function () { return !!SH.me && SH.actor() === box.dataset.author; };
   var by = {};
 

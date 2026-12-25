@@ -12,7 +12,7 @@
   var SBP = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/public/stickers/';
   var PEND = 'https://rbmeslzlbsolkxnvesqb.supabase.co/storage/v1/object/stickers-pending/';
   var el = SH.el, nf = SH.noFlag;
-  var flagOf = function (s) { var m = String(s || '').match(/\p{Regional_Indicator}{2}/u); return m ? m[0] : ''; };
+  var flagOf = SH.flagOf;
   var plural = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
   var say = function (t) { wait.textContent = t; wait.hidden = !t; };
   var notHere = function () { say('This page is not here'); };

@@ -17,7 +17,7 @@
     ['Not a football sticker', 'This is not a football sticker.'],
     ['Wrong club', 'The club does not match the sticker. Please send it again with the right club.'],
     ['Photo unclear', 'The sticker is hard to see in this photo. Please send a sharper one.']];
-  var flagOf = function (s) { var m = String(s || '').match(/\p{Regional_Indicator}{2}/u); return m ? m[0] : ''; };
+  var flagOf = SH.flagOf;
   var dot = function (t) { return /[.!?»]$/.test(t) ? t : t + '.'; }; // "Lena M." does not get a second dot
   var month = function (d) { return d ? new Date(d + 'T00:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }) : ''; };
 

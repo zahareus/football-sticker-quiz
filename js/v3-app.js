@@ -522,12 +522,16 @@
 
   // ── Clubs for "start typing a club" fields: loaded once, exact name → id (819 names, none clash without flags) ──
   SH.noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{E0020}-\u{E007F}]|️/gu, '').trim(); };
+  // The flag itself: two letters, or the black flag with tags (England, Scotland, Wales)
+  SH.flagOf = function (s) { var m = String(s || '').match(/\p{Regional_Indicator}{2}|\u{1F3F4}[\u{E0020}-\u{E007F}]+/u); return m ? m[0] : ''; };
+  // One spelling for exact matches: "ö" is stored as one character or as two, spaces may be non-breaking
+  SH.clubKey = function (s) { return SH.noFlag(s).normalize('NFC').replace(/\s+/g, ' ').toLowerCase(); };
   var clubs = null;
   SH.clubs = function () {
     if (!clubs) clubs = SH.get('clubs?select=id,name&order=name').then(function (rows) {
       var by = {};
-      rows.forEach(function (c) { c.clean = SH.noFlag(c.name); by[c.clean.toLowerCase()] = c; });
-      return { list: rows, find: function (t) { return by[SH.noFlag(t).toLowerCase()] || null; } };
+      rows.forEach(function (c) { c.clean = SH.noFlag(c.name); by[SH.clubKey(c.name)] = c; });
+      return { list: rows, find: function (t) { return by[SH.clubKey(t)] || null; } };
     }, function (e) { clubs = null; throw e; });
     return clubs;
   };
