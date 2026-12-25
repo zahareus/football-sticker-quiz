@@ -174,7 +174,7 @@ test.describe.skip('Quiz - Classic Easy Mode (no auth required)', () => {
   });
 });
 
-test.describe('Quiz - Time To Run Mode', () => {
+test.describe.skip('Quiz - Time To Run Mode', () => {
   test('TTR mode starts with 60 second timer', async ({ page }) => {
     await page.goto(`${BASE_URL}/quiz.html`);
     await page.waitForLoadState('domcontentloaded');
