@@ -16,7 +16,7 @@ SET search_path = ''
 AS $$
   WITH k AS (SELECT s.k, cardinality(string_to_array(s.k, ' ')) AS n,
                     CASE WHEN length(s.k) < 4 THEN -1 WHEN length(s.k) < 6 THEN 1 ELSE 2 END AS lim
-               FROM (SELECT public.club_key(left(q, 80)) AS k) s),
+               FROM (SELECT btrim(left(public.club_key(left(q, 80)), 80)) AS k) s),
        c AS (SELECT cl.id, cl.name, cl.country, x.ck, extensions.word_similarity(k.k, x.ck) AS ws,
                     (SELECT min(extensions.levenshtein(k.k, left(array_to_string(w.a[i:i + k.n - 1], ' '), 100)))
                        FROM (SELECT string_to_array(x.ck, ' ') AS a) w,

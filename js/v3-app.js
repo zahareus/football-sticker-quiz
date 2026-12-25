@@ -733,17 +733,20 @@
     }
     return m[a.length][b.length];
   }
-  // Typos: q against every run of as many words of the name. 1 edit from 4 letters, 2 from 6; only the closest names stay.
+  // Typos: q against every run of as many words of the name. 1 edit from 4 letters, 2 from 8 ("Boston" is not Rostov);
+  // only the closest names stay. The list carries .typo, so the pages can say these are guesses.
+  var words = function (s) { return s.split(/[\s\-.'()/]+/).filter(Boolean); };
   function typos(items, f) {
-    var n = f.split(/\s+/).length, best = f.length < 4 ? -1 : f.length < 6 ? 1 : 2, out = [];
-    f = f.replace(/\s+/g, ' ');
+    var n = words(f).length, out = []; f = words(f).join(' ');
+    var best = f.length < 4 || f.length > 40 ? -1 : f.length < 8 ? 1 : 2;
     items.forEach(function (it) {
-      var w = it.f.split(/[\s\-.'()/]+/).filter(Boolean), d = 9;
+      var w = words(it.f), d = 9;
       for (var i = 0; i + n <= w.length; i++) d = Math.min(d, edits(f, w.slice(i, i + n).join(' ')));
       if (d < best) { best = d; out = []; }
       if (d === best) out.push(it);
     });
-    return out.sort(function (a, b) { return b.n - a.n; });
+    out.sort(function (a, b) { return b.n - a.n; }); out.typo = out.length > 0;
+    return out;
   }
   // Name starts with q, then a word starts with q, then contains q; biggest first inside each. Nothing: names with a typo in q.
   SH.match = function (items, q) {
@@ -753,7 +756,7 @@
       var i = it.f.indexOf(f); if (i < 0) return;
       out.push({ it: it, r: i === 0 ? 0 : /[\s\-.'(]/.test(it.f[i - 1]) ? 1 : 2 });
     });
-    if (!out.length) return typos(items, f.trim());
+    if (!out.length) return typos(items, f);
     return out.sort(function (a, b) { return a.r - b.r || b.it.n - a.it.n; }).map(function (x) { return x.it; });
   };
   // Public collections of people, by name. q goes in encoded and without PostgREST pattern/list characters.
@@ -795,6 +798,8 @@
     }
     function draw(q, items, cols) {
       box.textContent = '';
+      if (items.typo && cols.length) items = []; // a person's collection has the exact name: no guesses
+      if (items.typo) box.appendChild(SH.el('p', null, 'No exact match. Closest names:'));
       var groups = [['club'], ['city'], ['country']].map(function (k) { return [k[0], items.filter(function (x) { return x.k === k[0]; }).slice(0, 3)]; });
       groups.push(['collection', cols.map(function (c) {
         var n = (c.collection_items || []).length;

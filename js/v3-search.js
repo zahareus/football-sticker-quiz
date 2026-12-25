@@ -102,12 +102,14 @@
 
   Promise.all([SH.index(), SH.findCollections(q, 24).catch(function () { return []; })]).then(function (r) {
     wait.remove();
-    var found = SH.match(r[0], q).concat(r[1].map(fromRest));
-    if (!found.length) {
-      sr.appendChild(el('p', 'intro', 'Nothing found. If you have a photo of a sticker of this club, add it: its collection appears with the first sticker.'));
+    var hits = SH.match(r[0], q), guess = hits.typo && !r[1].length;
+    var found = (hits.typo && !guess ? [] : hits).concat(r[1].map(fromRest)); // an exact collection name beats guesses
+    if (!found.length || guess) {
+      sr.appendChild(el('p', 'intro', guess ? 'No exact match. The closest names are below. If yours is not there, add its first sticker.'
+        : 'Nothing found. If you have a photo of a sticker of this club, add it: its collection appears with the first sticker.'));
       var row = el('div', 'actrow'), add = el('a', 'btn btn--primary', 'Add a sticker'), see = el('a', 'btn btn--strong', 'See all collections');
-      add.href = '/add.html'; see.href = '/collections/'; row.appendChild(add); row.appendChild(see); sr.appendChild(row);
-      return;
+      add.href = '/add.html'; see.href = '/collections/'; row.appendChild(add); if (!guess) row.appendChild(see); sr.appendChild(row);
+      if (!guess) return;
     }
     var kinds = ['club', 'city', 'country', 'collection'].filter(function (k) { return found.some(function (x) { return x.k === k; }); });
     var of = function (k) { return found.filter(function (x) { return x.k === k; }); };
