@@ -336,6 +336,7 @@ async function fetchClubsWithWiki() {
             .from('clubs')
             .select('id, name, web')
             .like('web', '%wikipedia.org%')
+            .order('id')
             .range(offset, offset + PAGE_SIZE - 1);
 
         if (error) {

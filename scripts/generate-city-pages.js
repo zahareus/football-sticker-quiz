@@ -428,6 +428,7 @@ async function fetchAllStickers() {
             .select('id, club_id, image_url, location, latitude, longitude, found')
             .not('location', 'is', null)
             .eq('status', 'approved')
+            .order('id')
             .range(offset, offset + PAGE_SIZE - 1);
 
         if (error) {
@@ -459,6 +460,7 @@ async function fetchAllClubs() {
         const { data, error } = await supabase
             .from('clubs')
             .select('id, name, country, city')
+            .order('id')
             .range(offset, offset + PAGE_SIZE - 1);
 
         if (error) {
