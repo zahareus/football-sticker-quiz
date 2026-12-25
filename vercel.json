@@ -81,6 +81,7 @@
     { "source": "/clubs.html", "destination": "/collections/", "permanent": true },
     { "source": "/cities/", "destination": "/collections/", "permanent": true },
     { "source": "/cities/index.html", "destination": "/collections/", "permanent": true },
+    { "source": "/api/sitemap.xml", "destination": "/sitemap.xml", "permanent": true },
     { "source": "/map.html", "destination": "/", "permanent": true },
     { "source": "/stickerlog.html", "destination": "/", "permanent": true },
     { "source": "/upload.html", "destination": "/add.html", "permanent": true },
