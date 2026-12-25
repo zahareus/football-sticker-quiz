@@ -346,5 +346,11 @@
     "population": null,
     "country": null,
     "wikiUrl": "https://en.wikipedia.org/wiki/Budapest"
+  },
+  "Manavgat": {
+    "intro": "Manavgat is a municipality and district of Antalya Province, Turkey. Its area is 2,351 km2, and its population is 266,480 (2025). It is 75 km (47 mi) from the city of Antalya. The Manavgat River has a waterfall near the city.",
+    "population": 201027,
+    "country": "Turkey",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Manavgat"
   }
 }
