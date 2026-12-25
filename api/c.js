@@ -30,7 +30,8 @@ export default async function handler(req) {
         const desc = (c.description || `A collection of football stickers found on the street, ${by}, on StickerHunt.`).slice(0, 300);
         const img = ogImage(c.collection_items?.[0]?.stickers?.image_url) || 'https://stickerhunt.club/metash.png';
         const canon = `https://stickerhunt.club/c/${c.id}`;
-        const set = (re, value) => { html = html.replace(re, value); };
+        // a function, not a string: in a string "$`" pastes the page so far, so a name full of them doubled the page each time
+        const set = (re, value) => { html = html.replace(re, () => value); };
         set(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
         set(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${esc(desc)}">`);
         set(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${canon}">`);
@@ -38,9 +39,9 @@ export default async function handler(req) {
         set(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${esc(title)}">`);
         set(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${esc(desc)}">`);
         set(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${esc(img)}">`);
-        set(/(<meta name="twitter:title" content=")[^"]*(">)/, `$1${esc(title)}$2`);
-        set(/(<meta name="twitter:description" content=")[^"]*(">)/, `$1${esc(desc)}$2`);
-        set(/(<meta name="twitter:image" content=")[^"]*(">)/, `$1${esc(img)}$2`);
+        set(/<meta name="twitter:title" content="[^"]*">/, `<meta name="twitter:title" content="${esc(title)}">`);
+        set(/<meta name="twitter:description" content="[^"]*">/, `<meta name="twitter:description" content="${esc(desc)}">`);
+        set(/<meta name="twitter:image" content="[^"]*">/, `<meta name="twitter:image" content="${esc(img)}">`);
         return send(html, 60);
     } catch {
         return send(html, 30); // the database is down: the page still opens, with the generic preview
