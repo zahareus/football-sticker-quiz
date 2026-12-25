@@ -107,11 +107,13 @@ async function fetchCityWikiData(cityName) {
 
     console.log(`    Fetching Wikipedia data for: ${cityName}`);
     const result = { intro: '', population: null, country: null, wikiUrl: null };
+    const get = url => fetch(url, { headers: { 'User-Agent': 'StickerHuntBot/1.0 (https://stickerhunt.club)' }, signal: AbortSignal.timeout(10000) });
+    let answered = false; // Wikipedia said yes or no; a refusal (429, 5xx, timeout) is neither and must be asked again
 
     try {
         // Step 1: Get Wikidata entity by English Wikipedia title
         const wdUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&sites=enwiki&titles=${encodeURIComponent(cityName)}&props=claims|sitelinks&format=json`;
-        const wdResponse = await fetch(wdUrl);
+        const wdResponse = await get(wdUrl);
         const wdData = await wdResponse.json();
 
         const entities = wdData.entities || {};
@@ -138,7 +140,7 @@ async function fetchCityWikiData(cityName) {
                     // Fetch country name from Wikidata
                     try {
                         const countryUrl = `https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${countryEntityId}&props=labels&languages=en&format=json`;
-                        const countryResp = await fetch(countryUrl);
+                        const countryResp = await get(countryUrl);
                         const countryData = await countryResp.json();
                         result.country = countryData.entities?.[countryEntityId]?.labels?.en?.value || null;
                     } catch {}
@@ -151,16 +153,22 @@ async function fetchCityWikiData(cityName) {
             }
         }
 
-        // Step 2: Fetch English Wikipedia intro (first 2 sentences)
+    } catch (err) {
+        console.log(`    Warning: no Wikidata facts for ${cityName}: ${err.message}`); // the text below does not need them
+    }
+
+    try {
+        // Step 2: Fetch English Wikipedia intro (whole: the page trims it to full sentences)
         await sleep(200);
         const wpUrl = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cityName)}`;
-        const wpResponse = await fetch(wpUrl);
-        if (wpResponse.ok) {
+        const wpResponse = await get(wpUrl);
+        if (wpResponse.status === 404) answered = true;
+        else if (!wpResponse.ok) throw new Error(`Wikipedia HTTP ${wpResponse.status}`);
+        else {
             const wpData = await wpResponse.json();
-            if (wpData.extract) {
-                // Take first 2 sentences
-                const sentences = wpData.extract.match(/[^.!?]+[.!?]+/g) || [];
-                result.intro = sentences.slice(0, 2).join(' ').trim();
+            answered = true;
+            if (wpData.extract && wpData.type !== 'disambiguation') {
+                result.intro = wpData.extract.trim();
                 if (!result.wikiUrl && wpData.content_urls?.desktop?.page) {
                     result.wikiUrl = wpData.content_urls.desktop.page;
                 }
@@ -171,9 +179,11 @@ async function fetchCityWikiData(cityName) {
         console.log(`    Warning: Could not fetch wiki data for ${cityName}: ${err.message}`);
     }
 
-    // Cache result
-    cityWikiCache[cityName] = result;
-    saveCityWikiCache();
+    // Cache result (the workflow commits the file)
+    if (answered) {
+        cityWikiCache[cityName] = result;
+        saveCityWikiCache();
+    }
 
     return result;
 }
@@ -485,7 +495,7 @@ async function main() {
     allClubs.forEach(club => { clubsMap[club.id] = club; });
 
     // Group stickers by city name (first part of location before comma)
-    const cityGroups = {};
+    const cityGroups = Object.create(null); // a member can type "constructor" as the city
     allStickers.forEach(sticker => {
         if (!sticker.location) return;
         const cityName = sticker.location.split(',')[0].trim();

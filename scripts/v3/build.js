@@ -137,11 +137,13 @@ export async function buildCountries(codes = null, out = ROOT) {
 export async function buildCities(names = null, out = ROOT) {
     const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location, latitude, longitude, found')).not('location', 'is', null));
     const clubsMap = {}; (await all(() => sb.from('clubs').select('id, name, country, city'))).forEach(c => { clubsMap[c.id] = c; });
-    const cityWiki = JSON.parse(readFileSync(join(ROOT, 'scripts', 'city-wiki-cache.json'), 'utf-8'));
-    const counts = {}; stickers.forEach(s => { const n = s.location.split(',')[0].trim(); if (n) counts[n] = (counts[n] || 0) + 1; });
+    // Keys here are city names typed by members: no prototype, or a city called "constructor" finds Object's own
+    const bare = o => Object.assign(Object.create(null), o);
+    const cityWiki = bare(JSON.parse(readFileSync(join(ROOT, 'scripts', 'city-wiki-cache.json'), 'utf-8')));
+    const counts = bare(); stickers.forEach(s => { const n = s.location.split(',')[0].trim(); if (n) counts[n] = (counts[n] || 0) + 1; });
     // coat of arms (cities.icon_url, Wikidata/Commons, 30.11) shown in the page head
     const rows = await all(() => sb.from('cities').select('slug, icon_url, description'));
-    const icons = Object.fromEntries(rows.map(c => [c.slug, c.icon_url])), descs = Object.fromEntries(rows.map(c => [c.slug, c.description]));
+    const icons = bare(Object.fromEntries(rows.map(c => [c.slug, c.icon_url]))), descs = bare(Object.fromEntries(rows.map(c => [c.slug, c.description])));
     for (const name of names || Object.keys(counts).filter(n => counts[n] >= 2)) {
         const group = stickers.filter(s => s.location.split(',')[0].trim() === name);
         if (!group.length) { console.log(`  · city ${name}: no stickers, skipped`); continue; }

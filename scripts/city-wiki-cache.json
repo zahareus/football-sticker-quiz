@@ -17,12 +17,6 @@
     "country": "Belgium",
     "wikiUrl": "https://en.wikipedia.org/wiki/Brussels"
   },
-  "Prague": {
-    "intro": "Prague is the capital and largest city of the Czech Republic and the historical capital of Bohemia.  Prague, located on the Vltava River, has a population of about 1.",
-    "population": 1397880,
-    "country": "Holy Roman Empire",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Prague"
-  },
   "Maastricht": {
     "intro": "Maastricht is a city and a municipality in the southeastern Netherlands.  It is the capital and largest city of the province of Limburg.",
     "population": 120227,
@@ -54,10 +48,10 @@
     "wikiUrl": "https://en.wikipedia.org/wiki/Santiago%20de%20Compostela"
   },
   "Cartagena": {
-    "intro": "",
+    "intro": "Cartagena is a city in the Region of Murcia in Spain. As of 2024, with a population of 219,235, it is the second most populated municipality in the Region of Murcia. The city lies in a natural harbour of the Mediterranean coastline of the southeast of the Iberian Peninsula. The wider urban or metropolitan area of Cartagena, known as Campo de Cartagena, has a population of 409,586 inhabitants.",
     "population": null,
     "country": null,
-    "wikiUrl": "https://en.wikipedia.org/wiki/Cartagena"
+    "wikiUrl": "https://en.wikipedia.org/wiki/Cartagena%2C_Spain"
   },
   "Seville": {
     "intro": "Seville is the capital and largest city of the Spanish autonomous community of Andalusia and the province of Seville.  It is situated on the lower reaches of the River Guadalquivir, in the southwest of the Iberian Peninsula.",
@@ -155,18 +149,6 @@
     "country": "Roman Empire",
     "wikiUrl": "https://en.wikipedia.org/wiki/Istanbul"
   },
-  "Madrid": {
-    "intro": "Madrid is the capital and most populous city of Spain.  It had a population of over 3.",
-    "population": 3506730,
-    "country": "Spain",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Madrid"
-  },
-  "Budapest": {
-    "intro": "Budapest is the capital and most populous city of Hungary.  It is Hungary's primate city with 1.",
-    "population": 1685209,
-    "country": "Hungarian People's Republic",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Budapest"
-  },
   "Mrčevac": {
     "intro": "Mrčevac is a village in the municipality of Tivat, Montenegro.",
     "population": null,
@@ -184,12 +166,6 @@
     "population": 40526,
     "country": "Germany",
     "wikiUrl": "https://en.wikipedia.org/wiki/Leinfelden-Echterdingen"
-  },
-  "Valencia": {
-    "intro": "",
-    "population": 840792,
-    "country": "Crown of Aragon",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Valencia"
   },
   "Strasbourg": {
     "intro": "Strasbourg is a prefecture and commune, and the largest city of the Grand Est region of northeastern France, in the historic region of Alsace.  It is the prefecture of the Bas-Rhin department and the official seat of the European Parliament.",
@@ -245,12 +221,6 @@
     "country": "France",
     "wikiUrl": "https://en.wikipedia.org/wiki/Lille"
   },
-  "Dunkirk": {
-    "intro": "Dunkirk is a major port city in the department of Nord in northern France.  It lies on the North Sea, 10 kilometres (6.",
-    "population": 86263,
-    "country": "France",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Dunkirk"
-  },
   "Calais": {
     "intro": "Calais is a French major port city in the Pas-de-Calais department, of which it is a subprefecture.  Calais is the largest city in Pas-de-Calais.",
     "population": 67571,
@@ -263,34 +233,118 @@
     "country": "France",
     "wikiUrl": "https://en.wikipedia.org/wiki/Arras"
   },
-  "Orihuela": {
-    "intro": "",
-    "population": 84560,
-    "country": "Spain",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Orihuela"
-  },
-  "Murcia": {
-    "intro": "",
-    "population": null,
-    "country": null,
-    "wikiUrl": null
-  },
   "Barcelona": {
     "intro": "Barcelona is a city on the northeastern coast of Spain.  It is the capital and largest city of the autonomous community of Catalonia, as well as the second-most populous municipality of Spain after Madrid.",
     "population": 1731649,
     "country": "Spain",
     "wikiUrl": "https://en.wikipedia.org/wiki/Barcelona"
   },
-  "Cascais": {
-    "intro": "Cascais is a town and municipality in the Lisbon District of Portugal, located on the Estoril Coast.  The municipality has a total of 214,158 inhabitants in an area of 97.",
-    "population": 214124,
-    "country": "Portugal",
-    "wikiUrl": "https://en.wikipedia.org/wiki/Cascais"
-  },
   "Colares": {
-    "intro": "",
+    "intro": "Colares is a civil parish along the coast of the municipality of Sintra. The population in 2011 was 7,628, in an area of 33.37 square kilometres (12.88 sq mi).",
     "population": null,
     "country": null,
-    "wikiUrl": "https://en.wikipedia.org/wiki/Colares"
+    "wikiUrl": "https://en.wikipedia.org/wiki/Colares_(Sintra)"
+  },
+  "Vienna": {
+    "intro": "Vienna is the capital, most populous city, and one of the nine states of Austria. It is Austria's primate city, with just over two million inhabitants. Its larger metropolitan area has a population of nearly 2.9 million, representing nearly one-third of the country's population. Vienna is the cultural, economic, and political centre of the country, the fifth-largest city by population in the European Union, and the most populous of the cities on the river Danube.",
+    "population": 1935881,
+    "country": "Allied-occupied Austria",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Vienna"
+  },
+  "Munich": {
+    "intro": "Munich is the capital and most populous city of the German state of Bavaria. \nAs of 31 December 2025, Munich had a population of 1,505,036 according to the Bavarian State Office for Statistics, making it the third most-populous city in Germany after Berlin and Hamburg. Munich is the largest city in Germany that is not a state of its own, and it ranks as the 11th-largest city in the European Union (EU). The metropolitan area has around 3 million inhabitants, and the broader Munich Metropolitan Region is home to about 6.2 million people. It is the third largest metropolitan region by GDP in the EU. Located on the Isar River near the Alps, it is the seat of the Upper Bavarian administrative region. With 4,800 people per km2, Munich is Germany's most densely populated municipality and the second-largest city in the Bavarian dialect area after Vienna.",
+    "population": 1085014,
+    "country": "Duchy of Bavaria",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Munich"
+  },
+  "Prague": {
+    "intro": "Prague is the capital and largest city of the Czech Republic and the historical capital of Bohemia. Located on the Vltava River, the city has a population of about 1.4 million, making it the twelfth-largest city in the European Union. Its metropolitan area is home to approximately 2.3 million people.",
+    "population": 1397880,
+    "country": "Holy Roman Empire",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Prague"
+  },
+  "Porto": {
+    "intro": "Porto, also known in English as Oporto, is the second largest city in Portugal, after Lisbon. It is the capital of the Porto District and one of the Iberian Peninsula's major urban areas. Porto city proper, which is the entire municipality of Porto, is small compared to its metropolitan area, with an estimated population of 273,476 people in a municipal area of 41.42 km2 (16 sq mi). As of 2025, the Porto metropolitan area has around 1.9 million people in an area of 2,395 km2 (925 sq mi), making it the second-largest urban area in Portugal. It is recognized as a global city with a Gamma + rating from the Globalization and World Cities Research Network.",
+    "population": 231800,
+    "country": "Portugal",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Porto"
+  },
+  "Salzburg": {
+    "intro": "Salzburg is the fourth-largest city in Austria. In 2026, its population was 157,994. The city lies on the Salzach River, near the border with Germany and at the foot of the Alps mountains.",
+    "population": 142662,
+    "country": "Prince-Archbishopric of Salzburg",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Salzburg"
+  },
+  "Vila-real": {
+    "intro": "Vila-real, also known in Spanish as Villarreal, is a town and municipality in the province of Castellón which is part of the Valencian Community in the east of Spain.",
+    "population": 53623,
+    "country": "Spain",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Vila-real"
+  },
+  "Ingolstadt": {
+    "intro": "Ingolstadt is an independent city on the Danube, in Upper Bavaria, Germany, with 142,308 inhabitants. Around half a million people live in the metropolitan area. Ingolstadt is the second largest city in Upper Bavaria after Munich and the fifth largest city in Bavaria after Munich, Nuremberg, Augsburg and Regensburg. The city passed the mark of 100,000 inhabitants in 1989 and has since been one of the major cities in Germany. After Regensburg, Ingolstadt is the second largest German city on the Danube.",
+    "population": 136952,
+    "country": "Kingdom of Bavaria",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Ingolstadt"
+  },
+  "Castelló de la Plana": {
+    "intro": "Castellón de la Plana, in Spanish, or Castelló de la Plana, in Valencian, is the capital city of the province of Castellón, in the Valencian Community, Spain. It is located near the eastern coastline of the Iberian Peninsula by the Mediterranean Sea. The main urban core lies some kilometres inland while the detached district of Grau was built around the Port. The Desert de les Palmes mountain range rises to the north.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Castell%C3%B3n_de_la_Plana"
+  },
+  "Orihuela": {
+    "intro": "Orihuela is a city and municipality located at the foot of the Sierra de Orihuela mountains in the province of Alicante, Valencian Community, Spain. The city is in one of the Spanish-speaking areas of the Valencian Community.",
+    "population": 86134,
+    "country": "Spain",
+    "wikiUrl": "https://en.wikipedia.org/wiki/Orihuela"
+  },
+  "Cascais": {
+    "intro": "Cascais is a town and municipality in the Lisbon District of Portugal, located on the Estoril Coast. The municipality has a total of 214,158 inhabitants in an area of 97.40 km2. Cascais is an important tourist destination. Its marina hosts events such as the America's Cup and the town of Estoril, part of the Cascais municipality, hosts conferences such as the Horasis Global Meeting.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Cascais"
+  },
+  "Dunkirk": {
+    "intro": "Dunkirk is a major port city in the department of Nord, and the region of Hauts-de-France, northern France. It lies on the North Sea, 10 kilometres (6.2 mi) from the Belgian border. It has the third-largest French harbour. The population of the commune is about 86,000.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Dunkirk"
+  },
+  "Valencia": {
+    "intro": "Valencia, known officially in Valencian as València, is the capital and largest city of the Valencian Community and the province of the same name in Spain. It is located on the banks of the Turia, on the east coast of the Iberian Peninsula on the Mediterranean Sea. With a population of 849,682, it is the 3rd most populous city in Spain. The urban area of Valencia has 1.6 million people while the metropolitan region has 2.5 million.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Valencia"
+  },
+  "Santa Pola": {
+    "intro": "Santa Pola is a coastal town and municipality located in the comarca of Baix Vinalopó in the Valencian Community, Spain, by the Mediterranean Sea. It has an area of 58.6 km2 (23 sq mi) and has a population of 36,174 inhabitants of whom 6,000 are residents of the nearby town of Gran Alacant.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Santa_Pola"
+  },
+  "Vila Nova de Gaia": {
+    "intro": "Vila Nova de Gaia, or simply Gaia, is a city and a municipality in Porto District in Norte Region, Portugal. It is located south of the city of Porto on the other side of the Douro River. The city proper had a population of 188,421 in 2021. The municipality has an area of 168.46 square kilometres (65.04 mi2) and a population of 303,824 inhabitants in 2021, making it the most populous municipality in Norte Region, and the third most populous in the country, after Lisbon and Sintra. Gaia along with Porto and 16 other municipalities make up the Porto metropolitan area.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Vila_Nova_de_Gaia"
+  },
+  "Madrid": {
+    "intro": "Madrid is the capital and largest city of Spain. It has a population of over 3.4 million in the city proper as of 2026, and a metropolitan area population of approximately 6.8 million. Madrid is the second-largest city in the European Union (EU), after Berlin, and its metropolitan area is the second-largest in the EU, after Paris. The municipality covers an area of 605.77 square kilometres (233.89 sq mi). Madrid lies on the River Manzanares in the central part of the Iberian Peninsula at about 660 metres (2,170 ft) above mean sea level. The capital city of both Spain and the surrounding autonomous community of Madrid, it is the political, economic and cultural centre of the country.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Madrid"
+  },
+  "Murcia": {
+    "intro": "Murcia is a city in south-eastern Spain, and the capital and most populous city of the autonomous community of the Region of Murcia. As of 2026, with a population of 484,614, it is the 7th-largest city in Spain. The total population of the metropolitan area was 672,773 in 2020, covering an urban area of 1,230.9 km2. It is located on the Segura River, in the southeast of the Iberian Peninsula. It has a climate with hot summers, mild winters, and relatively low precipitation.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Murcia"
+  },
+  "Budapest": {
+    "intro": "Budapest is the capital and largest city of Hungary. With 1.7 million inhabitants, it is Hungary's primate city, and the larger metropolitan area it anchors accounts for one-third of the country's population and more than 40% of the country's economic output. Budapest is Hungary's political, economic, and cultural center, among the ten largest cities in the European Union, and the second largest urban area in Central and Eastern Europe. Budapest straddles the Danube and is strategically located at the center of the Pannonian Basin, lying on ancient trade routes linking the hills of Transdanubia with the Great Plain.",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Budapest"
   }
 }
