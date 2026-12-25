@@ -286,8 +286,8 @@ jobs:
       # Storage, never to the working tree, so commit/push and the job status are
       # unaffected.
 
+      # Every run, club edits too: this run may have evicted a waiting rebuild-city, and city edits have no queue
       - name: Regenerate city pages
-        if: steps.get-ids.outputs.sticker_ids != ''
         working-directory: ./scripts
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}

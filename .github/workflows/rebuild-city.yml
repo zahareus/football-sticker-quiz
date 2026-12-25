@@ -1,8 +1,9 @@
 name: Rebuild City Page
 
 # The owner edited a city (description / icon) on its page: Edge Function edit-city → repository_dispatch.
-# Rebuilds that city's pages, /collections/ and /search-index.json (city icons show on collection cards).
-# Only an existing page is rebuilt: a city below the 2-sticker threshold gets no page from an edit.
+# Rebuilds every city's pages (this run may have evicted the waiting edit of another city), /collections/ and
+# /search-index.json (city icons show on collection cards).
+# An edit of a city without a page (under 2 stickers) rebuilds nothing.
 
 on:
   repository_dispatch:
@@ -11,10 +12,6 @@ on:
     inputs:
       slug:
         description: 'City slug, e.g. antalya'
-        required: true
-        type: string
-      name:
-        description: 'City name as in sticker locations, e.g. Antalya'
         required: true
         type: string
 
@@ -52,11 +49,10 @@ jobs:
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           # values go through env, never into the script text
           CITY_SLUG: ${{ github.event.client_payload.slug || github.event.inputs.slug }}
-          CITY_NAME: ${{ github.event.client_payload.name || github.event.inputs.name }}
         run: |
           if ! printf '%s' "$CITY_SLUG" | grep -Eq '^[a-z0-9-]{1,80}$'; then echo "::error::bad slug"; exit 1; fi
           if [ ! -f "../cities/$CITY_SLUG.html" ]; then echo "No page for $CITY_SLUG (under 2 stickers): nothing to rebuild"; exit 0; fi
-          node -e "import('./v3/build.js').then(async m => { await m.buildCities([process.env.CITY_NAME]); await m.buildCollections(); })"
+          node -e "import('./v3/build.js').then(async m => { await m.buildCities(); await m.buildCollections(); })"
 
       - name: Placeholder guard
         run: node scripts/tests/test-no-raw-placeholders.js
