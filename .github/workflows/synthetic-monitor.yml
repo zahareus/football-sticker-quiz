@@ -8,6 +8,7 @@ name: Synthetic Monitor
 on:
   schedule:
     - cron: '0 * * * *'   # hourly
+    - cron: '23 6 * * *'  # daily data checks: GitHub skips most hourly runs, so "the 07 UTC run" rarely came
   push:
     branches: [main]
     # Only app code — NOT auto-generated content commits (stickers/, clubs/,
@@ -57,4 +58,5 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
           SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          DATA_CHECKS: ${{ github.event.schedule == '23 6 * * *' || github.event_name == 'workflow_dispatch' }}
         run: node scripts/synthetic-monitor.mjs

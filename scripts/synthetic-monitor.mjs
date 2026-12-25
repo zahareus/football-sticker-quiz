@@ -31,7 +31,7 @@ const SB_KEY = process.env.SUPABASE_ANON_KEY || '';
 
 // Data check (048, 15.12.2026): an approved sticker with a location must have city_slug, otherwise it has no
 // city-map marker, no city follow and no city link. 048's trigger sets it (creating the city). Not a site outage:
-// it goes out as its own quiet message once a day (07 UTC run or a manual run) and never fails the monitor.
+// it goes out as its own quiet message once a day (the 06:23 UTC run or a manual run) and never fails the monitor.
 // Locations whose city slugs to nothing (non-Latin names) are expected NULLs and are left out.
 async function checkCitySlugs() {
     if (!SB_URL || !SB_KEY) { console.warn('SUPABASE_URL/ANON_KEY not set, city check skipped'); return null; }
@@ -67,7 +67,7 @@ async function checkProfiles() {
         if (!users) return 'profile check: no accounts returned';
         return bad ? `${bad} of ${users} accounts have no profile` : '';
     } catch (e) {
-        return `profile check failed: ${e.message}`;
+        return `profile check failed: ${e.name}`; // not e.message: it can quote a header, and the key is one
     }
 }
 
@@ -204,7 +204,7 @@ async function sendTelegram(text) {
         console.log(`${r.ok ? '✅' : '❌'} ${r.name} (${r.path})${r.ok ? '' : ' — ' + r.failures.join('; ')}`);
     }
     await browser.close();
-    if (new Date().getUTCHours() === 7 || process.env.GITHUB_EVENT_NAME === 'workflow_dispatch') {
+    if (process.env.DATA_CHECKS === 'true') {
         const city = await checkCitySlugs();
         console.log(city ? `ℹ️ Cities: ${city}` : '✅ Cities: every located sticker has a city');
         if (city) await sendTelegram(`ℹ️ <b>StickerHunt data</b>: ${escapeHtml(city)}`);
