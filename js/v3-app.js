@@ -521,7 +521,7 @@
 
 
   // ── Clubs for "start typing a club" fields: loaded once, exact name → id (819 names, none clash without flags) ──
-  SH.noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|️/gu, '').trim(); };
+  SH.noFlag = function (s) { return String(s || '').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{E0020}-\u{E007F}]|️/gu, '').trim(); };
   var clubs = null;
   SH.clubs = function () {
     if (!clubs) clubs = SH.get('clubs?select=id,name&order=name').then(function (rows) {

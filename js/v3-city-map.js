@@ -13,7 +13,7 @@
       var map = L.map(el, { scrollWheelZoom: false });
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
       var pts = rows.map(function (s) {
-        var name = ((s.clubs && s.clubs.name) || 'Sticker').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}/gu, '').trim();
+        var name = ((s.clubs && s.clubs.name) || 'Sticker').replace(/\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{E0020}-\u{E007F}]/gu, '').trim();
         var a = document.createElement('a'); a.href = '/stickers/' + s.id + '.html'; a.textContent = name; // textContent: no HTML from the DB
         L.marker([s.latitude, s.longitude]).addTo(map).bindPopup(a);
         return [s.latitude, s.longitude];
