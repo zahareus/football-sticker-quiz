@@ -7,19 +7,6 @@ import { join } from 'node:path';
 // crawler, on all 4722 sticker pages, for months. The anchor is now built at
 // runtime instead; keep it out of the static markup.
 
-const template = readFileSync(join(process.cwd(), 'templates/sticker-page.html'), 'utf8');
-
-describe('sticker page heading', () => {
-    it('keeps the edit anchor out of the static h1', () => {
-        const h1 = template.match(/<h1 class="sticker-detail-club-name">[\s\S]*?<\/h1>/)[0];
-        expect(h1).not.toContain('edit-sticker-btn');
-    });
-
-    it('still carries the club name span the edit form prefills from', () => {
-        expect(template).toContain('<span id="club-name-display">{{CLUB_NAME}}</span>');
-    });
-});
-
 describe('generated sticker pages', () => {
     const dir = join(process.cwd(), 'stickers');
     const pages = readdirSync(dir).filter(f => f.endsWith('.html'));

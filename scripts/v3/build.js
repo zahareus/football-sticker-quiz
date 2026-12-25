@@ -153,6 +153,7 @@ export async function buildCities(names = null, out = ROOT) {
 
 export async function buildHome(out = ROOT) {
     const stickers = await all(() => ok(sb.from('stickers').select('id, club_id, image_url, location, found, latitude, longitude, clubs(name, country, icon_url)')).order('id'));
+    if (!stickers.length) throw new Error('no stickers came back: the old homepage stays');
     const clubs = await all(() => sb.from('clubs').select('id').order('id'));
     const cityPages = new Set(readdirSync(join(ROOT, 'cities')).filter(f => f.endsWith('.html')).map(f => f.replace('.html', '')));
     const cityIcons = new Map((await all(() => sb.from('cities').select('slug, icon_url').order('slug'))).map(c => [c.slug, c.icon_url]));

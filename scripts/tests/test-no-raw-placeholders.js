@@ -24,7 +24,7 @@ const PROJECT_ROOT = join(__dirname, '..', '..');
 
 // Directories of generated HTML to scan + root-level generated pages.
 const SCAN_DIRS = ['clubs', 'stickers', 'countries', 'cities', 'identify', 'blog']; // walked recursively: v3 numbered pages live in subfolders
-const ROOT_PAGES = ['index.html', 'catalogue.html', 'leaderboard.html'];
+const ROOT_PAGES = ['index.html', 'leaderboard.html'];
 
 // Matches {{ANYTHING}} — same shape replacePlaceholders() consumes.
 const PLACEHOLDER_RE = /\{\{[A-Z0-9_]+\}\}/g;

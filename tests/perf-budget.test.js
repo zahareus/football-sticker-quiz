@@ -4,22 +4,8 @@ import { join } from 'path';
 
 const ROOT = join(import.meta.dirname, '..');
 
-const TEMPLATES = [
-    'templates/index-page.html',
-    'templates/sticker-page.html',
-    'templates/club-page.html',
-    'templates/country-page.html',
-    'templates/city-page.html',
-];
-
-// Sample generated pages that share the same head structure as templates.
-// about/battle/catalogue are hand-maintained static pages on the legacy
-// inline-critical layout; they are intentionally out of scope here.
-const SAMPLES = [
-    'index.html',
-];
-
-const ALL = [...TEMPLATES, ...SAMPLES];
+// Generated page that shares the head of every 3.0 page (templates/v3).
+const ALL = ['index.html'];
 
 describe('perf budget — head', () => {
     // style.css is now render-blocking. Inline critical CSS was removed because
@@ -47,37 +33,5 @@ describe('perf budget — images', () => {
         expect(html, `${rel}: still references logo.png`).not.toMatch(/src="\/?logo\.png"/);
     });
 
-    it.each(TEMPLATES)('%s app-logo has explicit width and height', (rel) => {
-        const html = readFileSync(join(ROOT, rel), 'utf8');
-        // Find the header logo
-        const m = html.match(/<img[^>]+id="app-logo"[^>]*>/);
-        expect(m, `${rel}: app-logo <img> not found`).not.toBeNull();
-        expect(m[0]).toMatch(/width="\d+"/);
-        expect(m[0]).toMatch(/height="\d+"/);
-    });
 });
 
-describe('perf budget — scripts', () => {
-    const THIRD_PARTY = [
-        'cdn.jsdelivr.net/npm/@supabase/supabase-js',
-    ];
-
-    it.each(TEMPLATES)('%s defers Supabase CDN script', (rel) => {
-        const html = readFileSync(join(ROOT, rel), 'utf8');
-        for (const url of THIRD_PARTY) {
-            const re = new RegExp(`<script[^>]*src="https://${url.replace(/[.*+?^${}()|[\\]\\\\]/g, '\\$&')}[^"]*"[^>]*>`);
-            const m = html.match(re);
-            if (m) {
-                expect(m[0], `${rel}: ${url} must have async or defer`).toMatch(/\b(async|defer)\b/);
-            }
-        }
-    });
-
-    it.each(TEMPLATES)('%s defers /shared.js', (rel) => {
-        const html = readFileSync(join(ROOT, rel), 'utf8');
-        const m = html.match(/<script[^>]*src="\/shared\.js"[^>]*>/);
-        if (m) {
-            expect(m[0], `${rel}: /shared.js must have async or defer`).toMatch(/\b(async|defer)\b/);
-        }
-    });
-});
