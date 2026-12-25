@@ -723,7 +723,29 @@
     }, function (e) { index = null; throw e; });
     return index;
   };
-  // Name starts with q, then a word starts with q, then contains q; biggest first inside each.
+  // Edits between two words; a swap of neighbours ("Chlesea") counts as one.
+  function edits(a, b) {
+    var m = [], i, j;
+    for (i = 0; i <= a.length; i++) for (m[i] = [i], j = 1; j <= b.length; j++) {
+      if (!i) { m[0][j] = j; continue; }
+      m[i][j] = Math.min(m[i - 1][j] + 1, m[i][j - 1] + 1, m[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) m[i][j] = Math.min(m[i][j], m[i - 2][j - 2] + 1);
+    }
+    return m[a.length][b.length];
+  }
+  // Typos: q against every run of as many words of the name. 1 edit from 4 letters, 2 from 6; only the closest names stay.
+  function typos(items, f) {
+    var n = f.split(/\s+/).length, best = f.length < 4 ? -1 : f.length < 6 ? 1 : 2, out = [];
+    f = f.replace(/\s+/g, ' ');
+    items.forEach(function (it) {
+      var w = it.f.split(/[\s\-.'()/]+/).filter(Boolean), d = 9;
+      for (var i = 0; i + n <= w.length; i++) d = Math.min(d, edits(f, w.slice(i, i + n).join(' ')));
+      if (d < best) { best = d; out = []; }
+      if (d === best) out.push(it);
+    });
+    return out.sort(function (a, b) { return b.n - a.n; });
+  }
+  // Name starts with q, then a word starts with q, then contains q; biggest first inside each. Nothing: names with a typo in q.
   SH.match = function (items, q) {
     var f = SH.fold(q), out = [];
     if (f.length < 2) return out;
@@ -731,6 +753,7 @@
       var i = it.f.indexOf(f); if (i < 0) return;
       out.push({ it: it, r: i === 0 ? 0 : /[\s\-.'(]/.test(it.f[i - 1]) ? 1 : 2 });
     });
+    if (!out.length) return typos(items, f.trim());
     return out.sort(function (a, b) { return a.r - b.r || b.it.n - a.it.n; }).map(function (x) { return x.it; });
   };
   // Public collections of people, by name. q goes in encoded and without PostgREST pattern/list characters.
