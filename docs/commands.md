@@ -2,12 +2,7 @@
 
 ## Page Generation
 
-> 🔴 **Never run `npm run generate`.** Its sticker and club render paths in
-> `generate-static-pages.js` are stale copies; running it on 2026-05-27 baked a
-> raw `{{MULTILINGUAL_META}}` into 712 club and 3534 sticker pages. Use the
-> canonical generator for the page type you actually want (iron rule 1 in
-> `CLAUDE.md`). The `generate` / `generate:test` scripts stay in `package.json`
-> for now, but nothing should call them.
+One canonical generator per page type (iron rule 1 in `CLAUDE.md`).
 
 ```bash
 cd "/Users/victorzakharchenko/Claude Code/products/stickerhunt/scripts"
@@ -29,7 +24,7 @@ node regenerate-country-pages.js
 # City pages (canonical) — takes no arguments, rebuilds every city
 node generate-city-pages.js
 
-# Homepage + catalogue + sitemaps — this mode ONLY
+# Homepage, /identify/, /collections/, blog, sitemaps
 node generate-static-pages.js --homepage-only
 ```
 

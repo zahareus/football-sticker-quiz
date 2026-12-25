@@ -31,13 +31,11 @@ to the wider "$0" consolidation, not an unfinished blocker. The follow-up direct
 adopt unused-but-included Pro features (Image Transformations, Database Webhooks, Index
 Advisor, etc.) — see the Todoist `sh` task created 2026-06-22.
 
-## Stats
-<!-- AUTO-UPDATED by generate-static-pages.js -->
-- **Stickers:** 3539
-- **Clubs:** 715
-- **Countries:** 58
-- **Cities:** 22+
-<!-- /AUTO-UPDATED -->
+## Stats (25.12.2026)
+- **Stickers:** 5938
+- **Clubs:** 918
+- **Countries:** 60
+- **City pages:** 52
 
 ## Tech Stack
 
@@ -125,10 +123,10 @@ Re-enrich (added 2026-06-06): pick an EXISTING club from the autocomplete ->
 | `regenerate-stickers-batch.js` | specific sticker pages by IDs | Manual fix |
 | `regenerate-all-stickers.js` | ALL pages | Major update (rare) |
 | `generate-city-pages.js` | city pages + index | Each upload |
-| `generate-static-pages.js` | ALL pages (local full regen) | Manual |
+| `generate-static-pages.js --homepage-only` | home, /identify/, /collections/, blog, sitemaps | Each upload |
 | `optimize-images.js` | _web.webp + _thumb.webp | Each upload |
 
-**IMPORTANT:** `generate-single-sticker.js` and `regenerate-club-pages.js` have their OWN copies of helper functions. When changing layout -- update BOTH files + `seo-helpers.js`.
+All of them render through `scripts/v3/build.js` + `scripts/v3/pages.js`; the old copies were removed 2026-12-25.
 
 ### Shared Module: seo-helpers.js
 
@@ -147,13 +145,7 @@ All generators import from `scripts/seo-helpers.js`:
 
 ### Templates
 
-| Template | Pages | Key Features |
-|----------|-------|-------------|
-| sticker-page.html | Individual stickers | Club mini-card, nearby stickers, city map |
-| club-page.html | Club pages (V2) | Wiki facts, sticker gallery, internal links |
-| country-page.html | Country pages (V2) | Flag, top stickers strip, club cards grid |
-| city-page.html | City pages | Wikipedia intro, Leaflet map, sticker gallery |
-| index-page.html | Homepage | SOURCE OF TRUTH for index.html |
+`templates/v3/*.html`: one shell per page type plus shared `_head-common`, `_top` and `_foot`.
 
 ### Data Sources
 
@@ -270,7 +262,7 @@ Vercel Environment Variables:
 
 ## Key Rules
 
-1. `templates/index-page.html` is SOURCE OF TRUTH for homepage. Always edit template, not index.html.
+1. Page source = `templates/v3/` + `scripts/v3/pages.js`. Never edit generated HTML.
 2. Gaps in sticker IDs are normal (deleted from DB).
 3. 302 redirects (vercel.json) are temporary, change to 301 after stabilization.
 4. Service Key != anon key. Keep secret.
@@ -300,13 +292,13 @@ stickerhunt/
 +-- clubs/             # Static club HTML pages
 +-- countries/         # Static country HTML pages
 +-- cities/            # Static city HTML pages + index
-+-- templates/         # 5 HTML templates
++-- templates/v3/      # HTML templates
 +-- scripts/
 |   +-- seo-helpers.js              # Shared SEO module
 |   +-- generate-single-sticker.js  # Main generator (GitHub Actions)
 |   +-- regenerate-*.js             # Batch regeneration scripts
 |   +-- generate-city-pages.js      # City page generator
-|   +-- generate-static-pages.js    # Full local regeneration
+|   +-- generate-static-pages.js    # Home, collections, blog, sitemaps
 |   +-- optimize-images.js          # Image WebP converter
 |   +-- test-generators.js          # Test suite (53 tests)
 |   +-- wiki-cache.json             # Club descriptions cache

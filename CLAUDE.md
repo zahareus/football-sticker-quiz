@@ -35,17 +35,17 @@ Global football fan sticker database with quiz, battle mode, and interactive map
 
 ## 🔴 Iron Rules (violating any of these has caused real production incidents)
 
-1. **NEVER run `npm run generate`** (full `generate-static-pages.js`). Its sticker/club render paths are stale copies; the 2026-05-27 incident baked raw `{{MULTILINGUAL_META}}` into 712 club + 3534 sticker pages. Canonical generators only:
+1. **One canonical generator per page type** (the old full mode with stale copies, which baked raw `{{MULTILINGUAL_META}}` into 4,246 pages on 2026-05-27, was removed 2026-12-25). All pages render in `scripts/v3/`:
    - stickers → `scripts/generate-single-sticker.js` (bulk: parallel with `STICKER_PAGE_ONLY=1`)
    - clubs → `scripts/regenerate-club-pages.js`
    - countries → `scripts/regenerate-country-pages.js`
    - cities → `scripts/generate-city-pages.js`
-   - homepage + catalogue + sitemaps → `generate-static-pages.js --homepage-only` (this mode ONLY)
-2. **Placeholder guards are Chesterton's fences — never remove:** `replacePlaceholders` throws when a template `{{KEY}}` has no key in the data (2 copies: `seo-helpers.js`, `generate-static-pages.js`); a `{{KEY}}` inside a data *value* is treated as text and does NOT throw, so insert template fragments before calling it, as `loadPage` does; corpus guard `npm run test:placeholders` scans ALL generated HTML and runs in CI. If a generator throws `missing data keys` — add the key to its data object, do NOT remove the throw. Sample-based `test-generators.js` alone is blind (checks ~5 pages).
+   - homepage + /identify/ + /collections/ + blog + sitemaps → `generate-static-pages.js --homepage-only`
+2. **Placeholder guards are Chesterton's fences — never remove:** `replacePlaceholders` throws when a template `{{KEY}}` has no key in the data (`seo-helpers.js`); a `{{KEY}}` inside a data *value* is treated as text and does NOT throw, so insert template fragments before calling it, as `loadPage` does; corpus guard `npm run test:placeholders` scans ALL generated HTML and runs in CI. If a generator throws `missing data keys` — add the key to its data object, do NOT remove the throw. Sample-based `test-generators.js` alone is blind (checks ~5 pages).
 3. **`clubs.name` in DB always keeps its flag emoji.** Never UPDATE/normalize emoji out of the DB — Victor enters flags by hand; a club without one is a gap to fill, not noise to clean. `stripEmoji()` in `seo-helpers.js` is a RENDER-layer concern only.
 4. **No emoji in `<h1>`/`<h2>`/`<title>` club names.** Flag emoji above the fold cause CLS 0.35+ on Android/Linux (emoji font swap). Every generator writing `CLUB_NAME` into HTML must wrap it in `stripEmoji()`.
 5. **Never delete the hourly clubs poller** (n8n `qESondLX2tc7dMmH`). GitHub keeps only 1 pending run per `generate-pages` concurrency group, so bulk club edits lose per-row dispatches; only the poller catches them.
-6. **Country dictionaries are duplicated.** A new country code must be added in BOTH `scripts/seo-helpers.js` (COUNTRY_NAMES/FLAGS) and `catalogue.js` — otherwise pages show the raw code (Kosovo/XKX incident). (`stickerstat.js` was the third copy; deleted 2026-12-21, unused since stickerstat.html moved to `js/v3-stats.js`.)
+6. **Country dictionary:** a new country code must be added in `scripts/seo-helpers.js` (COUNTRY_NAMES/FLAGS), otherwise pages show the raw code (Kosovo/XKX incident). The copy in `catalogue.js` was deleted 2026-12-25.
 7. **After deploy — curl the live prod pages.** Green GitHub Actions ≠ deployed; verify actual URLs.
 8. **No anon-role write policies, ever** (migration 006, audit 2026-08-15). Writes go through `authenticated` (can_upload/can_edit) or the service-role key. RLS policies live in the dashboard and are invisible to repo review — any policy change must be mirrored as a migration file. Migrations are applied manually via Management API; never `supabase db push`.
 
@@ -93,12 +93,11 @@ When modifying code:
 
 ## Quick Reference
 
-- `templates/index-page.html` is SOURCE OF TRUTH for homepage
+- `templates/v3/` + `scripts/v3/pages.js` are the source of every page; never edit generated HTML
 - All generator scripts must stay in sync (see architecture.md)
 - Run `node test-generators.js` after any generator change
 - SEO reports are in `seo-reports/` (dated .md files)
 
 ## Documentation Maintenance
 
-Stats in `docs/architecture.md` (marked `<!-- AUTO-UPDATED -->`) are refreshed by `generate-static-pages.js`.
 After any significant architectural change, update the relevant doc in `docs/`.

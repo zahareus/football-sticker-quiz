@@ -82,10 +82,6 @@ the same area.
   (`upload.js:254-444`; batch path awaits `geocodeChain`, single should too).
 - `upload.js:228` injects `club.name` raw into a `data-name` attribute —
   add `escapeAttr` like `upload-batch.js:309` (latent: no quoted names in DB today).
-- No sync test for the triplicated country dictionaries (iron rule 6) —
-  ~20-line test asserting seo-helpers' code set ⊆ catalogue.js + stickerstat.js.
-- No runtime interlock on full-mode `generate-static-pages.js` (iron rule 1) —
-  3-line refusal unless `--homepage-only`/`--test`/`FORCE_FULL_GENERATE=1`.
 - `og:image`/`twitter:image` on city pages carry raw `%2F` Supabase URLs
   (work fine, cosmetic split identity) — normalize via `toLocalImgAbs` if touched.
 - supabase-js loaded from jsdelivr CDN without SRI (leaflet already has it).
@@ -152,10 +148,6 @@ the same area.
   files are not proof of what runs in production.
 - ~~`new-trigger-regeneration` can be triggered by any signed-in account~~: the function was deleted
   with migration 050; `page_jobs` (046) recovers lost dispatches.
-- **`optimize-image` is not deployed at all.** The hardening committed 16.08 is future-proofing. Nothing to
-  configure, and no secret to set, unless the function is ever deployed — at
-  which point it needs `OPTIMIZE_IMAGE_WEBHOOK_SECRET` plus the matching
-  `x-webhook-secret` header on whatever calls it.
 - The three sibling workflows with `github.event.inputs.days` in `run:`
   (`reconcile-images.yml:48`, `reconcile-stickers.yml:53`,
   `backfill-images.yml:49`) — `workflow_dispatch` only, so the value comes from
