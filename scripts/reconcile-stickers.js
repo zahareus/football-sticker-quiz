@@ -35,7 +35,7 @@ async function fetchStickerIds() {
     let query = supabase.from('stickers').select('id, created_at, club_id').order('id', { ascending: true });
     if (days && Number.isFinite(days)) {
         const since = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
-        query = query.gte('created_at', since);
+        query = query.gte('approved_at', since); // not created_at: a sticker can wait in review for weeks
     }
     const all = [];
     const PAGE = 1000;
