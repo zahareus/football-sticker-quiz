@@ -46,6 +46,31 @@ async function checkCitySlugs() {
     }
 }
 
+// Every account must have a profile: the signup trigger (035) only warns when it fails, and then the member cannot
+// post. Same daily quiet message. Counts only: this repo's Actions logs are public.
+async function checkProfiles() {
+    const key = process.env.SUPABASE_SERVICE_KEY;
+    if (!SB_URL || !key) { console.warn('SUPABASE_SERVICE_KEY not set, profile check skipped'); return null; }
+    const headers = { apikey: key, Authorization: `Bearer ${key}` };
+    try {
+        let users = 0, bad = 0;
+        for (let page = 1; ; page++) {
+            const u = await fetch(`${SB_URL}/auth/v1/admin/users?page=${page}&per_page=100`, { headers });
+            if (!u.ok) return `profile check: users HTTP ${u.status}`;
+            const ids = (await u.json()).users.map((x) => x.id);
+            if (!ids.length) break;
+            const p = await fetch(`${SB_URL}/rest/v1/profiles?select=id&id=in.(${ids.join(',')})`, { headers });
+            if (!p.ok) return `profile check: profiles HTTP ${p.status}`;
+            users += ids.length;
+            bad += ids.length - (await p.json()).length;
+        }
+        if (!users) return 'profile check: no accounts returned';
+        return bad ? `${bad} of ${users} accounts have no profile` : '';
+    } catch (e) {
+        return `profile check failed: ${e.message}`;
+    }
+}
+
 // Sentinels that mean "this page rendered an error to the user".
 const ERROR_TEXT = [
     'Initialization error',
@@ -183,6 +208,9 @@ async function sendTelegram(text) {
         const city = await checkCitySlugs();
         console.log(city ? `ℹ️ Cities: ${city}` : '✅ Cities: every located sticker has a city');
         if (city) await sendTelegram(`ℹ️ <b>StickerHunt data</b>: ${escapeHtml(city)}`);
+        const prof = await checkProfiles();
+        console.log(prof ? `ℹ️ Profiles: ${prof}` : prof === '' ? '✅ Profiles: every account has one' : 'Profiles: skipped');
+        if (prof) await sendTelegram(`ℹ️ <b>StickerHunt data</b>: ${escapeHtml(prof)}`);
     }
 
     const broken = results.filter((r) => !r.ok);
