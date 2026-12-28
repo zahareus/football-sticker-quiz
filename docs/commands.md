@@ -34,7 +34,7 @@ A post is one file `content/blog/<slug>.md` (slug: lowercase letters, digits, hy
 
 ```
 ---
-title: Cat treats, owls and a wall in Munich
+title: The door that was always closed
 lead: One line under the title; also the meta description unless "description:" is set.
 date: 2026-12-14
 author: Victor Z.
@@ -57,7 +57,7 @@ A paragraph. Blank line between paragraphs. [Links](/clubs/1364.html), **bold**,
 
 ### Announcing a post (Threads + Instagram, X via the bridge)
 
-After the post is live, one Zernio post per blog post: English text ≤255 chars (X counts the link as 23), the story itself, no "this sticker" framing; image = the cover sticker's original jpeg.
+After the post is live, one Zernio post per blog post: English text ≤255 chars (X counts the link as 23), the story itself, never mention the sticker (it is only the illustration); image = the cover sticker's original jpeg.
 
 ```bash
 source ~/.config/zernio.env && python3 scripts/announce_blog_post.py <slug> "<text>" --dry-run   # check
