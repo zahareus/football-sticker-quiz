@@ -5,6 +5,7 @@
 #   - schedule: hourly, deploy if main moved since the last hook call (tag vercel-hooked)
 #   - repository_dispatch deploy-now: sent by the page workflows after the owner edits a club or a city, so the edit
 #     is live in minutes (24.12.2026: GitHub runs the hourly cron only every 4-8 hours). Stickers still wait for the batch.
+#     n8n sends it too, daily at 18:01 Madrid: a blog post due at 18:00 goes out on time, the cron is only the backup.
 #   - workflow_dispatch: "deploy now" by hand
 # Drift guard: if the newest sticker page committed > 150 min ago is not live, Telegram alert.
 # Rollback: drop the "git" key from vercel.json and push.
@@ -75,3 +76,50 @@ jobs:
               --data-urlencode "text=StickerHunt: сторінка стікера #$ID закомічена >150 хв тому, але на проді $code. Vercel не задеплоїв? Actions → Vercel deploy (batched) → Run workflow." >/dev/null
             exit 1
           fi
+      # Scheduled blog posts: the date came, no page yet -> a page run builds it (home, /blog/, sitemaps) and asks for a deploy.
+      - name: Start a page run for a blog post that is due
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          set -o pipefail
+          tg() { curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=292048 --data-urlencode "text=$1" >/dev/null; }
+          trap 'tg "🔴 StickerHunt: перевірка відкладених постів блогу впала. $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"' ERR
+          # due over 3 hours ago and still not live
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            LATE=$(node scripts/blog-due.js --late)
+            for s in $LATE; do
+              code=$(curl -s -o /dev/null -w '%{http_code}' "https://stickerhunt.club/blog/$s.html?nc=$GITHUB_RUN_ID" || true)
+              echo "late check $s -> $code"
+              [ "$code" = 200 ] || tg "🔴 StickerHunt: пост блогу $s мав вийти понад 3 год тому, а на сайті $code. Анонс чекає на сторінку. Actions → Vercel deploy (batched) → Run workflow."
+            done
+          fi
+          DUE=$(node scripts/blog-due.js | paste -sd, -)
+          [ -n "$DUE" ] || { echo "no due posts"; exit 0; }
+          # the generate-pages group keeps one waiting run: a waiting page run builds the blog itself, any other one we let through first
+          waiting() { for w in "$@"; do for s in pending queued; do gh run list -R "$GITHUB_REPOSITORY" --workflow "$w" --status "$s" --json databaseId -q length; done; done | awk '{s+=$1} END {print s+0}'; }
+          for i in $(seq 1 11); do
+            PAGES=$(waiting generate-sticker-pages.yml)
+            if [ "$PAGES" -gt 0 ]; then echo "due: $DUE, a waiting page run will build it"; exit 0; fi
+            OTHER=$(waiting rebuild-city.yml reconcile-stickers.yml sweep-city-maps.yml)
+            if [ "$OTHER" -eq 0 ]; then
+              gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=generate-sticker-pages
+              echo "due: $DUE, page run started"; exit 0
+            fi
+            [ "$i" -eq 11 ] || sleep 30
+          done
+          tg "🟡 StickerHunt: пост блогу $DUE чекає, черга збірки зайнята понад 5 хв. Наступна спроба за розкладом, або Actions → Vercel deploy (batched) → Run workflow."
+
+      # The page is live -> Threads + Instagram through Zernio (X: the n8n bridge). No page, no announcement.
+      - name: Announce a blog post that went live
+        if: always()
+        env:
+          ZERNIO_KEY: ${{ secrets.ZERNIO_KEY }}
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+        run: |
+          OUT=$(python3 scripts/announce_blog_post.py --due 2>&1) && { echo "$OUT"; exit 0; }
+          echo "$OUT"
+          curl -s -X POST "https://api.telegram.org/bot${TG_TOKEN}/sendMessage" -d chat_id=292048 \
+            --data-urlencode "text=🔴 StickerHunt: анонс поста блогу: $(echo "$OUT" | tail -1 | cut -c1-300). $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" >/dev/null
+          exit 1

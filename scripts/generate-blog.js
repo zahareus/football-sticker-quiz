@@ -2,14 +2,15 @@
  * Blog: content/blog/<slug>.md → blog/<slug>.html + blog/index.html (templates/v3, scripts/v3/pages.js).
  *   node scripts/generate-blog.js                 writes into the repo (blog/)
  *   node scripts/generate-blog.js --out preview-v3 --src scripts/v3/fixtures/blog
- * Posts with "draft: true" are skipped. Stickers named in a post must be approved, or the run fails (no half pages).
+ * Posts with "draft: true" are skipped. A post with a future date is checked like the rest but not written
+ * until its time (scripts/blog-due.js starts that run); a page that already exists is never taken down by a date. Stickers named in a post must be approved, or the run fails (no half pages).
  * Pages of posts deleted from content/blog are removed from blog/.
  */
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync, unlinkSync } from 'fs';
 import { join, dirname } from 'path';
 import { fileURLToPath } from 'url';
 import { createSupabaseClient } from './seo-helpers.js';
-import { parsePost, renderBlogPostV3, renderBlogListV3, PHOTO_SRC } from './v3/pages.js';
+import { parsePost, isDue, renderBlogPostV3, renderBlogListV3, PHOTO_SRC } from './v3/pages.js';
 import sharp from 'sharp';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -22,6 +23,7 @@ const posts = (existsSync(SRC) ? readdirSync(SRC) : []).filter(f => f.endsWith('
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) throw new Error(`bad slug "${slug}": lowercase letters, digits, hyphens`);
     return { slug, ...parsePost(readFileSync(join(SRC, f), 'utf-8')) };
 }).filter(p => p.meta.draft !== 'true');
+const live = posts.filter(p => isDue(p.meta) || existsSync(join(OUT, `${p.slug}.html`)));
 
 const ids = new Set();
 for (const p of posts) {
@@ -76,9 +78,11 @@ for (const p of posts) for (const m of p.body.matchAll(/^::: photo (\S+)/gm)) {
 mkdirSync(OUT, { recursive: true });
 const keep = new Set(['index.html']);
 for (const post of posts) {
-    writeFileSync(join(OUT, `${post.slug}.html`), renderBlogPostV3({ post, posts, stickersById, clubsById, inPost: post.inPost, photos }));
+    const html = renderBlogPostV3({ post, posts: live, stickersById, clubsById, inPost: post.inPost, photos }); // a waiting post too: its errors show now, not on the day
+    if (!live.includes(post)) continue;
+    writeFileSync(join(OUT, `${post.slug}.html`), html);
     keep.add(`${post.slug}.html`);
 }
-writeFileSync(join(OUT, 'index.html'), renderBlogListV3({ posts }));
+writeFileSync(join(OUT, 'index.html'), renderBlogListV3({ posts: live }));
 for (const f of readdirSync(OUT)) if (f.endsWith('.html') && !keep.has(f)) { unlinkSync(join(OUT, f)); console.log(`  - blog/${f} (post removed)`); }
-console.log(`blog: ${posts.length} post(s) → ${OUT}`);
+console.log(`blog: ${live.length} post(s), ${posts.length - live.length} waiting → ${OUT}`);

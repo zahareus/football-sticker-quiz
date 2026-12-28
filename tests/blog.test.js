@@ -1,6 +1,6 @@
 // Blog (16.12.2026): home block (variant A), "In this post", sticker strips.
 import { describe, it, expect } from 'vitest';
-import { renderHomeV3, renderBlogPostV3, parsePost, mdToHtml } from '../scripts/v3/pages.js';
+import { renderHomeV3, renderBlogPostV3, parsePost, mdToHtml, isDue } from '../scripts/v3/pages.js';
 
 const club = { id: 1, name: '🇩🇪 Test FC', country: 'DEU', icon_url: null };
 const sticker = (id, extra = {}) => ({ id, club_id: 1, image_url: `https://example.com/s${id}.jpg`, location: 'Munich, Germany', found: '2025-08-01', clubs: club, ...extra });
@@ -25,6 +25,15 @@ describe('home: Blog block', () => {
         const html = home([at('a', '23:14'), at('c', '23:50'), at('b', '23:30')]);
         const hrefs = [...html.slice(html.indexOf('id="h-blog"'), html.indexOf('id="h-new"')).matchAll(/href="\/blog\/([a-z]+)\.html"/g)].map(m => m[1]);
         expect(hrefs).toEqual(['c', 'b', 'a']);
+    });
+});
+
+describe('scheduled post', () => {
+    it('waits for its date and time in Madrid', () => {
+        const meta = { date: '2027-02-02', time: '00:05' };
+        expect(isDue(meta, new Date('2027-02-01T23:04:00Z'))).toBe(false);
+        expect(isDue(meta, new Date('2027-02-01T23:05:00Z'))).toBe(true);
+        expect(isDue({ date: '2027-07-02' }, new Date('2027-07-01T22:00:00Z'))).toBe(true); // summer time, no time field
     });
 });
 

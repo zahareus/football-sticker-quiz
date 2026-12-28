@@ -356,6 +356,9 @@ jobs:
           # Only files outside the list changed (e.g. about.html drift after a club-only run, 13.12.2026): nothing to commit is not a failure
           if git diff --cached --quiet; then echo "::notice::Nothing staged (only files outside the list changed)"; exit 0; fi
 
+          # a scheduled blog post got its page: it goes live now, not with the hourly batch ("Deploy a club edit now")
+          if git diff --cached --name-only --diff-filter=A -- 'blog/*.html' | grep -q .; then echo "blog_new=true" >> $GITHUB_OUTPUT; fi
+
           # Create commit message (STICKER_IDS / CLUB_IDS come from env)
           if [ -n "$STICKER_IDS" ]; then
             if [[ "$STICKER_IDS" == *","* ]]; then
@@ -437,15 +440,16 @@ jobs:
       # A club edit goes live now; stickers wait for the hourly batch (vercel-deploy.yml). A club edit = the signal named only
       # clubs, or the run had only clubs (an edit picked up from the queue). After "Close page jobs": a queued deploy run
       # would count as BUSY there and hold back the next page run.
-      - name: Deploy a club edit now
-        if: steps.push.outputs.pushed == 'true' && steps.get-ids.outputs.club_ids != ''
+      - name: Deploy a club edit or a new blog post now
+        if: steps.push.outputs.pushed == 'true' && (steps.get-ids.outputs.club_ids != '' || steps.push.outputs.blog_new == 'true')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           STICKER_IDS: ${{ steps.get-ids.outputs.sticker_ids }}
+          BLOG_NEW: ${{ steps.push.outputs.blog_new }}
           CP_CLUB_IDS: ${{ github.event.client_payload.club_ids }}
           CP_STICKERS: ${{ github.event.client_payload.sticker_ids }}${{ github.event.client_payload.sticker_id }}
         run: |
-          if [ -z "$STICKER_IDS" ] || { [ -n "$CP_CLUB_IDS" ] && [ -z "$CP_STICKERS" ]; }; then
+          if [ "$BLOG_NEW" = true ] || [ -z "$STICKER_IDS" ] || { [ -n "$CP_CLUB_IDS" ] && [ -z "$CP_STICKERS" ]; }; then
             gh api "repos/$GITHUB_REPOSITORY/dispatches" -f event_type=deploy-now || echo "::warning::Deploy not requested, the page waits for the hourly one"
           fi
 

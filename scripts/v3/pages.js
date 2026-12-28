@@ -639,6 +639,10 @@ export function parsePost(src) {
     return { meta, body: m[2] };
 }
 
+/** A post with a future date + time (Europe/Madrid, like the announcement slots) waits: no page, no tile, no sitemap entry. */
+export const isDue = (meta, now = new Date()) =>
+    `${meta.date} ${meta.time || '00:00'}` <= now.toLocaleString('sv-SE', { timeZone: 'Europe/Madrid' }).slice(0, 16);
+
 // ponytail: a small Markdown subset (## headings, paragraphs, [links](/x), **bold**, *italic*,
 // "::: stickers 1 2 3 | caption" strips and "::: photo /blog/img/x.webp | caption" pictures). Posts are written by us; a full parser lands when a post needs more.
 const inline = t => escapeHtml(t)
