@@ -38,3 +38,5 @@ He hugged his teammates, waited for them to walk away and took off his Barcelona
 ::: photo /blog/img/messi-newells-shirt-2020.webp | Camp Nou, 29 November 2020. Photo: David Ramos / Getty Images
 
 The referee, Mateu Lahoz, showed him a yellow card and wrote in his report: for taking his shirt off after scoring a goal, showing another shirt, of Newell's Old Boys, from the 93/94 season, with the number 10 on the back. The federation fined Messi 600 euros.
+
+::: photo /blog/img/maradona-messi-newells-alicante.webp | Diego and Leo. [Sticker #5919](/stickers/5919.html), Alicante, December 2025
