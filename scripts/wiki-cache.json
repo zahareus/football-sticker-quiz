@@ -7263,5 +7263,41 @@
     "capacity": null,
     "league": null,
     "website": null
+  },
+  "1421": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/SSVg_Velbert",
+    "intro": "SSVg Velbert is a German association football club based in Velbert, North Rhine-Westphalia. The club was founded in 1902 as Velberter FC 02 and is the third oldest football club in the region..",
+    "founded": "1902",
+    "stadium": "Stadion Sonnenblume",
+    "capacity": "4,702",
+    "league": "Regionalliga West",
+    "website": "https://www.ssvg.de"
+  },
+  "1422": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Wigry_Suwa%C5%82ki",
+    "intro": "Wigry Suwałki is a Polish football club based in Suwałki,  Podlaskie Voivodeship. In the 2026–27 season, they compete in group I of the III liga.",
+    "founded": "1947",
+    "stadium": "Municipal Stadium, Suwałki",
+    "capacity": "3,060",
+    "league": "I liga",
+    "website": "http://wigrysuwalki.eu/"
+  },
+  "1423": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/Bursaspor",
+    "intro": "Bursaspor Kulübü Derneği, commonly known as Bursaspor, is a Turkish professional sports club based in the city of Bursa that plays in the TFF First League, the second tier of the Turkish football league system. Founded in 1963, the club has a rich history in Turkish football.",
+    "founded": "1963",
+    "stadium": "Bursa Atatürk Stadium",
+    "capacity": "25,213",
+    "league": "TFF Second League",
+    "website": "https://www.bursaspor.org.tr/"
+  },
+  "1424": {
+    "wikiUrl": "https://en.wikipedia.org/wiki/FC_Ufa",
+    "intro": "FC Ufa (Russian: ФК «Юффа», Bashkir: Өфө футбол клубы, romanized: Öfö futbol kluby) is a Russian football club based in Ufa that plays in the Russian First League.\n\n.",
+    "founded": "2009",
+    "stadium": "Neftyanik",
+    "capacity": "15,132",
+    "league": "Russian First League",
+    "website": "https://www.fcufa.pro/"
   }
 }
