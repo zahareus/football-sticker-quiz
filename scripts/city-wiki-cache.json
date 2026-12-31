@@ -358,5 +358,11 @@
     "population": 182112,
     "country": "Turkey",
     "wikiUrl": "https://en.wikipedia.org/wiki/Konyaalt%C4%B1"
+  },
+  "Santander": {
+    "intro": "",
+    "population": null,
+    "country": null,
+    "wikiUrl": "https://en.wikipedia.org/wiki/Santander"
   }
 }
